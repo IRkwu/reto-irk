@@ -11,7 +11,7 @@ from src.repositories import challenge_repository as challenge_repo
 from src.repositories import dino_repository as dino_repo
 from src.schemas.challenge import ChallengeRead
 from src.schemas.challenge_event import ChallengeEventRead
-from src.schemas.gameplay import LivesChangeBody, ChallengeEventBody
+from src.schemas.gameplay import LivesChangeBody
 from src.utils.websocket_manager import websocket_manager
 
 router = APIRouter(tags=["gameplay"])
@@ -174,44 +174,13 @@ def list_challenge_events(
         dino_id=dino_id,
     )
 
-@router.post(
-    "/challenges/{challenge_id}/events",
-    response_model=ChallengeEventRead,
-    status_code=status.HTTP_201_CREATED,
-)
-async def create_challenge_event(
+@router.post("/challenges/{challenge_id}/events")
+def create_challenge_event(
     challenge_id: int,
-    event_data: ChallengeEventBody,
-    db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
-) -> ChallengeEventRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_active_challenge(challenge)
-
-    _validate_optional_references(
-        db,
-        challenge_id,
-        event_data.player_id,
-        event_data.dino_id,
+):
+    raise HTTPException(
+        status.HTTP_405_METHOD_NOT_ALLOWED,
+        "Usa las acciones de partida para registrar eventos",
+        headers={"Allow": "GET"},
     )
-
-    event = event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge_id,
-        event_type=event_data.event_type,
-        player_id=event_data.player_id,
-        dino_id=event_data.dino_id,
-        lives_after=event_data.lives_after,
-        message=event_data.message,
-    )
-
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(
-        challenge_id,
-        {
-            "type": "event_created",
-            "challenge_id": challenge_id,
-        },
-    )
-
-    return event

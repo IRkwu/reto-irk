@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
-from src.core.challenge_rules import MAX_DINOS_PER_PLAYER, MIN_DINOS_PER_PLAYER
+from src.core.challenge_rules import MAX_DINOS_PER_PLAYER, MIN_DINOS_PER_PLAYER, dino_is_available_for_game
 from src.core.security import get_current_admin
 from src.database.session import get_db
 from src.models.challenge import ChallengeStatus
 from src.models.challenge_event import ChallengeEventType
+from src.models.dino_map import DinoMap
 from src.repositories import challenge_dino_assignment_repository as assignment_repo
 from src.repositories import challenge_event_repository as event_repo
 from src.repositories import challenge_player_repository as player_repo
@@ -66,6 +67,28 @@ def _validate_map_and_spawn_zone(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="La zona de spawn no pertenece al mapa indicado",
             )
+
+def _validate_roster(db: Session, challenge, map_id: int, count: int, starting: bool):
+    players = player_repo.list_challenge_players(db, challenge.id)
+    active = {p.id for p in players if p.is_active}
+    if any(p.position > count or (p.spawn_zone and p.spawn_zone.map_id != map_id) for p in players):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Posición o zona incompatible con el reto")
+    assignments = assignment_repo.list_assignments(db, challenge.id)
+    links = db.query(DinoMap).options(joinedload(DinoMap.dino)).filter(
+        DinoMap.map_id == map_id, DinoMap.is_active.is_(True),
+        DinoMap.dino_id.in_([a.dino_id for a in assignments]),
+    ).all()
+    allowed = {link.dino_id for link in links if link.dino.is_active and dino_is_available_for_game(challenge.game, link.dino.game)}
+    if any(a.dino_id not in allowed for a in assignments):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Hay dinos incompatibles con el mapa o el juego")
+    if starting:
+        if len(active) != count or any(a.player_id not in active for a in assignments):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Revisa los jugadores activos y sus asignaciones")
+        for player in players:
+            if player.id in active:
+                total = sum(a.player_id == player.id for a in assignments)
+                if not MIN_DINOS_PER_PLAYER <= total <= MAX_DINOS_PER_PLAYER:
+                    raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Revisa la cantidad de dinos del jugador {player.position}")
 
 @router.get("", response_model=list[ChallengeRead])
 def list_challenges(
@@ -128,19 +151,15 @@ def update_challenge(
             detail="No se puede editar un desafio completado o cancelado",
         )
 
-    map_id = challenge_data.map_id if challenge_data.map_id is not None else challenge.map_id
-    spawn_zone_id = (
-        challenge_data.spawn_zone_id
-        if challenge_data.spawn_zone_id is not None
-        else challenge.spawn_zone_id
-    )
-
-    _validate_map_and_spawn_zone(
-        db=db,
-        map_id=map_id,
-        spawn_zone_id=spawn_zone_id,
-        game=challenge.game,
-    )
+    fields = challenge_data.model_dump(exclude_unset=True)
+    structural = bool(fields.keys() & {"map_id", "player_count"})
+    if structural and challenge.status != ChallengeStatus.draft:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Solo se cambia la estructura en borrador")
+    map_id = fields.get("map_id", challenge.map_id)
+    zone = fields.get("spawn_zone_id", challenge.spawn_zone_id)
+    _validate_map_and_spawn_zone(db, map_id, zone, challenge.game)
+    if structural:
+        _validate_roster(db, challenge, map_id, fields.get("player_count", challenge.player_count), False)
 
     challenge = challenge_repo.update_challenge(db, challenge, challenge_data)
     challenge_repo.commit_action(db)
@@ -163,45 +182,8 @@ async def start_challenge(
             detail="No se puede iniciar un desafio finalizado o cancelado",
         )
 
-    active_players = player_repo.list_challenge_players(
-        db=db,
-        challenge_id=challenge.id,
-        is_active=True,
-    )
-
-    if len(active_players) != challenge.player_count:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="El desafio debe tener la cantidad de jugadores activos configurada",
-        )
-
-    unassigned_count = len([
-        assignment
-        for assignment in assignment_repo.list_assignments(db, challenge.id)
-        if assignment.player_id is None
-    ])
-
-    if unassigned_count:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Todos los dinos deben estar asignados a un jugador",
-        )
-
-    for player in active_players:
-        assignments_count = len(
-            assignment_repo.list_assignments(
-                db=db,
-                challenge_id=challenge.id,
-                player_id=player.id,
-            )
-        )
-
-        if assignments_count < MIN_DINOS_PER_PLAYER or assignments_count > MAX_DINOS_PER_PLAYER:
-            player_name = player.player.name if player.player else f"Jugador {player.position}"
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"{player_name} debe tener entre {MIN_DINOS_PER_PLAYER} y {MAX_DINOS_PER_PLAYER} dinos asignados",
-            )
+    _validate_map_and_spawn_zone(db, challenge.map_id, challenge.spawn_zone_id, challenge.game)
+    _validate_roster(db, challenge, challenge.map_id, challenge.player_count, True)
 
     challenge = challenge_repo.start_challenge(db, challenge)
     event_repo.create_challenge_event(
@@ -229,7 +211,10 @@ async def complete_challenge(
             detail="No se puede completar un desafio cancelado",
         )
 
-    challenge = challenge_repo.complete_challenge(db, challenge)
+    if challenge.status == ChallengeStatus.completed:
+        return challenge
+    if not challenge_repo.complete_if_ready(db, challenge):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "El reto debe estar activo y todos sus dinos tameados")
     challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
     return challenge
@@ -247,6 +232,9 @@ async def cancel_challenge(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No se puede cancelar un desafio completado",
         )
+
+    if challenge.status == ChallengeStatus.cancelled:
+        return challenge
 
     challenge = challenge_repo.cancel_challenge(db, challenge)
     event_repo.create_challenge_event(

@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.core.challenge_rules import (
     DEFAULT_PLAYER_COUNT,
@@ -24,16 +24,22 @@ class ChallengeCreate(BaseModel):
     )
 
 class ChallengeUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str | None = None
     map_id: int | None = None
     spawn_zone_id: int | None = None
-    status: ChallengeStatusValue | None = None
     player_count: int | None = Field(
         default=None,
         ge=MIN_PLAYERS_PER_CHALLENGE,
         le=MAX_PLAYERS_PER_CHALLENGE,
     )
-    current_lives: int | None = None
+
+    @field_validator("name", "map_id", "player_count")
+    @classmethod
+    def required_if_present(cls, value):
+        if value is None:
+            raise ValueError("El campo no admite nulos")
+        return value
 
 class ChallengeRead(BaseModel):
     id: int
