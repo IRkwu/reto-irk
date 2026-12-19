@@ -26,8 +26,8 @@ class ChallengeDinoAssignmentBody(BaseModel):
 class TameAssignmentBody(BaseModel):
     player_id: int | None = None
 
-def _get_challenge_or_404(db: Session, challenge_id: int):
-    challenge = challenge_repo.get_challenge(db, challenge_id)
+def _get_challenge_or_404(db: Session, challenge_id: int, *, lock: bool = False):
+    challenge = challenge_repo.lock_challenge(db, challenge_id) if lock else challenge_repo.get_challenge(db, challenge_id)
 
     if challenge is None:
         raise HTTPException(
@@ -141,24 +141,6 @@ def _ensure_dino_allowed_for_challenge(db: Session, challenge, dino_id: int) -> 
             detail="El dino no esta disponible para el juego del desafio",
         )
 
-async def _complete_challenge_if_ready(db: Session, challenge_id: int) -> None:
-    challenge = challenge_repo.get_challenge(db, challenge_id)
-    assignments = assignment_repo.list_assignments(db, challenge_id)
-
-    if not challenge or not assignments:
-        return
-
-    if challenge.status != ChallengeStatus.completed and all(assignment.is_tamed for assignment in assignments):
-        challenge = challenge_repo.complete_challenge(db, challenge)
-        event_repo.create_challenge_event(
-            db=db,
-            challenge_id=challenge_id,
-            event_type=ChallengeEventType.challenge_completed,
-            lives_after=challenge.current_lives,
-            message="Desafio completado",
-        )
-        await websocket_manager.broadcast(challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
-
 @router.get("", response_model=list[ChallengeDinoAssignmentRead])
 def list_assignments(
     challenge_id: int,
@@ -184,7 +166,7 @@ async def create_assignment(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_editable_challenge(challenge)
 
     player_assignments = assignment_repo.list_assignments(
@@ -220,6 +202,7 @@ async def create_assignment(
         ),
     )
     challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "assignment_created", "challenge_id": challenge_id})
     return assignment
 
@@ -231,7 +214,7 @@ async def update_assignment(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_editable_challenge(challenge)
     assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
     _ensure_assignment_not_completed(assignment)
@@ -276,6 +259,7 @@ async def update_assignment(
             )
 
     assignment = assignment_repo.update_assignment(db, assignment, assignment_data)
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "assignment_updated", "challenge_id": challenge_id})
     return assignment
 
@@ -287,7 +271,7 @@ async def mark_assignment_tamed(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_active_challenge(challenge)
     assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
     _ensure_assignment_not_completed(assignment)
@@ -317,8 +301,12 @@ async def mark_assignment_tamed(
         lives_after=challenge.current_lives,
         message="Dino tameado",
     )
-    await websocket_manager.broadcast(challenge_id, {"type": "dino_tamed", "challenge_id": challenge_id, "current_lives": challenge.current_lives})
-    await _complete_challenge_if_ready(db, challenge_id)
+    completed = challenge_repo.complete_if_ready(db, challenge)
+    lives = challenge.current_lives
+    challenge_repo.commit_action(db)
+    await websocket_manager.broadcast(challenge_id, {"type": "dino_tamed", "challenge_id": challenge_id, "current_lives": lives})
+    if completed:
+        await websocket_manager.broadcast(challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
     return assignment
 
 @router.post("/{assignment_id}/untame", response_model=ChallengeDinoAssignmentRead)
@@ -328,7 +316,7 @@ async def mark_assignment_untamed(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_active_challenge(challenge)
     assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
     was_tamed = assignment.is_tamed
@@ -348,7 +336,9 @@ async def mark_assignment_untamed(
         lives_after=challenge.current_lives,
         message="Dino marcado como no tameado",
     )
-    await websocket_manager.broadcast(challenge_id, {"type": "dino_untamed", "challenge_id": challenge_id, "current_lives": challenge.current_lives})
+    lives = challenge.current_lives
+    challenge_repo.commit_action(db)
+    await websocket_manager.broadcast(challenge_id, {"type": "dino_untamed", "challenge_id": challenge_id, "current_lives": lives})
     return assignment
 
 @router.delete("/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -358,11 +348,12 @@ async def delete_assignment(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> Response:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_editable_challenge(challenge)
     assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
     _ensure_assignment_not_completed(assignment)
     assignment_repo.delete_assignment(db, assignment)
     challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "assignment_deleted", "challenge_id": challenge_id})
     return Response(status_code=status.HTTP_204_NO_CONTENT)

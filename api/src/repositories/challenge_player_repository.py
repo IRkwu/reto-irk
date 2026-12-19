@@ -81,8 +81,7 @@ def create_challenge_player(
 ) -> ChallengePlayer:
     player = ChallengePlayer(**player_data.model_dump())
     db.add(player)
-    db.commit()
-    db.refresh(player)
+    db.flush()
     return player
 
 def update_challenge_player(
@@ -95,8 +94,7 @@ def update_challenge_player(
     for field, value in update_data.items():
         setattr(player, field, value)
 
-    db.commit()
-    db.refresh(player)
+    db.flush()
     return player
 
 def set_challenge_player_active(
@@ -105,10 +103,9 @@ def set_challenge_player_active(
     is_active: bool,
 ) -> ChallengePlayer:
     player.is_active = is_active
-    db.commit()
-    db.refresh(player)
+    db.flush()
     return player
 
 def delete_challenge_player(db: Session, player: ChallengePlayer) -> None:
     db.delete(player)
-    db.commit()
+    db.flush()

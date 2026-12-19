@@ -22,8 +22,8 @@ class ChallengePlayerBody(BaseModel):
     position: int = Field(..., ge=MIN_PLAYERS_PER_CHALLENGE, le=MAX_PLAYERS_PER_CHALLENGE)
     is_active: bool = True
 
-def _get_challenge_or_404(db: Session, challenge_id: int):
-    challenge = challenge_repo.get_challenge(db, challenge_id)
+def _get_challenge_or_404(db: Session, challenge_id: int, *, lock: bool = False):
+    challenge = challenge_repo.lock_challenge(db, challenge_id) if lock else challenge_repo.get_challenge(db, challenge_id)
 
     if challenge is None:
         raise HTTPException(
@@ -167,7 +167,7 @@ async def create_challenge_player(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengePlayerRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_draft_challenge(challenge)
 
     if player_data.position > challenge.player_count:
@@ -186,6 +186,7 @@ async def create_challenge_player(
         db=db,
         player_data=ChallengePlayerCreate(challenge_id=challenge_id, **player_data.model_dump()),
     )
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "player_created", "challenge_id": challenge_id})
     return player
 
@@ -197,7 +198,7 @@ async def update_challenge_player(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengePlayerRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_player_update_allowed(challenge, player_data)
     player = _get_player_or_404(db, challenge_id, player_id)
 
@@ -219,6 +220,7 @@ async def update_challenge_player(
         _ensure_spawn_zone_available(db, challenge_id, player_data.spawn_zone_id, player.id)
 
     player = player_repo.update_challenge_player(db, player, player_data)
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "player_updated", "challenge_id": challenge_id})
     return player
 
@@ -230,10 +232,11 @@ async def set_challenge_player_active(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengePlayerRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_draft_challenge(challenge)
     player = _get_player_or_404(db, challenge_id, player_id)
     player = player_repo.set_challenge_player_active(db, player, is_active)
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "player_active_changed", "challenge_id": challenge_id})
     return player
 
@@ -244,7 +247,7 @@ async def delete_challenge_player(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> Response:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_draft_challenge(challenge)
     player = _get_player_or_404(db, challenge_id, player_id)
     deleted_assignments = assignment_repo.delete_assignments_for_player(
@@ -254,6 +257,7 @@ async def delete_challenge_player(
     )
     player_repo.delete_challenge_player(db, player)
     challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(
         challenge_id,
         {
