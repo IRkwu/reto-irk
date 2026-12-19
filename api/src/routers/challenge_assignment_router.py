@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
@@ -160,81 +161,20 @@ def list_assignments(
     )
 
 @router.post("", response_model=ChallengeDinoAssignmentRead, status_code=status.HTTP_201_CREATED)
-async def create_assignment(
+def create_assignment(
     challenge_id: int,
     assignment_data: ChallengeDinoAssignmentBody,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_editable_challenge(challenge)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_editable_challenge(challenge)
 
-    player_assignments = assignment_repo.list_assignments(
-        db=db,
-        challenge_id=challenge_id,
-        player_id=assignment_data.player_id,
-    )
-
-    if len(player_assignments) >= MAX_DINOS_PER_PLAYER:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Un jugador no puede tener mas de 20 dinos asignados",
-        )
-
-    _validate_player_and_dino(
-        db=db,
-        challenge_id=challenge_id,
-        player_id=assignment_data.player_id,
-        dino_id=assignment_data.dino_id,
-    )
-    _ensure_dino_allowed_for_challenge(db, challenge, assignment_data.dino_id)
-    _ensure_dino_available(
-        db=db,
-        challenge_id=challenge_id,
-        dino_id=assignment_data.dino_id,
-    )
-
-    assignment = assignment_repo.create_assignment(
-        db=db,
-        assignment_data=ChallengeDinoAssignmentCreate(
-            challenge_id=challenge_id,
-            **assignment_data.model_dump(),
-        ),
-    )
-    challenge_repo.sync_draft_lives_with_assignments(db, challenge)
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "assignment_created", "challenge_id": challenge_id})
-    return assignment
-
-@router.patch("/{assignment_id}", response_model=ChallengeDinoAssignmentRead)
-async def update_assignment(
-    challenge_id: int,
-    assignment_id: int,
-    assignment_data: ChallengeDinoAssignmentUpdate,
-    db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_admin),
-) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_editable_challenge(challenge)
-    assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
-    _ensure_assignment_not_completed(assignment)
-
-    player_id = assignment_data.player_id if assignment_data.player_id is not None else assignment.player_id
-    dino_id = assignment_data.dino_id if assignment_data.dino_id is not None else assignment.dino_id
-    _validate_player_and_dino(db, challenge_id, player_id, dino_id)
-    _ensure_dino_allowed_for_challenge(db, challenge, dino_id)
-    _ensure_dino_available(
-        db=db,
-        challenge_id=challenge_id,
-        dino_id=dino_id,
-        current_assignment_id=assignment.id,
-    )
-
-    if player_id != assignment.player_id:
         player_assignments = assignment_repo.list_assignments(
             db=db,
             challenge_id=challenge_id,
-            player_id=player_id,
+            player_id=assignment_data.player_id,
         )
 
         if len(player_assignments) >= MAX_DINOS_PER_PLAYER:
@@ -243,104 +183,169 @@ async def update_assignment(
                 detail="Un jugador no puede tener mas de 20 dinos asignados",
             )
 
-    assignment = assignment_repo.update_assignment(db, assignment, assignment_data)
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "assignment_updated", "challenge_id": challenge_id})
-    return assignment
+        _validate_player_and_dino(
+            db=db,
+            challenge_id=challenge_id,
+            player_id=assignment_data.player_id,
+            dino_id=assignment_data.dino_id,
+        )
+        _ensure_dino_allowed_for_challenge(db, challenge, assignment_data.dino_id)
+        _ensure_dino_available(
+            db=db,
+            challenge_id=challenge_id,
+            dino_id=assignment_data.dino_id,
+        )
+
+        assignment = assignment_repo.create_assignment(
+            db=db,
+            assignment_data=ChallengeDinoAssignmentCreate(
+                challenge_id=challenge_id,
+                **assignment_data.model_dump(),
+            ),
+        )
+        challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+        result = ChallengeDinoAssignmentRead.model_validate(assignment)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "assignment_created", "challenge_id": challenge_id})
+    return result
+
+@router.patch("/{assignment_id}", response_model=ChallengeDinoAssignmentRead)
+def update_assignment(
+    challenge_id: int,
+    assignment_id: int,
+    assignment_data: ChallengeDinoAssignmentUpdate,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_admin),
+) -> ChallengeDinoAssignmentRead:
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_editable_challenge(challenge)
+        assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
+        _ensure_assignment_not_completed(assignment)
+
+        player_id = assignment_data.player_id if assignment_data.player_id is not None else assignment.player_id
+        dino_id = assignment_data.dino_id if assignment_data.dino_id is not None else assignment.dino_id
+        _validate_player_and_dino(db, challenge_id, player_id, dino_id)
+        _ensure_dino_allowed_for_challenge(db, challenge, dino_id)
+        _ensure_dino_available(
+            db=db,
+            challenge_id=challenge_id,
+            dino_id=dino_id,
+            current_assignment_id=assignment.id,
+        )
+
+        if player_id != assignment.player_id:
+            player_assignments = assignment_repo.list_assignments(
+                db=db,
+                challenge_id=challenge_id,
+                player_id=player_id,
+            )
+
+            if len(player_assignments) >= MAX_DINOS_PER_PLAYER:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Un jugador no puede tener mas de 20 dinos asignados",
+                )
+
+        assignment = assignment_repo.update_assignment(db, assignment, assignment_data)
+        result = ChallengeDinoAssignmentRead.model_validate(assignment)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "assignment_updated", "challenge_id": challenge_id})
+    return result
 
 @router.post("/{assignment_id}/tame", response_model=ChallengeDinoAssignmentRead)
-async def mark_assignment_tamed(
+def mark_assignment_tamed(
     challenge_id: int,
     assignment_id: int,
     tame_data: TameAssignmentBody | None = None,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_active_challenge(challenge)
-    assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
-    _ensure_assignment_not_completed(assignment)
-    was_tamed = assignment.is_tamed
-    tamed_by_player_id = tame_data.player_id if tame_data and tame_data.player_id is not None else assignment.player_id
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_active_challenge(challenge)
+        assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
+        _ensure_assignment_not_completed(assignment)
+        was_tamed = assignment.is_tamed
+        tamed_by_player_id = tame_data.player_id if tame_data and tame_data.player_id is not None else assignment.player_id
 
-    if tamed_by_player_id is not None:
-        player = player_repo.get_challenge_player(db, tamed_by_player_id)
+        if tamed_by_player_id is not None:
+            player = player_repo.get_challenge_player(db, tamed_by_player_id)
 
-        if player is None or player.challenge_id != challenge_id:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Jugador no encontrado en este desafio",
-            )
+            if player is None or player.challenge_id != challenge_id:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Jugador no encontrado en este desafio",
+                )
 
-    assignment = assignment_repo.mark_assignment_tamed(db, assignment, tamed_by_player_id)
+        assignment = assignment_repo.mark_assignment_tamed(db, assignment, tamed_by_player_id)
 
-    if not was_tamed:
-        challenge = challenge_repo.increase_challenge_lives(db, challenge, 1)
+        if not was_tamed:
+            challenge = challenge_repo.increase_challenge_lives(db, challenge, 1)
 
-    event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge_id,
-        event_type=ChallengeEventType.dino_tamed,
-        player_id=tamed_by_player_id,
-        dino_id=assignment.dino_id,
-        lives_after=challenge.current_lives,
-        message="Dino tameado",
-    )
-    completed = challenge_repo.complete_if_ready(db, challenge)
-    lives = challenge.current_lives
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "dino_tamed", "challenge_id": challenge_id, "current_lives": lives})
+        event_repo.create_challenge_event(
+            db=db,
+            challenge_id=challenge_id,
+            event_type=ChallengeEventType.dino_tamed,
+            player_id=tamed_by_player_id,
+            dino_id=assignment.dino_id,
+            lives_after=challenge.current_lives,
+            message="Dino tameado",
+        )
+        completed = challenge_repo.complete_if_ready(db, challenge)
+        lives = challenge.current_lives
+        result = ChallengeDinoAssignmentRead.model_validate(assignment)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "dino_tamed", "challenge_id": challenge_id, "current_lives": lives})
     if completed:
-        await websocket_manager.broadcast(challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
-    return assignment
+        from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
+    return result
 
 @router.post("/{assignment_id}/untame", response_model=ChallengeDinoAssignmentRead)
-async def mark_assignment_untamed(
+def mark_assignment_untamed(
     challenge_id: int,
     assignment_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeDinoAssignmentRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_active_challenge(challenge)
-    assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
-    if not assignment.is_tamed:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "El dino no está tameado")
-    dino_id = assignment.dino_id
-    player_id = assignment.tamed_by_player_id or assignment.player_id
-    assignment = assignment_repo.mark_assignment_untamed(db, assignment)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_active_challenge(challenge)
+        assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
+        if not assignment.is_tamed:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "El dino no está tameado")
+        dino_id = assignment.dino_id
+        player_id = assignment.tamed_by_player_id or assignment.player_id
+        assignment = assignment_repo.mark_assignment_untamed(db, assignment)
 
-    challenge = challenge_repo.decrease_challenge_lives(db, challenge, 1)
+        challenge = challenge_repo.decrease_challenge_lives(db, challenge, 1)
 
-    event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge_id,
-        event_type=ChallengeEventType.dino_untamed,
-        player_id=player_id,
-        dino_id=dino_id,
-        lives_after=challenge.current_lives,
-        message="Dino marcado como no tameado",
-    )
-    lives = challenge.current_lives
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "dino_untamed", "challenge_id": challenge_id, "current_lives": lives})
-    return assignment
+        event_repo.create_challenge_event(
+            db=db,
+            challenge_id=challenge_id,
+            event_type=ChallengeEventType.dino_untamed,
+            player_id=player_id,
+            dino_id=dino_id,
+            lives_after=challenge.current_lives,
+            message="Dino marcado como no tameado",
+        )
+        lives = challenge.current_lives
+        result = ChallengeDinoAssignmentRead.model_validate(assignment)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "dino_untamed", "challenge_id": challenge_id, "current_lives": lives})
+    return result
 
 @router.delete("/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_assignment(
+def delete_assignment(
     challenge_id: int,
     assignment_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> Response:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_editable_challenge(challenge)
-    assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
-    _ensure_assignment_not_completed(assignment)
-    if challenge.status == ChallengeStatus.active and len(assignment_repo.list_assignments(db, challenge_id, is_tamed=False)) <= 1:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Agrega otro dino pendiente antes de quitar el último")
-    assignment_repo.delete_assignment(db, assignment)
-    challenge_repo.sync_draft_lives_with_assignments(db, challenge)
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "assignment_deleted", "challenge_id": challenge_id})
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_editable_challenge(challenge)
+        assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
+        _ensure_assignment_not_completed(assignment)
+        if challenge.status == ChallengeStatus.active and len(assignment_repo.list_assignments(db, challenge_id, is_tamed=False)) <= 1:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Agrega otro dino pendiente antes de quitar el último")
+        assignment_repo.delete_assignment(db, assignment)
+        challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "assignment_deleted", "challenge_id": challenge_id})
     return Response(status_code=status.HTTP_204_NO_CONTENT)

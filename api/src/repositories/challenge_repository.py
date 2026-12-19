@@ -15,13 +15,6 @@ def get_challenge(db: Session, challenge_id: int) -> Challenge | None:
 def lock_challenge(db: Session, challenge_id: int) -> Challenge | None:
     return db.query(Challenge).filter(Challenge.id == challenge_id).with_for_update().one_or_none()
 
-def commit_action(db: Session) -> None:
-    try:
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-
 def list_challenges(
     db: Session,
     skip: int = 0,

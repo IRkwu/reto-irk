@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from sqlalchemy import event
 
 from src.models import Dino, DinoMap
@@ -44,3 +46,25 @@ class ChallengeViewsTest(ChallengeCase):
             queries.clear()
             self.assertIn(self.call("POST", self.url + "/roulette/roll")["dino"]["id"], expected)
             self.assertLessEqual(len(queries), 3)
+
+    def test_roulette_rejects_taming_fields(self):
+        self.draft()
+        assignments = self.url + "/assignments"
+        route = assignments + "/from-roulette"
+        body = {"player_id": self.pid, "dino_id": 2}
+        with patch("src.utils.websocket_manager.websocket_manager.broadcast") as send:
+            for field, value in (
+                ("is_tamed", True), ("tamed_by_player_id", self.pid), ("tamed_at", "2026-12-19T00:00:00Z"),
+            ):
+                with self.subTest(field=field):
+                    self.call("POST", route, {**body, field: value}, 422)
+                    self.assertEqual([a["dino_id"] for a in self.call("GET", assignments)], [1])
+                    self.assertEqual(self.call("GET", self.url)["current_lives"], 1)
+                    send.assert_not_called()
+
+            data = self.call("POST", route, body, 201)["assignment"]
+            self.assertEqual((data["dino_id"], data["is_tamed"], data["tamed_by_player_id"], data["tamed_at"]), (2, False, None, None))
+            self.assertEqual([a["dino_id"] for a in self.call("GET", assignments)], [1, 2])
+            challenge = self.call("GET", self.url)
+            self.assertEqual(challenge["current_lives"], 2)
+            send.assert_awaited_once_with(challenge["id"], {"type": "assignment_created", "challenge_id": challenge["id"]})

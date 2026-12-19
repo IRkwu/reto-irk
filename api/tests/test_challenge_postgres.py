@@ -1,18 +1,21 @@
+import asyncio
 import os
 import re
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Event
 from unittest.mock import patch
 from uuid import uuid4
 
 from dotenv import dotenv_values
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.schema import CreateSchema, DropSchema
 
-from challenge_case import ChallengeCase
-from src.repositories import challenge_event_repository
+from challenge_case import ChallengeCase, app
+from src.repositories import challenge_event_repository, challenge_repository
+from src.routers import overlay_router
 
 
 @unittest.skipUnless(os.environ.get("IRK_TEST_LOCAL_PG") == "1", "Requiere PostgreSQL local aislado")
@@ -76,3 +79,64 @@ class PostgreSQLActions(ChallengeCase):
             self.call("POST", self.url + "/lives/decrease", {}, 500)
         self.assertEqual(self.call("GET", self.url)["current_lives"], 1)
         self.assertEqual(len(self.call("GET", self.url + "/events")), 1)
+
+    def test_rejected_edit_and_decrement_on_same_loop(self):
+        self.draft(2)
+        self.call("POST", self.url + "/start")
+        lock = challenge_repository.lock_challenge
+
+        async def requests():
+            loop = asyncio.get_running_loop()
+            edit_locked = asyncio.Event()
+            decrement_started = Event()
+
+            def ordered_lock(db, challenge_id):
+                if edit_locked.is_set():
+                    decrement_started.set()
+                    return lock(db, challenge_id)
+                challenge = lock(db, challenge_id)
+                loop.call_soon_threadsafe(edit_locked.set)
+                if not decrement_started.wait(timeout=10):
+                    raise TimeoutError("No se inició el descuento mientras la edición tenía el bloqueo")
+                return challenge
+
+            transport = ASGITransport(app=app, raise_app_exceptions=False)
+            async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+                async def decrement():
+                    await edit_locked.wait()
+                    return await client.post(self.url + "/lives/decrease", json={})
+
+                with patch.object(challenge_repository, "lock_challenge", side_effect=ordered_lock):
+                    return await asyncio.wait_for(asyncio.gather(
+                        client.patch(self.url, json={"map_id": 2}), decrement(),
+                    ), timeout=15)
+
+        edit, decrease = asyncio.run(requests())
+        self.assertEqual(edit.status_code, 400, edit.text)
+        self.assertEqual(decrease.status_code, 200, decrease.text)
+        self.assertEqual(decrease.json()["current_lives"], 1)
+        data = self.call("GET", self.url)
+        self.assertEqual((data["map_id"], data["current_lives"]), (1, 1))
+        events = self.call("GET", self.url + "/events")
+        self.assertEqual([e["event_type"] for e in events], ["life_decreased", "challenge_started"])
+
+    def test_overlay_keeps_snapshot_when_tame_commits_during_read(self):
+        self.draft(2)
+        self.call("POST", self.url + "/start")
+        public = "/public" + self.url + "/overlay"
+        get_challenge = overlay_router._get_challenge_or_404
+
+        def read_then_tame(db, challenge_id):
+            challenge = get_challenge(db, challenge_id)
+            self.call("POST", self.items[0] + "/tame")
+            return challenge
+
+        with patch.object(overlay_router, "_get_challenge_or_404", side_effect=read_then_tame):
+            before = self.call("GET", public)
+        after = self.call("GET", public)
+
+        self.assertEqual((before["current_lives"], before["completed_dinos_count"], before["recent_tamed_dinos"]), (2, 0, []))
+        self.assertEqual((after["current_lives"], after["completed_dinos_count"]), (3, 1))
+        self.assertEqual([e["id_dino"] for e in after["recent_tamed_dinos"]], [1])
+        for data in (before, after):
+            self.assertEqual((data["total_dinos_count"], data["initial_lives"]), (2, 2))

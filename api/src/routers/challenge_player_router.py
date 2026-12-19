@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
@@ -173,71 +174,73 @@ def list_challenge_players(
     return player_repo.list_challenge_players(db, challenge_id, is_active)
 
 @router.post("", response_model=ChallengePlayerRead, status_code=status.HTTP_201_CREATED)
-async def create_challenge_player(
+def create_challenge_player(
     challenge_id: int,
     player_data: ChallengePlayerBody,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengePlayerRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_draft_challenge(challenge)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_draft_challenge(challenge)
 
-    if player_data.position > challenge.player_count:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="La posicion supera la cantidad de jugadores del desafio",
-        )
-
-    _get_global_player_or_404(db, player_data.player_id)
-    _ensure_spawn_zone_matches_challenge(db, challenge, player_data.spawn_zone_id)
-    _ensure_spawn_zone_available(db, challenge_id, player_data.spawn_zone_id)
-    _ensure_profile_available(db, challenge_id, player_data.player_id)
-    _ensure_position_available(db, challenge_id, player_data.position)
-
-    player = player_repo.create_challenge_player(
-        db=db,
-        player_data=ChallengePlayerCreate(challenge_id=challenge_id, **player_data.model_dump()),
-    )
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "player_created", "challenge_id": challenge_id})
-    return player
-
-@router.patch("/{player_id}", response_model=ChallengePlayerRead)
-async def update_challenge_player(
-    challenge_id: int,
-    player_id: int,
-    player_data: ChallengePlayerUpdate,
-    db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_admin),
-) -> ChallengePlayerRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_player_update_allowed(challenge, player_data)
-    player = _get_player_or_404(db, challenge_id, player_id)
-
-    if player_data.position is not None:
         if player_data.position > challenge.player_count:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="La posicion supera la cantidad de jugadores del desafio",
             )
 
-        _ensure_position_available(db, challenge_id, player_data.position, player.id)
-
-    if player_data.player_id is not None:
         _get_global_player_or_404(db, player_data.player_id)
-        _ensure_profile_available(db, challenge_id, player_data.player_id, player.id)
-
-    if "spawn_zone_id" in player_data.model_fields_set:
         _ensure_spawn_zone_matches_challenge(db, challenge, player_data.spawn_zone_id)
-        _ensure_spawn_zone_available(db, challenge_id, player_data.spawn_zone_id, player.id)
+        _ensure_spawn_zone_available(db, challenge_id, player_data.spawn_zone_id)
+        _ensure_profile_available(db, challenge_id, player_data.player_id)
+        _ensure_position_available(db, challenge_id, player_data.position)
 
-    player = player_repo.update_challenge_player(db, player, player_data)
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "player_updated", "challenge_id": challenge_id})
-    return player
+        player = player_repo.create_challenge_player(
+            db=db,
+            player_data=ChallengePlayerCreate(challenge_id=challenge_id, **player_data.model_dump()),
+        )
+        result = ChallengePlayerRead.model_validate(player)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "player_created", "challenge_id": challenge_id})
+    return result
+
+@router.patch("/{player_id}", response_model=ChallengePlayerRead)
+def update_challenge_player(
+    challenge_id: int,
+    player_id: int,
+    player_data: ChallengePlayerUpdate,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_admin),
+) -> ChallengePlayerRead:
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_player_update_allowed(challenge, player_data)
+        player = _get_player_or_404(db, challenge_id, player_id)
+
+        if player_data.position is not None:
+            if player_data.position > challenge.player_count:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="La posicion supera la cantidad de jugadores del desafio",
+                )
+
+            _ensure_position_available(db, challenge_id, player_data.position, player.id)
+
+        if player_data.player_id is not None:
+            _get_global_player_or_404(db, player_data.player_id)
+            _ensure_profile_available(db, challenge_id, player_data.player_id, player.id)
+
+        if "spawn_zone_id" in player_data.model_fields_set:
+            _ensure_spawn_zone_matches_challenge(db, challenge, player_data.spawn_zone_id)
+            _ensure_spawn_zone_available(db, challenge_id, player_data.spawn_zone_id, player.id)
+
+        player = player_repo.update_challenge_player(db, player, player_data)
+        result = ChallengePlayerRead.model_validate(player)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "player_updated", "challenge_id": challenge_id})
+    return result
 
 @router.patch("/{player_id}/active", response_model=ChallengePlayerRead)
-async def set_challenge_player_active(
+def set_challenge_player_active(
     challenge_id: int,
     player_id: int,
     is_active: bool | None = None,
@@ -245,33 +248,35 @@ async def set_challenge_player_active(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengePlayerRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_draft_challenge(challenge)
-    player = _get_player_or_404(db, challenge_id, player_id)
-    player = player_repo.set_challenge_player_active(db, player, resolve_active(is_active, body))
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "player_active_changed", "challenge_id": challenge_id})
-    return player
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_draft_challenge(challenge)
+        player = _get_player_or_404(db, challenge_id, player_id)
+        player = player_repo.set_challenge_player_active(db, player, resolve_active(is_active, body))
+        result = ChallengePlayerRead.model_validate(player)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "player_active_changed", "challenge_id": challenge_id})
+    return result
 
 @router.delete("/{player_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_challenge_player(
+def delete_challenge_player(
     challenge_id: int,
     player_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> Response:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_draft_challenge(challenge)
-    player = _get_player_or_404(db, challenge_id, player_id)
-    deleted_assignments = assignment_repo.delete_assignments_for_player(
-        db=db,
-        challenge_id=challenge_id,
-        player_id=player.id,
-    )
-    player_repo.delete_challenge_player(db, player)
-    challenge_repo.sync_draft_lives_with_assignments(db, challenge)
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_draft_challenge(challenge)
+        player = _get_player_or_404(db, challenge_id, player_id)
+        deleted_assignments = assignment_repo.delete_assignments_for_player(
+            db=db,
+            challenge_id=challenge_id,
+            player_id=player.id,
+        )
+        player_repo.delete_challenge_player(db, player)
+        challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+    from_thread.run(
+        websocket_manager.broadcast,
         challenge_id,
         {
             "type": "player_deleted",
