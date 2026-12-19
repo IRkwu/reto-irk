@@ -17,8 +17,8 @@ from src.utils.websocket_manager import websocket_manager
 
 router = APIRouter(prefix="/challenges", tags=["challenges"])
 
-def _get_challenge_or_404(db: Session, challenge_id: int):
-    challenge = challenge_repo.get_challenge(db, challenge_id)
+def _get_challenge_or_404(db: Session, challenge_id: int, *, lock: bool = False):
+    challenge = challenge_repo.lock_challenge(db, challenge_id) if lock else challenge_repo.get_challenge(db, challenge_id)
 
     if challenge is None:
         raise HTTPException(
@@ -109,7 +109,9 @@ def create_challenge(
         game=challenge_data.game,
     )
 
-    return challenge_repo.create_challenge(db, challenge_data)
+    challenge = challenge_repo.create_challenge(db, challenge_data)
+    challenge_repo.commit_action(db)
+    return challenge
 
 @router.patch("/{challenge_id}", response_model=ChallengeRead)
 def update_challenge(
@@ -118,7 +120,7 @@ def update_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
     if challenge.status in (ChallengeStatus.completed, ChallengeStatus.cancelled):
         raise HTTPException(
@@ -140,7 +142,9 @@ def update_challenge(
         game=challenge.game,
     )
 
-    return challenge_repo.update_challenge(db, challenge, challenge_data)
+    challenge = challenge_repo.update_challenge(db, challenge, challenge_data)
+    challenge_repo.commit_action(db)
+    return challenge
 
 @router.post("/{challenge_id}/start", response_model=ChallengeRead)
 async def start_challenge(
@@ -148,7 +152,7 @@ async def start_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
     if challenge.status == ChallengeStatus.active:
         return challenge
@@ -207,7 +211,8 @@ async def start_challenge(
         lives_after=challenge.current_lives,
         message="Desafio iniciado",
     )
-    await websocket_manager.broadcast(challenge.id, {"type": "challenge_started", "challenge_id": challenge.id})
+    challenge_repo.commit_action(db)
+    await websocket_manager.broadcast(challenge_id, {"type": "challenge_started", "challenge_id": challenge_id})
     return challenge
 
 @router.post("/{challenge_id}/complete", response_model=ChallengeRead)
@@ -216,7 +221,7 @@ async def complete_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
     if challenge.status == ChallengeStatus.cancelled:
         raise HTTPException(
@@ -225,14 +230,8 @@ async def complete_challenge(
         )
 
     challenge = challenge_repo.complete_challenge(db, challenge)
-    event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge.id,
-        event_type=ChallengeEventType.challenge_completed,
-        lives_after=challenge.current_lives,
-        message="Desafio completado",
-    )
-    await websocket_manager.broadcast(challenge.id, {"type": "challenge_completed", "challenge_id": challenge.id})
+    challenge_repo.commit_action(db)
+    await websocket_manager.broadcast(challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
     return challenge
 
 @router.post("/{challenge_id}/cancel", response_model=ChallengeRead)
@@ -241,7 +240,7 @@ async def cancel_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
     if challenge.status == ChallengeStatus.completed:
         raise HTTPException(
@@ -257,7 +256,8 @@ async def cancel_challenge(
         lives_after=challenge.current_lives,
         message="Desafio cancelado",
     )
-    await websocket_manager.broadcast(challenge.id, {"type": "challenge_cancelled", "challenge_id": challenge.id})
+    challenge_repo.commit_action(db)
+    await websocket_manager.broadcast(challenge_id, {"type": "challenge_cancelled", "challenge_id": challenge_id})
     return challenge
 
 @router.delete("/{challenge_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -266,6 +266,7 @@ def delete_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> Response:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     challenge_repo.delete_challenge(db, challenge)
+    challenge_repo.commit_action(db)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

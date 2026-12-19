@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from fastapi import WebSocket
+from fastapi import WebSocket, WebSocketDisconnect
 
 class WebSocketManager:
     def __init__(self) -> None:
@@ -22,10 +22,10 @@ class WebSocketManager:
     async def broadcast(self, challenge_id: int, payload: dict) -> None:
         disconnected: list[WebSocket] = []
 
-        for websocket in self.active_connections.get(challenge_id, []):
+        for websocket in tuple(self.active_connections.get(challenge_id, ())):
             try:
                 await websocket.send_json(payload)
-            except RuntimeError:
+            except (RuntimeError, OSError, WebSocketDisconnect):
                 disconnected.append(websocket)
 
         for websocket in disconnected:

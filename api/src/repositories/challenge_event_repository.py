@@ -48,10 +48,9 @@ def create_challenge_event(
         created_at=datetime.now(timezone.utc),
     )
     db.add(event)
-    db.commit()
-    db.refresh(event)
+    db.flush()
     return event
 
 def delete_challenge_event(db: Session, event: ChallengeEvent) -> None:
     db.delete(event)
-    db.commit()
+    db.flush()

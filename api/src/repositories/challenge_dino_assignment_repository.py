@@ -52,8 +52,7 @@ def create_assignment(
 ) -> ChallengeDinoAssignment:
     assignment = ChallengeDinoAssignment(**assignment_data.model_dump())
     db.add(assignment)
-    db.commit()
-    db.refresh(assignment)
+    db.flush()
     return assignment
 
 def update_assignment(
@@ -66,8 +65,7 @@ def update_assignment(
     for field, value in update_data.items():
         setattr(assignment, field, value)
 
-    db.commit()
-    db.refresh(assignment)
+    db.flush()
     return assignment
 
 def mark_assignment_tamed(
@@ -78,8 +76,7 @@ def mark_assignment_tamed(
     assignment.is_tamed = True
     assignment.tamed_by_player_id = player_id
     assignment.tamed_at = datetime.now(timezone.utc)
-    db.commit()
-    db.refresh(assignment)
+    db.flush()
     return assignment
 
 def mark_assignment_untamed(
@@ -89,13 +86,12 @@ def mark_assignment_untamed(
     assignment.is_tamed = False
     assignment.tamed_by_player_id = None
     assignment.tamed_at = None
-    db.commit()
-    db.refresh(assignment)
+    db.flush()
     return assignment
 
 def delete_assignment(db: Session, assignment: ChallengeDinoAssignment) -> None:
     db.delete(assignment)
-    db.commit()
+    db.flush()
 
 def delete_assignments_for_player(
     db: Session,
@@ -131,5 +127,5 @@ def delete_assignments_for_player(
         )
     )
 
-    db.commit()
+    db.flush()
     return deleted_count

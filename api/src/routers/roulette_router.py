@@ -19,8 +19,8 @@ from src.utils.websocket_manager import websocket_manager
 
 router = APIRouter(prefix="/challenges/{challenge_id}", tags=["roulette"])
 
-def _get_challenge_or_404(db: Session, challenge_id: int):
-    challenge = challenge_repo.get_challenge(db, challenge_id)
+def _get_challenge_or_404(db: Session, challenge_id: int, *, lock: bool = False):
+    challenge = challenge_repo.lock_challenge(db, challenge_id) if lock else challenge_repo.get_challenge(db, challenge_id)
 
     if challenge is None:
         raise HTTPException(
@@ -94,7 +94,7 @@ async def create_assignment_from_roulette(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> RouletteAssignRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_editable_challenge(challenge)
 
     player_assignments = assignment_repo.list_assignments(
@@ -161,5 +161,6 @@ async def create_assignment_from_roulette(
         ),
     )
     challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "assignment_created", "challenge_id": challenge_id})
     return RouletteAssignRead(assignment=assignment)

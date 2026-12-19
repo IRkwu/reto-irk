@@ -16,8 +16,8 @@ from src.utils.websocket_manager import websocket_manager
 
 router = APIRouter(tags=["gameplay"])
 
-def _get_challenge_or_404(db: Session, challenge_id: int):
-    challenge = challenge_repo.get_challenge(db, challenge_id)
+def _get_challenge_or_404(db: Session, challenge_id: int, *, lock: bool = False):
+    challenge = challenge_repo.lock_challenge(db, challenge_id) if lock else challenge_repo.get_challenge(db, challenge_id)
 
     if challenge is None:
         raise HTTPException(
@@ -62,7 +62,7 @@ async def decrease_lives(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_active_challenge(challenge)
     _validate_optional_references(
         db,
@@ -93,12 +93,14 @@ async def decrease_lives(
         message=lives_data.message or "Vida descontada",
     )
 
+    lives = challenge.current_lives
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(
         challenge_id,
         {
             "type": "life_decreased",
             "challenge_id": challenge_id,
-            "current_lives": challenge.current_lives,
+            "current_lives": lives,
         },
     )
 
@@ -111,7 +113,7 @@ async def increase_lives(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_active_challenge(challenge)
     _validate_optional_references(
         db,
@@ -136,12 +138,14 @@ async def increase_lives(
         message=lives_data.message or "Vida agregada",
     )
 
+    lives = challenge.current_lives
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(
         challenge_id,
         {
             "type": "life_increased",
             "challenge_id": challenge_id,
-            "current_lives": challenge.current_lives,
+            "current_lives": lives,
         },
     )
 
@@ -181,7 +185,7 @@ async def create_challenge_event(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeEventRead:
-    challenge = _get_challenge_or_404(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_active_challenge(challenge)
 
     _validate_optional_references(
@@ -201,6 +205,7 @@ async def create_challenge_event(
         message=event_data.message,
     )
 
+    challenge_repo.commit_action(db)
     await websocket_manager.broadcast(
         challenge_id,
         {
