@@ -1,7 +1,22 @@
+from unittest.mock import patch
+
 from challenge_case import ChallengeCase
 
 
 class ChallengeRulesTest(ChallengeCase):
+    def test_start_requires_active_player_profile(self):
+        self.draft()
+        self.call("PATCH", "/players/7/deactivate")
+        before = self.call("GET", self.url)
+        with patch("src.routers.challenge_router.websocket_manager.broadcast") as broadcast:
+            self.call("POST", self.url + "/start", code=400)
+            broadcast.assert_not_called()
+        self.assertEqual(self.call("GET", self.url), before)
+        self.assertEqual(self.call("GET", self.url + "/events"), [])
+        self.call("PATCH", "/players/7/activate")
+        self.assertEqual(self.call("POST", self.url + "/start")["status"], "active")
+        self.assertEqual(len(self.call("GET", self.url + "/events")), 1)
+
     def test_reserved_fields_and_transitions(self):
         self.draft()
         for data in ({"status": "active"}, {"current_lives": -3}, {"name": None}, {"map_id": None}, {"player_count": None}):
