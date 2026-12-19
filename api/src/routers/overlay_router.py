@@ -49,7 +49,8 @@ def _event_to_overlay_item(event) -> dict:
     return {
         "id_event": event.id,
         "event_type": event.event_type,
-        "id_player": player.id if player else event.player_id,
+        "id_player": player.player_id if player else None,
+        "challenge_player_id": player.id if player else None,
         "player_name": player.player.name if player and player.player else None,
         "id_dino": event.dino_id,
         "dino_name": event.dino.name if event.dino else None,
@@ -64,6 +65,7 @@ def _challenge_player_to_overlay_item(challenge_player) -> dict:
 
     return {
         "id_player": player.id if player else challenge_player.player_id,
+        "challenge_player_id": challenge_player.id,
         "player_name": player.name if player else None,
         "player_icon_url": player.icon_url if player else None,
     }
@@ -99,7 +101,7 @@ def get_public_overlay(
                 "name": challenge.spawn_zone.name if challenge.spawn_zone else None,
             } if challenge.spawn_zone else None,
             "current_lives": challenge.current_lives,
-            "initial_lives": total_dinos,
+            "initial_lives": event_repo.initial_lives(db, challenge_id, total_dinos),
             "completed_dinos_count": completed_dinos,
             "total_dinos_count": total_dinos,
             "players": [_challenge_player_to_overlay_item(player) for player in players],
