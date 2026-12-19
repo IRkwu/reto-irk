@@ -105,3 +105,41 @@ api/
 ```powershell
 python -m compileall src
 ```
+
+### Contrato de desafíos
+
+- Al borrar la última asignación pendiente de un desafío activo, la API responde
+  409. Agrega otro dino pendiente antes de eliminar el anterior.
+- Los campos protegidos o desconocidos en las actualizaciones de desafíos,
+  jugadores de desafío y asignaciones se rechazan con 422. Usa las acciones
+  específicas para cambiar el estado, las vidas o el estado de domesticación.
+- `POST /challenges/{challenge_id}/events` responde 405. Registra eventos mediante
+  las acciones de partida y consulta el historial con GET en la misma ruta.
+- Completar un desafío requiere que esté activo y que todos sus dinos estén
+  tameados. Repetir el cierre de un desafío completado o la cancelación de uno
+  cancelado devuelve su estado sin duplicar eventos.
+- En el overlay público de OBS, `id_player` identifica al jugador global y
+  `challenge_player_id` identifica su participación en el desafío. Ambos
+  identificadores pueden ser nulos en los eventos sin jugador.
+- Para activar o desactivar un jugador del desafío, usa
+  `PATCH /challenges/{challenge_id}/players/{player_id}/active` con
+  `{"is_active": true}` en JSON o `?is_active=true` en la consulta.
+  Si se envían ambos valores, deben coincidir.
+
+## Pruebas
+
+Desde `api/`, ejecuta la suite predeterminada con:
+
+```powershell
+python -B -m unittest discover -s tests -v
+```
+
+Las pruebas requieren `httpx` para el cliente de FastAPI. Las tres pruebas de
+concurrencia PostgreSQL se omiten por defecto. Para el ensayo local autorizado,
+se requiere `psycopg` o, si está disponible, `psycopg2` con
+`IRK_TEST_PSYCOPG2=1`. La opción `IRK_TEST_LOCAL_PG=1` habilita el ensayo.
+La conexión se toma de `.env` y debe apuntar a PostgreSQL en bucle local sin
+opciones de conexión en la URL. Cada prueba crea un esquema aleatorio propio
+y lo elimina al terminar si su creación tuvo éxito. Las tablas se crean en
+ese esquema aislado. Ejecuta el ensayo solo con autorización y comprueba que
+no queden esquemas de prueba nuevos.
