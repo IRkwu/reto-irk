@@ -22,6 +22,18 @@ class ChallengePlayerBody(BaseModel):
     position: int = Field(..., ge=MIN_PLAYERS_PER_CHALLENGE, le=MAX_PLAYERS_PER_CHALLENGE)
     is_active: bool = True
 
+class ActivationBody(BaseModel):
+    is_active: bool
+
+def resolve_active(is_active: bool | None, body: ActivationBody | None) -> bool:
+    if body is not None:
+        if is_active is not None and body.is_active != is_active:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Valores de activación contradictorios")
+        return body.is_active
+    if is_active is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Falta is_active")
+    return is_active
+
 def _get_challenge_or_404(db: Session, challenge_id: int, *, lock: bool = False):
     challenge = challenge_repo.lock_challenge(db, challenge_id) if lock else challenge_repo.get_challenge(db, challenge_id)
 
@@ -228,14 +240,15 @@ async def update_challenge_player(
 async def set_challenge_player_active(
     challenge_id: int,
     player_id: int,
-    is_active: bool,
+    is_active: bool | None = None,
+    body: ActivationBody | None = None,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengePlayerRead:
     challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_draft_challenge(challenge)
     player = _get_player_or_404(db, challenge_id, player_id)
-    player = player_repo.set_challenge_player_active(db, player, is_active)
+    player = player_repo.set_challenge_player_active(db, player, resolve_active(is_active, body))
     challenge_repo.commit_action(db)
     await websocket_manager.broadcast(challenge_id, {"type": "player_active_changed", "challenge_id": challenge_id})
     return player

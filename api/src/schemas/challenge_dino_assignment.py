@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from src.schemas.challenge_player import ChallengePlayerRead
 from src.schemas.dino import DinoRead
@@ -12,11 +12,16 @@ class ChallengeDinoAssignmentCreate(BaseModel):
     is_tamed: bool = False
 
 class ChallengeDinoAssignmentUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     player_id: int | None = None
     dino_id: int | None = None
-    is_tamed: bool | None = None
-    tamed_by_player_id: int | None = None
-    tamed_at: datetime | None = None
+
+    @field_validator("player_id", "dino_id")
+    @classmethod
+    def required_if_present(cls, value):
+        if value is None:
+            raise ValueError("El campo no admite nulos")
+        return value
 
 class ChallengeDinoAssignmentRead(BaseModel):
     id: int

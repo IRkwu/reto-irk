@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
@@ -19,9 +19,9 @@ from src.utils.websocket_manager import websocket_manager
 router = APIRouter(prefix="/challenges/{challenge_id}/assignments", tags=["challenge assignments"])
 
 class ChallengeDinoAssignmentBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     player_id: int
     dino_id: int
-    is_tamed: bool = False
 
 class TameAssignmentBody(BaseModel):
     player_id: int | None = None
@@ -219,12 +219,6 @@ async def update_assignment(
     assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
     _ensure_assignment_not_completed(assignment)
 
-    if "player_id" in assignment_data.model_fields_set and assignment_data.player_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cada dino debe estar asignado a un jugador del desafio",
-        )
-
     player_id = assignment_data.player_id if assignment_data.player_id is not None else assignment.player_id
     dino_id = assignment_data.dino_id if assignment_data.dino_id is not None else assignment.dino_id
     _validate_player_and_dino(db, challenge_id, player_id, dino_id)
@@ -247,15 +241,6 @@ async def update_assignment(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Un jugador no puede tener mas de 20 dinos asignados",
-            )
-
-    if assignment_data.tamed_by_player_id is not None:
-        player = player_repo.get_challenge_player(db, assignment_data.tamed_by_player_id)
-
-        if player is None or player.challenge_id != challenge_id:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Jugador que tameo no encontrado en este desafio",
             )
 
     assignment = assignment_repo.update_assignment(db, assignment, assignment_data)
@@ -319,13 +304,13 @@ async def mark_assignment_untamed(
     challenge = _get_challenge_or_404(db, challenge_id, lock=True)
     _ensure_active_challenge(challenge)
     assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
-    was_tamed = assignment.is_tamed
+    if not assignment.is_tamed:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "El dino no está tameado")
     dino_id = assignment.dino_id
     player_id = assignment.tamed_by_player_id or assignment.player_id
     assignment = assignment_repo.mark_assignment_untamed(db, assignment)
 
-    if was_tamed:
-        challenge = challenge_repo.decrease_challenge_lives(db, challenge, 1)
+    challenge = challenge_repo.decrease_challenge_lives(db, challenge, 1)
 
     event_repo.create_challenge_event(
         db=db,
@@ -352,6 +337,8 @@ async def delete_assignment(
     _ensure_editable_challenge(challenge)
     assignment = _get_assignment_or_404(db, challenge_id, assignment_id)
     _ensure_assignment_not_completed(assignment)
+    if challenge.status == ChallengeStatus.active and len(assignment_repo.list_assignments(db, challenge_id, is_tamed=False)) <= 1:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Agrega otro dino pendiente antes de quitar el último")
     assignment_repo.delete_assignment(db, assignment)
     challenge_repo.sync_draft_lives_with_assignments(db, challenge)
     challenge_repo.commit_action(db)
