@@ -1,11 +1,24 @@
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from src.core.challenge_rules import EVOLVED_GAME, ASCENDED_GAME, dino_is_available_for_game
 from src.models.challenge_dino_assignment import ChallengeDinoAssignment
 from src.models.challenge_event import ChallengeEvent
 from src.models.dino import Dino
 from src.models.dino_map import DinoMap
 from src.schemas.dino import DinoCreate, DinoUpdate
+
+def list_roulette_candidates(db: Session, challenge_id: int, map_id: int, game: str) -> list[Dino]:
+    assigned = db.query(ChallengeDinoAssignment.id).filter(
+        ChallengeDinoAssignment.challenge_id == challenge_id,
+        ChallengeDinoAssignment.dino_id == Dino.id,
+    ).exists()
+    games = [g for g in (EVOLVED_GAME, ASCENDED_GAME) if dino_is_available_for_game(game, g)]
+    candidates = db.query(Dino).join(DinoMap, DinoMap.dino_id == Dino.id).filter(
+        DinoMap.map_id == map_id, DinoMap.is_active.is_(True),
+        Dino.is_active.is_(True), Dino.game.in_(games), ~assigned,
+    ).all()
+    return sorted(candidates, key=lambda dino: dino.name)
 
 def get_dino(db: Session, dino_id: int) -> Dino | None:
     return db.query(Dino).filter(Dino.id == dino_id).one_or_none()

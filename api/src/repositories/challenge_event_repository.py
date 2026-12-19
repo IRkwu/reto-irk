@@ -4,6 +4,13 @@ from sqlalchemy.orm import Session
 
 from src.models.challenge_event import ChallengeEvent, ChallengeEventType
 
+def initial_lives(db: Session, challenge_id: int, fallback: int) -> int:
+    row = db.query(ChallengeEvent.lives_after).filter(
+        ChallengeEvent.challenge_id == challenge_id,
+        ChallengeEvent.event_type == ChallengeEventType.challenge_started,
+    ).order_by(ChallengeEvent.created_at.asc(), ChallengeEvent.id.asc()).first()
+    return row[0] if row is not None and row[0] is not None else fallback
+
 def get_challenge_event(db: Session, event_id: int) -> ChallengeEvent | None:
     return db.query(ChallengeEvent).filter(ChallengeEvent.id == event_id).one_or_none()
 

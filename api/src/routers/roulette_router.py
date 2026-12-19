@@ -37,37 +37,14 @@ def _ensure_editable_challenge(challenge) -> None:
             detail="La ruleta solo se puede usar mientras el desafio esta en borrador o activo",
         )
 
-def _available_dinos(db: Session, challenge_id: int) -> list:
-    challenge = _get_challenge_or_404(db, challenge_id)
-    assigned_dino_ids = {
-        assignment.dino_id
-        for assignment in assignment_repo.list_assignments(db, challenge_id)
-    }
-    dino_maps = dino_map_repo.list_dino_maps(
-        db=db,
-        map_id=challenge.map_id,
-        is_active=True,
-        limit=1000,
-    )
-    dinos = [
-        dino_map.dino
-        for dino_map in dino_maps
-        if (
-            dino_map.dino.is_active
-            and dino_map.dino_id not in assigned_dino_ids
-            and dino_is_available_for_game(challenge.game, dino_map.dino.game)
-        )
-    ]
-
-    return sorted(dinos, key=lambda dino: dino.name)
-
 @router.get("/roulette/dinos", response_model=list[DinoRead])
 def list_roulette_dinos(
     challenge_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> list[DinoRead]:
-    return _available_dinos(db, challenge_id)
+    challenge = _get_challenge_or_404(db, challenge_id)
+    return dino_repo.list_roulette_candidates(db, challenge.id, challenge.map_id, challenge.game)
 
 @router.post("/roulette/roll", response_model=RouletteRollRead)
 def roll_roulette_dino(
@@ -77,7 +54,7 @@ def roll_roulette_dino(
 ) -> RouletteRollRead:
     challenge = _get_challenge_or_404(db, challenge_id)
     _ensure_editable_challenge(challenge)
-    dinos = _available_dinos(db, challenge_id)
+    dinos = dino_repo.list_roulette_candidates(db, challenge.id, challenge.map_id, challenge.game)
 
     if not dinos:
         raise HTTPException(
