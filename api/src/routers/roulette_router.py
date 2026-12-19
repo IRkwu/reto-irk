@@ -1,5 +1,6 @@
 import random
 
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -65,79 +66,80 @@ def roll_roulette_dino(
     return RouletteRollRead(dino=random.choice(dinos))
 
 @router.post("/assignments/from-roulette", response_model=RouletteAssignRead, status_code=status.HTTP_201_CREATED)
-async def create_assignment_from_roulette(
+def create_assignment_from_roulette(
     challenge_id: int,
     roulette_data: RouletteAssignBody,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> RouletteAssignRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_editable_challenge(challenge)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_editable_challenge(challenge)
 
-    player_assignments = assignment_repo.list_assignments(
-        db=db,
-        challenge_id=challenge_id,
-        player_id=roulette_data.player_id,
-    )
-
-    if len(player_assignments) >= MAX_DINOS_PER_PLAYER:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Un jugador no puede tener mas de 20 dinos asignados",
-        )
-
-    player = player_repo.get_challenge_player(db, roulette_data.player_id)
-
-    if player is None or player.challenge_id != challenge_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Jugador no encontrado en este desafio",
-        )
-
-    if not player.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No se pueden asignar dinos a un jugador inactivo",
-        )
-
-    dino = dino_repo.get_dino(db, roulette_data.dino_id)
-    dino_map = dino_map_repo.get_dino_map_by_pair(
-        db=db,
-        dino_id=roulette_data.dino_id,
-        map_id=challenge.map_id,
-    )
-
-    if dino is None or not dino.is_active or dino_map is None or not dino_map.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="El dino no esta disponible para el mapa del desafio",
-        )
-
-    if not dino_is_available_for_game(challenge.game, dino.game):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="El dino no esta disponible para el juego del desafio",
-        )
-
-    if assignment_repo.get_assignment_by_dino(
-        db=db,
-        challenge_id=challenge_id,
-        dino_id=roulette_data.dino_id,
-    ) is not None:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="El dino ya esta asignado en este desafio",
-        )
-
-    assignment = assignment_repo.create_assignment(
-        db=db,
-        assignment_data=ChallengeDinoAssignmentCreate(
+        player_assignments = assignment_repo.list_assignments(
+            db=db,
             challenge_id=challenge_id,
             player_id=roulette_data.player_id,
+        )
+
+        if len(player_assignments) >= MAX_DINOS_PER_PLAYER:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Un jugador no puede tener mas de 20 dinos asignados",
+            )
+
+        player = player_repo.get_challenge_player(db, roulette_data.player_id)
+
+        if player is None or player.challenge_id != challenge_id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Jugador no encontrado en este desafio",
+            )
+
+        if not player.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No se pueden asignar dinos a un jugador inactivo",
+            )
+
+        dino = dino_repo.get_dino(db, roulette_data.dino_id)
+        dino_map = dino_map_repo.get_dino_map_by_pair(
+            db=db,
             dino_id=roulette_data.dino_id,
-        ),
-    )
-    challenge_repo.sync_draft_lives_with_assignments(db, challenge)
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "assignment_created", "challenge_id": challenge_id})
-    return RouletteAssignRead(assignment=assignment)
+            map_id=challenge.map_id,
+        )
+
+        if dino is None or not dino.is_active or dino_map is None or not dino_map.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El dino no esta disponible para el mapa del desafio",
+            )
+
+        if not dino_is_available_for_game(challenge.game, dino.game):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El dino no esta disponible para el juego del desafio",
+            )
+
+        if assignment_repo.get_assignment_by_dino(
+            db=db,
+            challenge_id=challenge_id,
+            dino_id=roulette_data.dino_id,
+        ) is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="El dino ya esta asignado en este desafio",
+            )
+
+        assignment = assignment_repo.create_assignment(
+            db=db,
+            assignment_data=ChallengeDinoAssignmentCreate(
+                challenge_id=challenge_id,
+                player_id=roulette_data.player_id,
+                dino_id=roulette_data.dino_id,
+            ),
+        )
+        challenge_repo.sync_draft_lives_with_assignments(db, challenge)
+        result = RouletteAssignRead(assignment=assignment)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "assignment_created", "challenge_id": challenge_id})
+    return result

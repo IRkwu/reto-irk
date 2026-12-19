@@ -1,3 +1,4 @@
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -56,46 +57,48 @@ def _ensure_active_challenge(challenge) -> None:
         )
 
 @router.post("/challenges/{challenge_id}/lives/decrease", response_model=ChallengeRead)
-async def decrease_lives(
+def decrease_lives(
     challenge_id: int,
     lives_data: LivesChangeBody,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_active_challenge(challenge)
-    _validate_optional_references(
-        db,
-        challenge_id,
-        lives_data.player_id,
-        lives_data.dino_id,
-    )
-
-    if challenge.current_lives <= 0:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="El desafio ya no tiene vidas disponibles",
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_active_challenge(challenge)
+        _validate_optional_references(
+            db,
+            challenge_id,
+            lives_data.player_id,
+            lives_data.dino_id,
         )
 
-    challenge = challenge_repo.decrease_challenge_lives(
-        db,
-        challenge,
-        1,
-    )
+        if challenge.current_lives <= 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El desafio ya no tiene vidas disponibles",
+            )
 
-    event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge_id,
-        event_type=ChallengeEventType.life_decreased,
-        player_id=lives_data.player_id,
-        dino_id=lives_data.dino_id,
-        lives_after=challenge.current_lives,
-        message=lives_data.message or "Vida descontada",
-    )
+        challenge = challenge_repo.decrease_challenge_lives(
+            db,
+            challenge,
+            1,
+        )
 
-    lives = challenge.current_lives
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(
+        event_repo.create_challenge_event(
+            db=db,
+            challenge_id=challenge_id,
+            event_type=ChallengeEventType.life_decreased,
+            player_id=lives_data.player_id,
+            dino_id=lives_data.dino_id,
+            lives_after=challenge.current_lives,
+            message=lives_data.message or "Vida descontada",
+        )
+
+        lives = challenge.current_lives
+        result = ChallengeRead.model_validate(challenge)
+    from_thread.run(
+        websocket_manager.broadcast,
         challenge_id,
         {
             "type": "life_decreased",
@@ -104,43 +107,45 @@ async def decrease_lives(
         },
     )
 
-    return challenge
+    return result
 
 @router.post("/challenges/{challenge_id}/lives/increase", response_model=ChallengeRead)
-async def increase_lives(
+def increase_lives(
     challenge_id: int,
     lives_data: LivesChangeBody,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    _ensure_active_challenge(challenge)
-    _validate_optional_references(
-        db,
-        challenge_id,
-        lives_data.player_id,
-        lives_data.dino_id,
-    )
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        _ensure_active_challenge(challenge)
+        _validate_optional_references(
+            db,
+            challenge_id,
+            lives_data.player_id,
+            lives_data.dino_id,
+        )
 
-    challenge = challenge_repo.increase_challenge_lives(
-        db,
-        challenge,
-        1,
-    )
+        challenge = challenge_repo.increase_challenge_lives(
+            db,
+            challenge,
+            1,
+        )
 
-    event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge_id,
-        event_type=ChallengeEventType.life_increased,
-        player_id=lives_data.player_id,
-        dino_id=lives_data.dino_id,
-        lives_after=challenge.current_lives,
-        message=lives_data.message or "Vida agregada",
-    )
+        event_repo.create_challenge_event(
+            db=db,
+            challenge_id=challenge_id,
+            event_type=ChallengeEventType.life_increased,
+            player_id=lives_data.player_id,
+            dino_id=lives_data.dino_id,
+            lives_after=challenge.current_lives,
+            message=lives_data.message or "Vida agregada",
+        )
 
-    lives = challenge.current_lives
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(
+        lives = challenge.current_lives
+        result = ChallengeRead.model_validate(challenge)
+    from_thread.run(
+        websocket_manager.broadcast,
         challenge_id,
         {
             "type": "life_increased",
@@ -149,7 +154,7 @@ async def increase_lives(
         },
     )
 
-    return challenge
+    return result
 
 @router.get("/challenges/{challenge_id}/events", response_model=list[ChallengeEventRead])
 def list_challenge_events(

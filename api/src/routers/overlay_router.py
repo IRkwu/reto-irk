@@ -76,38 +76,42 @@ def get_public_overlay(
     recent_limit: int = Query(5, ge=1, le=20),
     db: Session = Depends(get_db),
 ) -> dict:
-    challenge = _get_challenge_or_404(db, challenge_id)
-    assignments = assignment_repo.list_assignments(db, challenge_id)
-    players = challenge_player_repo.list_challenge_players(db, challenge_id, is_active=True)
-    total_dinos = len(assignments)
-    completed_dinos = len([assignment for assignment in assignments if assignment.is_tamed])
-    recent_tame_events = event_repo.list_challenge_events(
-        db=db,
-        challenge_id=challenge_id,
-        event_type=ChallengeEventType.dino_tamed,
-        limit=recent_limit,
-    )
+    with db.begin():
+        if db.get_bind().dialect.name == "postgresql":
+            db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
 
-    return jsonable_encoder(
-        {
-            "id_challenge": challenge.id,
-            "challenge_name": challenge.name,
-            "map": {
-                "id_map": challenge.map.id if challenge.map else None,
-                "name": challenge.map.name if challenge.map else None,
-            },
-            "spawn_zone": {
-                "id_spawn_zone": challenge.spawn_zone.id if challenge.spawn_zone else None,
-                "name": challenge.spawn_zone.name if challenge.spawn_zone else None,
-            } if challenge.spawn_zone else None,
-            "current_lives": challenge.current_lives,
-            "initial_lives": event_repo.initial_lives(db, challenge_id, total_dinos),
-            "completed_dinos_count": completed_dinos,
-            "total_dinos_count": total_dinos,
-            "players": [_challenge_player_to_overlay_item(player) for player in players],
-            "recent_tamed_dinos": [_event_to_overlay_item(event) for event in recent_tame_events],
-        }
-    )
+        challenge = _get_challenge_or_404(db, challenge_id)
+        assignments = assignment_repo.list_assignments(db, challenge_id)
+        players = challenge_player_repo.list_challenge_players(db, challenge_id, is_active=True)
+        total_dinos = len(assignments)
+        completed_dinos = len([assignment for assignment in assignments if assignment.is_tamed])
+        recent_tame_events = event_repo.list_challenge_events(
+            db=db,
+            challenge_id=challenge_id,
+            event_type=ChallengeEventType.dino_tamed,
+            limit=recent_limit,
+        )
+
+        return jsonable_encoder(
+            {
+                "id_challenge": challenge.id,
+                "challenge_name": challenge.name,
+                "map": {
+                    "id_map": challenge.map.id if challenge.map else None,
+                    "name": challenge.map.name if challenge.map else None,
+                },
+                "spawn_zone": {
+                    "id_spawn_zone": challenge.spawn_zone.id if challenge.spawn_zone else None,
+                    "name": challenge.spawn_zone.name if challenge.spawn_zone else None,
+                } if challenge.spawn_zone else None,
+                "current_lives": challenge.current_lives,
+                "initial_lives": event_repo.initial_lives(db, challenge_id, total_dinos),
+                "completed_dinos_count": completed_dinos,
+                "total_dinos_count": total_dinos,
+                "players": [_challenge_player_to_overlay_item(player) for player in players],
+                "recent_tamed_dinos": [_event_to_overlay_item(event) for event in recent_tame_events],
+            }
+        )
 
 @router.get("/challenges/{challenge_id}/events")
 def get_public_overlay_events(

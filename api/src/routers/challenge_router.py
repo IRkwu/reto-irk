@@ -1,3 +1,4 @@
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session, joinedload
 
@@ -125,16 +126,17 @@ def create_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    _validate_map_and_spawn_zone(
-        db=db,
-        map_id=challenge_data.map_id,
-        spawn_zone_id=challenge_data.spawn_zone_id,
-        game=challenge_data.game,
-    )
+    with db.begin():
+        _validate_map_and_spawn_zone(
+            db=db,
+            map_id=challenge_data.map_id,
+            spawn_zone_id=challenge_data.spawn_zone_id,
+            game=challenge_data.game,
+        )
 
-    challenge = challenge_repo.create_challenge(db, challenge_data)
-    challenge_repo.commit_action(db)
-    return challenge
+        challenge = challenge_repo.create_challenge(db, challenge_data)
+        result = ChallengeRead.model_validate(challenge)
+    return result
 
 @router.patch("/{challenge_id}", response_model=ChallengeRead)
 def update_challenge(
@@ -143,110 +145,114 @@ def update_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
-    if challenge.status in (ChallengeStatus.completed, ChallengeStatus.cancelled):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No se puede editar un desafio completado o cancelado",
-        )
+        if challenge.status in (ChallengeStatus.completed, ChallengeStatus.cancelled):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No se puede editar un desafio completado o cancelado",
+            )
 
-    fields = challenge_data.model_dump(exclude_unset=True)
-    structural = bool(fields.keys() & {"map_id", "player_count"})
-    if structural and challenge.status != ChallengeStatus.draft:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Solo se cambia la estructura en borrador")
-    map_id = fields.get("map_id", challenge.map_id)
-    zone = fields.get("spawn_zone_id", challenge.spawn_zone_id)
-    _validate_map_and_spawn_zone(db, map_id, zone, challenge.game)
-    if structural:
-        _validate_roster(db, challenge, map_id, fields.get("player_count", challenge.player_count), False)
+        fields = challenge_data.model_dump(exclude_unset=True)
+        structural = bool(fields.keys() & {"map_id", "player_count"})
+        if structural and challenge.status != ChallengeStatus.draft:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Solo se cambia la estructura en borrador")
+        map_id = fields.get("map_id", challenge.map_id)
+        zone = fields.get("spawn_zone_id", challenge.spawn_zone_id)
+        _validate_map_and_spawn_zone(db, map_id, zone, challenge.game)
+        if structural:
+            _validate_roster(db, challenge, map_id, fields.get("player_count", challenge.player_count), False)
 
-    challenge = challenge_repo.update_challenge(db, challenge, challenge_data)
-    challenge_repo.commit_action(db)
-    return challenge
+        challenge = challenge_repo.update_challenge(db, challenge, challenge_data)
+        result = ChallengeRead.model_validate(challenge)
+    return result
 
 @router.post("/{challenge_id}/start", response_model=ChallengeRead)
-async def start_challenge(
+def start_challenge(
     challenge_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
-    if challenge.status == ChallengeStatus.active:
-        return challenge
+        if challenge.status == ChallengeStatus.active:
+            return ChallengeRead.model_validate(challenge)
 
-    if challenge.status in (ChallengeStatus.completed, ChallengeStatus.cancelled):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No se puede iniciar un desafio finalizado o cancelado",
+        if challenge.status in (ChallengeStatus.completed, ChallengeStatus.cancelled):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No se puede iniciar un desafio finalizado o cancelado",
+            )
+
+        _validate_map_and_spawn_zone(db, challenge.map_id, challenge.spawn_zone_id, challenge.game)
+        _validate_roster(db, challenge, challenge.map_id, challenge.player_count, True)
+
+        challenge = challenge_repo.start_challenge(db, challenge)
+        event_repo.create_challenge_event(
+            db=db,
+            challenge_id=challenge.id,
+            event_type=ChallengeEventType.challenge_started,
+            lives_after=challenge.current_lives,
+            message="Desafio iniciado",
         )
-
-    _validate_map_and_spawn_zone(db, challenge.map_id, challenge.spawn_zone_id, challenge.game)
-    _validate_roster(db, challenge, challenge.map_id, challenge.player_count, True)
-
-    challenge = challenge_repo.start_challenge(db, challenge)
-    event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge.id,
-        event_type=ChallengeEventType.challenge_started,
-        lives_after=challenge.current_lives,
-        message="Desafio iniciado",
-    )
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "challenge_started", "challenge_id": challenge_id})
-    return challenge
+        result = ChallengeRead.model_validate(challenge)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "challenge_started", "challenge_id": challenge_id})
+    return result
 
 @router.post("/{challenge_id}/complete", response_model=ChallengeRead)
-async def complete_challenge(
+def complete_challenge(
     challenge_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
-    if challenge.status == ChallengeStatus.cancelled:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No se puede completar un desafio cancelado",
-        )
+        if challenge.status == ChallengeStatus.cancelled:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No se puede completar un desafio cancelado",
+            )
 
-    if challenge.status == ChallengeStatus.completed:
-        return challenge
-    if not challenge_repo.complete_if_ready(db, challenge):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "El reto debe estar activo y todos sus dinos tameados")
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
-    return challenge
+        if challenge.status == ChallengeStatus.completed:
+            return ChallengeRead.model_validate(challenge)
+        if not challenge_repo.complete_if_ready(db, challenge):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "El reto debe estar activo y todos sus dinos tameados")
+        result = ChallengeRead.model_validate(challenge)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
+    return result
 
 @router.post("/{challenge_id}/cancel", response_model=ChallengeRead)
-async def cancel_challenge(
+def cancel_challenge(
     challenge_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
 
-    if challenge.status == ChallengeStatus.completed:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No se puede cancelar un desafio completado",
+        if challenge.status == ChallengeStatus.completed:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No se puede cancelar un desafio completado",
+            )
+
+        if challenge.status == ChallengeStatus.cancelled:
+            return ChallengeRead.model_validate(challenge)
+
+        challenge = challenge_repo.cancel_challenge(db, challenge)
+        event_repo.create_challenge_event(
+            db=db,
+            challenge_id=challenge.id,
+            event_type=ChallengeEventType.challenge_cancelled,
+            lives_after=challenge.current_lives,
+            message="Desafio cancelado",
         )
-
-    if challenge.status == ChallengeStatus.cancelled:
-        return challenge
-
-    challenge = challenge_repo.cancel_challenge(db, challenge)
-    event_repo.create_challenge_event(
-        db=db,
-        challenge_id=challenge.id,
-        event_type=ChallengeEventType.challenge_cancelled,
-        lives_after=challenge.current_lives,
-        message="Desafio cancelado",
-    )
-    challenge_repo.commit_action(db)
-    await websocket_manager.broadcast(challenge_id, {"type": "challenge_cancelled", "challenge_id": challenge_id})
-    return challenge
+        result = ChallengeRead.model_validate(challenge)
+    from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "challenge_cancelled", "challenge_id": challenge_id})
+    return result
 
 @router.delete("/{challenge_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_challenge(
@@ -254,7 +260,7 @@ def delete_challenge(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> Response:
-    challenge = _get_challenge_or_404(db, challenge_id, lock=True)
-    challenge_repo.delete_challenge(db, challenge)
-    challenge_repo.commit_action(db)
+    with db.begin():
+        challenge = _get_challenge_or_404(db, challenge_id, lock=True)
+        challenge_repo.delete_challenge(db, challenge)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
