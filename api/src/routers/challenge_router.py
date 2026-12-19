@@ -70,7 +70,7 @@ def _validate_map_and_spawn_zone(
 
 def _validate_roster(db: Session, challenge, map_id: int, count: int, starting: bool):
     players = player_repo.list_challenge_players(db, challenge.id)
-    active = {p.id for p in players if p.is_active}
+    active = {p.id for p in players if p.is_active and (not starting or p.player.is_active)}
     if any(p.position > count or (p.spawn_zone and p.spawn_zone.map_id != map_id) for p in players):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Posición o zona incompatible con el reto")
     assignments = assignment_repo.list_assignments(db, challenge.id)
