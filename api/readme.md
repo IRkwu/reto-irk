@@ -65,6 +65,21 @@ cd api
 
 Puedes indicar otra carpeta de datos con `--data-dir`.
 
+La importación corrige la dificultad de las zonas que ya existen y respeta los
+puntos puestos a mano. Las zonas de `retired_spawn_zones.csv` se eliminan si
+ningún reto las usa; si alguno las usa, solo se desactivan.
+
+## Actualizar una base de datos anterior
+
+Si la base ya existía antes de que las zonas tuvieran un punto en el mapa,
+ejecuta esto una vez antes de iniciar la API. Añade dos columnas opcionales y no
+modifica los datos:
+
+```powershell
+cd api
+.\.venv\Scripts\python.exe -m scripts.add_spawn_zone_points
+```
+
 ## Grupos principales de endpoints
 
 | Grupo | Prefijo o ruta |

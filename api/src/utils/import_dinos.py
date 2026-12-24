@@ -9,8 +9,14 @@ from src.models.dino import Dino
 from src.models.dino_map import DinoMap
 from src.models.map import Map
 from src.models.spawn_zone import SpawnZone
+from src.repositories.challenge_player_repository import has_challenge_players_for_spawn_zone
+from src.repositories.challenge_repository import has_challenges_for_spawn_zone
 
 MAP_GAME_VALUES = {"ark_survival_evolved", "ark_survival_ascended"}
+ZONE_LEVEL_PATTERN = re.compile(
+    r" \((Recommended|Easiest|Easy|Medium|Hard|Very Hard)\)$",
+    re.IGNORECASE,
+)
 
 def _read_csv_rows(path: Path, required_columns: set[str]) -> list[dict[str, str]]:
     if not path.exists():
@@ -33,6 +39,9 @@ def _read_csv_rows(path: Path, required_columns: set[str]) -> list[dict[str, str
 
 def _name_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", name.strip().lower())
+
+def _zone_key(name: str) -> str:
+    return _name_key(ZONE_LEVEL_PATTERN.sub("", name.strip()))
 
 def _asset_file_stem(name: str) -> str:
     normalized = unicodedata.normalize("NFD", name.strip().lower())
@@ -179,20 +188,24 @@ def _get_or_create_spawn_zone(
     map_item: Map,
     name: str,
 ) -> tuple[SpawnZone, bool, bool]:
-    zone_key = _name_key(name)
-    spawn_zone = next(
-        (
-            spawn_zone
-            for spawn_zone in map_item.spawn_zones
-            if _name_key(spawn_zone.name) == zone_key
-        ),
-        None,
-    )
+    spawn_zone = next((zone for zone in map_item.spawn_zones if zone.name == name), None)
+
+    if spawn_zone is None:
+        zone_key = _zone_key(name)
+        spawn_zone = next(
+            (zone for zone in map_item.spawn_zones if _zone_key(zone.name) == zone_key),
+            None,
+        )
+
     updated = False
 
     if spawn_zone:
         if not spawn_zone.is_active:
             spawn_zone.is_active = True
+            updated = True
+
+        if spawn_zone.name != name:
+            spawn_zone.name = name
             updated = True
 
         return spawn_zone, False, updated
@@ -208,6 +221,22 @@ def _get_or_create_spawn_zone(
 
     return spawn_zone, True, False
 
+def _retire_spawn_zone(db: Session, map_item: Map, name: str) -> tuple[bool, bool]:
+    spawn_zone = next((zone for zone in map_item.spawn_zones if zone.name == name), None)
+
+    if spawn_zone is None:
+        return False, False
+
+    if has_challenges_for_spawn_zone(db, spawn_zone.id) or has_challenge_players_for_spawn_zone(
+        db, spawn_zone.id
+    ):
+        deactivated = spawn_zone.is_active
+        spawn_zone.is_active = False
+        return False, deactivated
+
+    map_item.spawn_zones.remove(spawn_zone)
+    return True, False
+
 def import_ark_catalog(
     db: Session,
     data_dir: str | Path,
@@ -222,6 +251,12 @@ def import_ark_catalog(
     dino_rows = _read_csv_rows(dinos_path, {"dino_name", "game"})
     map_dino_rows = _read_csv_rows(map_dinos_path, {"map_name", "dino_name"})
     spawn_zone_rows = _read_csv_rows(spawn_zones_path, {"map_name", "zone_name"})
+    retired_zones_path = data_path / "retired_spawn_zones.csv"
+    retired_zone_rows = (
+        _read_csv_rows(retired_zones_path, {"map_name", "zone_name"})
+        if retired_zones_path.exists()
+        else []
+    )
 
     invalid_map_rows = [
         row["map_name"] or "<sin nombre>"
@@ -241,6 +276,8 @@ def import_ark_catalog(
         "reactivated_links": 0,
         "created_spawn_zones": 0,
         "updated_spawn_zones": 0,
+        "removed_spawn_zones": 0,
+        "deactivated_spawn_zones": 0,
         "missing_maps": 0,
         "missing_dinos": 0,
     }
@@ -323,6 +360,15 @@ def import_ark_catalog(
         )
         stats["created_spawn_zones"] += int(created)
         stats["updated_spawn_zones"] += int(updated)
+
+    for row in retired_zone_rows:
+        map_item = maps_by_key.get(_name_key(row["map_name"]))
+        if map_item is None:
+            continue
+
+        removed, deactivated = _retire_spawn_zone(db, map_item, row["zone_name"])
+        stats["removed_spawn_zones"] += int(removed)
+        stats["deactivated_spawn_zones"] += int(deactivated)
 
     stats["missing_maps"] = len(missing_map_keys)
     stats["missing_dinos"] = len(missing_dino_keys)

@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from src.core.security import get_current_admin
@@ -8,15 +7,15 @@ from src.repositories import challenge_player_repository as challenge_player_rep
 from src.repositories import challenge_repository as challenge_repo
 from src.repositories import map_repository as map_repo
 from src.repositories import spawn_zone_repository as spawn_zone_repo
-from src.schemas.spawn_zone import SpawnZoneCreate, SpawnZoneRead, SpawnZoneUpdate
+from src.schemas.spawn_zone import SpawnZoneCreate, SpawnZonePoint, SpawnZoneRead, SpawnZoneUpdate
 
 router = APIRouter(prefix="/maps/{map_id}/spawn-zones", tags=["spawn zones"])
 
-class SpawnZoneBody(BaseModel):
+class SpawnZoneBody(SpawnZonePoint):
     name: str
     is_active: bool = True
 
-class SpawnZonePatchBody(BaseModel):
+class SpawnZonePatchBody(SpawnZonePoint):
     name: str | None = None
     is_active: bool | None = None
 

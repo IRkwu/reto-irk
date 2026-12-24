@@ -1,26 +1,26 @@
 ﻿map_name,zone_name
-The Island,East Zone 1
-The Island,East Zone 2
-The Island,East Zone 3
-The Island,North Zone 1
-The Island,North Zone 2
-The Island,North Zone 3
-The Island,South Zone 1
-The Island,South Zone 2
-The Island,South Zone 3
-The Island,West Zone 1
-The Island,West Zone 2
-The Island,West Zone 3
-The Center,Lava Island
-The Center,Snow South
-The Center,Snow North
-The Center,Jungles North
-The Center,Jungles Mid
-The Center,Jungles South
-The Center,Tropical Island South
-The Center,Tropical Island North
-The Center,Redwood Forests West
-The Center,Redwood Forests East
+The Island,East Zone 1 (Medium)
+The Island,East Zone 2 (Medium)
+The Island,East Zone 3 (Medium)
+The Island,North Zone 1 (Hard)
+The Island,North Zone 2 (Hard)
+The Island,North Zone 3 (Hard)
+The Island,South Zone 1 (Easy)
+The Island,South Zone 2 (Easy)
+The Island,South Zone 3 (Easy)
+The Island,West Zone 1 (Medium)
+The Island,West Zone 2 (Medium)
+The Island,West Zone 3 (Medium)
+The Center,Lava Island (Hard)
+The Center,Snow South (Hard)
+The Center,Snow North (Hard)
+The Center,Jungles North (Medium)
+The Center,Jungles Mid (Medium)
+The Center,Jungles South (Medium)
+The Center,Tropical Island South (Easy)
+The Center,Tropical Island North (Easy)
+The Center,Redwood Forests West (Medium)
+The Center,Redwood Forests East (Medium)
 Scorched Earth,South 1 (Easy)
 Scorched Earth,South 2 (Medium)
 Scorched Earth,South 3 (Easy)
@@ -61,40 +61,40 @@ Extinction,Sanctuary Central (Recommended)
 Extinction,Sanctuary East (Recommended)
 Extinction,Sanctuary South East (Recommended)
 Extinction,Sanctuary South (Recommended)
-Extinction,Sanctuary West
-Extinction,Sunken Forest Central
-Extinction,Sunken Forest East
-Extinction,Sunken Forest West
-Extinction,Sunken Forest Upper
-Extinction,Sunken Forest Lower
-Extinction,Desert North
-Extinction,Desert East
-Extinction,Desert South
-Extinction,Snow North
-Extinction,Snow East
-Extinction,Snow South
-Valguero,Small Islands
-Valguero,Beach Zone 1
-Valguero,Beach Zone 2
-Valguero,Beach Zone 3
-Valguero,Boreal Forest Zone 1
-Valguero,Boreal Forest Zone 2
-Valguero,Boreal Forest Zone 3
-Valguero,Chalk Hills Zone 1
-Valguero,Chalk Hills Zone 2
-Valguero,Chalk Hills Zone 3
-Valguero,Jungle Zone 1
-Valguero,Jungle Zone 2
-Valguero,Jungle Zone 3
-Valguero,Redwood Zone 1
-Valguero,Redwood Zone 2
-Valguero,Redwood Zone 3
-Valguero,Tundra Zone 1
-Valguero,Tundra Zone 2
-Valguero,Tundra Zone 3
-Valguero,Snow Zone 1
-Valguero,Snow Zone 2
-Valguero,Snow Zone 3
+Extinction,Sanctuary West (Medium)
+Extinction,Sunken Forest Central (Medium)
+Extinction,Sunken Forest East (Medium)
+Extinction,Sunken Forest West (Medium)
+Extinction,Sunken Forest Upper (Medium)
+Extinction,Sunken Forest Lower (Medium)
+Extinction,Desert North (Medium)
+Extinction,Desert East (Medium)
+Extinction,Desert South (Medium)
+Extinction,Snow North (Hard)
+Extinction,Snow East (Hard)
+Extinction,Snow South (Hard)
+Valguero,Small Islands (Easy)
+Valguero,Beach Zone 1 (Easy)
+Valguero,Beach Zone 2 (Easy)
+Valguero,Beach Zone 3 (Easy)
+Valguero,Boreal Forest Zone 1 (Easy)
+Valguero,Boreal Forest Zone 2 (Easy)
+Valguero,Boreal Forest Zone 3 (Easy)
+Valguero,Chalk Hills Zone 1 (Medium)
+Valguero,Chalk Hills Zone 2 (Medium)
+Valguero,Chalk Hills Zone 3 (Medium)
+Valguero,Jungle Zone 1 (Easy)
+Valguero,Jungle Zone 2 (Easy)
+Valguero,Jungle Zone 3 (Easy)
+Valguero,Redwood Zone 1 (Medium)
+Valguero,Redwood Zone 2 (Medium)
+Valguero,Redwood Zone 3 (Medium)
+Valguero,Tundra Zone 1 (Hard)
+Valguero,Tundra Zone 2 (Hard)
+Valguero,Tundra Zone 3 (Hard)
+Valguero,Snow Zone 1 (Hard)
+Valguero,Snow Zone 2 (Hard)
+Valguero,Snow Zone 3 (Hard)
 Genesis Part 1,Arctic (Medium)
 Genesis Part 1,Bog (Easy)
 Genesis Part 1,Lunar (Very Hard)
@@ -134,7 +134,6 @@ Lost Island,Kesler Inlet (Easy)
 Lost Island,Kesler Beach (Easy)
 Lost Island,Gloomy Coast (Medium)
 Lost Island,Gloomy Coast South (Medium)
-Lost Island,Gloom Point Coast (Medium)
 Lost Island,Sunset Beach (Medium)
 Lost Island,Sunset Beach East (Medium)
 Lost Island,Boskar Beach (Hard)
@@ -145,13 +144,30 @@ Lost Island,Zaunaloa Coast (Hard)
 Lost Island,Zaunaloa Coast East (Hard)
 Lost Island,Bright Lion Beach (Hard)
 Lost Island,Bright Lion Beach West (Hard)
-Lost Colony,Starting Area (Easy)
-Lost Colony,Secluded Springs (Easy)
-Lost Colony,Plains Lake (Easy)
-Lost Colony,North Tundra (Hard)
-Astraeos,Mediterranean Coast (Easy)
-Astraeos,Coastal Beaches (Easy)
-Astraeos,Cherry Blossom Paradise (Easy)
-Astraeos,Appalachian Terrain (Medium)
-Astraeos,Phokintos (Medium)
-Astraeos,Volcano Island (Hard)
+Lost Island,Gloom Point Coast (Medium)
+Lost Colony,South Tundra (Easy)
+Lost Colony,North Tundra (Easy)
+Lost Colony,West Tundra (Medium)
+Lost Colony,North Mountains (Medium)
+Lost Colony,South Mountains (Hard)
+Lost Colony,East Mountains (Hard)
+Lost Colony,City (Hard)
+Astraeos,Korinthos South East (Easy)
+Astraeos,Korinthos South West (Easy)
+Astraeos,Korinthos West (Medium)
+Astraeos,Korinthos North West (Medium)
+Astraeos,Korinthos East (Easy)
+Astraeos,Phokintos South (Medium)
+Astraeos,Phokintos East (Hard)
+Astraeos,Phokintos North (Hard)
+Astraeos,Phokintos South West (Hard)
+Astraeos,Therokis North (Hard)
+Astraeos,Therokis East (Hard)
+Astraeos,Therokis West (Medium)
+Astraeos,Lemnokis East (Medium)
+Astraeos,Lemnokis South East (Medium)
+Astraeos,Lemnokis South (Medium)
+Astraeos,Pyranthos West (Easy)
+Astraeos,Pyranthos North West (Easy)
+Astraeos,Pyranthos North (Medium)
+Astraeos,Pyranthos North East (Hard)
