@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Icon } from "../../components/AppIcon/AppIcon.jsx";
-import { useParams } from "react-router-dom";
-import DinoCardGrid from "../../components/DinoCardGrid/DinoCardGrid.jsx";
-import GameBadge from "../../components/GameBadge/GameBadge.jsx";
-import Layout from "../../components/Layout/Layout.jsx";
-import PlayerAvatar from "../../components/PlayerAvatar/PlayerAvatar.jsx";
-import Skeleton from "../../components/Skeleton/Skeleton.jsx";
-import StatusBadge from "../../components/StatusBadge/StatusBadge.jsx";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
+import EditButton from "../../components/Expedition/EditButton.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
+import ObsButton from "../../components/Expedition/ObsButton.jsx";
+import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
+import RunHeading from "../../components/Expedition/RunHeading.jsx";
+import Squad from "../../components/Expedition/Squad.jsx";
+import StateNotice from "../../components/Expedition/StateNotice.jsx";
+import { useNotifications } from "../../components/Notifications";
 import { useChallengeSocket } from "../../hooks/useChallengeSocket";
-import { useModalAccessibility } from "../../hooks/useModalAccessibility";
+import { useLatestLoad } from "../../hooks/useLatestLoad";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
+import { useI18n } from "../../i18n";
 import { assignmentService } from "../../services/assignmentService";
 import {
   challengePlayerService,
@@ -17,130 +21,135 @@ import {
 } from "../../services/challengeService";
 import { dinoService } from "../../services/dinoService";
 import { gameplayService } from "../../services/gameplayService";
-import { mapService, spawnZoneService } from "../../services/mapService";
-import { indexById } from "../../utils/formatters";
-import ChallengeEventHistory from "./ChallengeEventHistory.jsx";
-import "./ChallengePlayPage.css";
+import { mapService } from "../../services/mapService";
+import { restoreFocus } from "../../utils/focus.js";
+import { listAll, newestFirst } from "../../utils/listing.js";
+import ActivitySpotlight from "./ActivitySpotlight.jsx";
+import HistoryDialog from "./HistoryDialog.jsx";
 
-const RECENT_EVENTS_LIMIT = 6;
-const EVENT_HISTORY_LIMIT = 100;
+const FILTERS = ["all", "pending", "tamed"];
 
 export default function ChallengePlayPage() {
   const { challengeId } = useParams();
-  const [challenge, setChallenge] = useState(null);
-  const [mapName, setMapName] = useState("");
-  const [spawnZoneName, setSpawnZoneName] = useState("");
-  const [players, setPlayers] = useState([]);
-  const [assignments, setAssignments] = useState([]);
-  const [dinos, setDinos] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [eventsModalOpen, setEventsModalOpen] = useState(false);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState("");
-  const [busyAssignmentId, setBusyAssignmentId] = useState(null);
-  const { nextRequestId, isCurrentRequest } = useStaleRequestGuard();
+  const { t } = useI18n();
+  const { success, error: notifyError } = useNotifications();
+  const [record, setRecord] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [busyAssignmentIds, setBusyAssignmentIds] = useState(() => new Set());
+  const [pendingLives, setPendingLives] = useState(0);
+  const [activity, setActivity] = useState({ events: null, error: null });
+  const [removedDinos, setRemovedDinos] = useState(() => new Map());
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const requestedDinoIdsRef = useRef(new Set());
+  const { nextRequestId: nextActivityId, isCurrentRequest: isCurrentActivity } =
+    useStaleRequestGuard();
 
-  const dinosById = useMemo(() => indexById(dinos), [dinos]);
-  const assignmentsByPlayer = useMemo(() => {
-    const grouped = new Map(players.map((player) => [player.id, []]));
-    grouped.set("none", []);
-
-    assignments.forEach((assignment) => {
-      const key = assignment.player_id || "none";
-      grouped.set(key, [...(grouped.get(key) || []), assignment]);
-    });
-
-    return grouped;
-  }, [assignments, players]);
-
-  const progress = useMemo(() => {
-    const completed = assignments.filter((assignment) => assignment.is_tamed).length;
-    return { completed, total: assignments.length };
-  }, [assignments]);
-
-  const playersById = useMemo(() => indexById(players), [players]);
-  const canEditGameplay = challenge?.status === "active";
-  const recentEvents = useMemo(
-    () => [...events].sort((a, b) => (b.id || 0) - (a.id || 0)),
-    [events]
-  );
-  const visibleEvents = useMemo(
-    () => recentEvents.slice(0, RECENT_EVENTS_LIMIT),
-    [recentEvents]
-  );
-  const closeEventsModal = useCallback(() => setEventsModalOpen(false), []);
-  const eventsModalRef = useModalAccessibility(eventsModalOpen, closeEventsModal);
-
-  const load = useCallback(async () => {
-    const requestId = nextRequestId();
-
-    setBusy(true);
-    setError("");
+  const loadActivity = useCallback(async () => {
+    const requestId = nextActivityId();
 
     try {
-      const [challengeData, playerData, assignmentData, dinoData, eventData] =
-        await Promise.all([
-          challengeService.get(challengeId),
-          challengePlayerService.list(challengeId),
-          assignmentService.list(challengeId),
-          dinoService.list({ limit: 200 }),
-          gameplayService.listEvents(challengeId, { limit: EVENT_HISTORY_LIMIT }),
-        ]);
+      const events = await listAll((query) => gameplayService.listEvents(challengeId, query));
 
-      const [mapData, zones] = await Promise.all([
-        mapService.get(challengeData.map_id),
-        spawnZoneService.list(challengeData.map_id, { limit: 200 }),
-      ]);
-
-      if (isCurrentRequest(requestId)) {
-        setChallenge(challengeData);
-        setPlayers(playerData.sort((a, b) => a.position - b.position));
-        setAssignments(assignmentData);
-        setDinos(dinoData);
-        setEvents(eventData);
-        setMapName(mapData.name);
-        setSpawnZoneName(
-          zones.find((zone) => zone.id === challengeData.spawn_zone_id)?.name || ""
-        );
+      if (isCurrentActivity(requestId)) {
+        setActivity({ events: newestFirst(events), error: null });
       }
     } catch (err) {
-      if (isCurrentRequest(requestId)) {
-        setError(err.message || "No se pudo cargar el reto");
-      }
-    } finally {
-      if (isCurrentRequest(requestId)) {
-        setBusy(false);
+      if (isCurrentActivity(requestId)) {
+        setActivity((current) => ({ ...current, error: err.message || "" }));
       }
     }
-  }, [challengeId, isCurrentRequest, nextRequestId]);
+  }, [challengeId, isCurrentActivity, nextActivityId]);
+
+  const fetchRecord = useCallback(async () => {
+    const [challenge, participants, assignments] = await Promise.all([
+      challengeService.get(challengeId),
+      challengePlayerService.list(challengeId),
+      assignmentService.list(challengeId),
+    ]);
+    const map = await mapService.get(challenge.map_id);
+
+    return {
+      challenge,
+      participants: participants.sort((a, b) => a.position - b.position),
+      assignments,
+      map,
+    };
+  }, [challengeId]);
+
+  const showRecord = useCallback((nextRecord) => {
+    setRecord(nextRecord);
+    setLoadError(null);
+    return nextRecord.challenge;
+  }, []);
+
+  const showLoadError = useCallback((err) => setLoadError(err.message || ""), []);
+  const loadRecord = useLatestLoad(fetchRecord, showRecord, showLoadError);
+
+  const load = useCallback(() => {
+    loadActivity();
+    return loadRecord();
+  }, [loadActivity, loadRecord]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  useChallengeSocket(challengeId, () => {
-    load();
-  });
+  useChallengeSocket(challengeId, load);
 
-  async function changeLives(direction) {
-    if (direction === "decrease" && (challenge?.current_lives ?? 0) <= 0) {
+  const dinosById = useMemo(
+    () =>
+      new Map([
+        ...removedDinos,
+        ...(record?.assignments || []).map((assignment) => [assignment.dino_id, assignment.dino]),
+      ]),
+    [record, removedDinos]
+  );
+
+  useEffect(() => {
+    if (!record || !activity.events) {
       return;
     }
+    activity.events.forEach(({ dino_id: dinoId }) => {
+      if (!dinoId || dinosById.has(dinoId) || requestedDinoIdsRef.current.has(dinoId)) {
+        return;
+      }
+      requestedDinoIdsRef.current.add(dinoId);
+      dinoService.get(dinoId).then(
+        (dino) => setRemovedDinos((current) => new Map(current).set(dinoId, dino)),
+        () => {}
+      );
+    });
+  }, [activity.events, dinosById, record]);
+
+  async function changeLives(direction) {
+    const trigger = document.activeElement;
+    setPendingLives((count) => count + 1);
 
     try {
-      const updated =
-        direction === "increase"
+      const challenge =
+        direction > 0
           ? await gameplayService.increaseLives(challengeId)
           : await gameplayService.decreaseLives(challengeId);
-      setChallenge(updated);
-      setEvents(await gameplayService.listEvents(challengeId, { limit: EVENT_HISTORY_LIMIT }));
+      setRecord((current) => ({ ...current, challenge }));
+      load();
     } catch (err) {
-      setError(err.message || "No se pudieron actualizar vidas");
+      notifyError(err.message || t("play.livesError"));
+    } finally {
+      flushSync(() => setPendingLives((count) => count - 1));
+      restoreFocus(trigger);
     }
   }
 
-  async function toggleAssignment(assignment) {
-    setBusyAssignmentId(assignment.id);
+  async function toggleTame(assignment) {
+    const trigger = document.activeElement;
+    const names = {
+      dino: assignment.dino.name,
+      player:
+        record.participants.find((participant) => participant.id === assignment.player_id)?.player
+          .name || t("play.unassigned"),
+    };
+    setBusyAssignmentIds((current) => new Set(current).add(assignment.id));
 
     try {
       if (assignment.is_tamed) {
@@ -148,158 +157,124 @@ export default function ChallengePlayPage() {
       } else {
         await assignmentService.tame(challengeId, assignment.id, assignment.player_id);
       }
-      await load();
+      const challenge = await load();
+
+      if (challenge?.status === "completed") {
+        setFilter("all");
+        success(t("play.completed"));
+      } else {
+        success(t(assignment.is_tamed ? "play.untameNotice" : "play.tameNotice", names));
+      }
     } catch (err) {
-      setError(err.message || "No se pudo actualizar el dino");
+      notifyError(err.message || t("play.tameError"));
     } finally {
-      setBusyAssignmentId(null);
+      flushSync(() =>
+        setBusyAssignmentIds((current) => {
+          const remaining = new Set(current);
+          remaining.delete(assignment.id);
+          return remaining;
+        })
+      );
+      restoreFocus(trigger);
     }
   }
 
-  if (busy && !challenge) {
-    return (
-      <Layout title="Reto">
-        <Skeleton variant="play" />
-      </Layout>
-    );
+  if (record?.challenge.status === "draft") {
+    return <Navigate replace to={`/challenges/${challengeId}/edit`} />;
   }
 
-  return (
-    <Layout
-      title={challenge ? `${challenge.name} (${mapName})` : "Reto"}
-    >
-      <div className="play-shell">
-      {error ? <div className="error-box">{error}</div> : null}
+  const challenge = record?.challenge;
+  const active = challenge?.status === "active";
 
-      {challenge ? (
-        <section className="lives play-lives-card">
-          <div className="play-lives-main">
-            <div className="play-section-label">Reto activo</div>
-            <div className="h1">Vidas</div>
-            <div className="lives-number">
-              <span className="big">{challenge.current_lives}</span>
-              <span className="muted"> / {progress.total}</span>
-            </div>
-            <div className="play-meta-row">
-              {spawnZoneName ? (
-                <span>
-                  <Icon icon="mdi:map-marker-radius-outline" width={16} aria-hidden="true" />
-                  {spawnZoneName}
-                </span>
-              ) : null}
-            </div>
+  return (
+    <ExpeditionLayout>
+      <div className="runTop">
+        <Link className="return" to="/">
+          <ExpeditionIcon name="back" /> {t("nav.challenges")}
+        </Link>
+        <div className="actions">
+          {active ? (
+            <>
+              <EditButton
+                label={t("challenges.editName", { name: challenge.name })}
+                to={`/challenges/${challengeId}/edit`}
+              />
+              <ObsButton challenge={challenge} withCopy />
+            </>
+          ) : null}
+        </div>
+      </div>
+      {loadError !== null ? (
+        <StateNotice
+          kind="error"
+          message={loadError || t("play.loadError")}
+          actionLabel={t("common.retry")}
+          onAction={load}
+        />
+      ) : null}
+      {!record && loadError === null ? <StateNotice kind="loading" /> : null}
+      {record ? (
+        <>
+          <RunHeading
+            challenge={challenge}
+            map={record.map}
+            assignments={record.assignments}
+            busy={pendingLives > 0}
+            onLife={changeLives}
+          />
+          <div className="runTools">
+            <OptionGroup
+              options={FILTERS.map((id) => ({ id, content: t(`play.filters.${id}`) }))}
+              value={filter}
+              onChange={setFilter}
+            />
+            <button
+              type="button"
+              className="outline historyButton"
+              disabled={!activity.events}
+              onClick={() => setHistoryOpen(true)}
+            >
+              <ExpeditionIcon name="history" /> {t("activity.history")}
+            </button>
           </div>
-          <div className="lives-controls">
-            <span className="play-tamed-chip">
-              <Icon icon="mdi:check-circle-outline" width={16} aria-hidden="true" />
-              {progress.completed} / {progress.total} tameados
-            </span>
-            <div className="play-challenge-badges">
-              <GameBadge game={challenge.game} />
-              <StatusBadge status={challenge.status} />
-            </div>
-            {canEditGameplay ? (
-              <>
-                <button
-                  className="btn ghost play-life-btn"
-                  disabled={challenge.current_lives <= 0}
-                  onClick={() => changeLives("decrease")}
-                  title="Restar una vida"
-                  aria-label="Restar una vida"
-                >
-                  <Icon icon="mdi:heart-minus-outline" width={18} aria-hidden="true" />
-                  -1
-                </button>
-                <button
-                  className="btn ghost play-life-btn"
-                  onClick={() => changeLives("increase")}
-                  title="Sumar una vida"
-                  aria-label="Sumar una vida"
-                >
-                  <Icon icon="mdi:heart-plus-outline" width={18} aria-hidden="true" />
-                  +1
-                </button>
-              </>
+          <Squad
+            participants={record.participants}
+            assignments={record.assignments}
+            filter={filter}
+            canPlay={active}
+            busyAssignmentIds={busyAssignmentIds}
+            onTame={toggleTame}
+          />
+          <div className="eventStrip">
+            <h3>{t("activity.title")}</h3>
+            {activity.error !== null ? (
+              <StateNotice
+                kind="error"
+                message={activity.error || t("activity.loadError")}
+                actionLabel={t("common.retry")}
+                onAction={loadActivity}
+              />
+            ) : null}
+            {!activity.events && activity.error === null ? <StateNotice kind="loading" /> : null}
+            {activity.events ? (
+              <ActivitySpotlight
+                events={activity.events}
+                participants={record.participants}
+                dinosById={dinosById}
+                map={record.map}
+              />
             ) : null}
           </div>
-        </section>
-      ) : null}
-
-      <div className="players-grid play-players-grid" style={{ "--cols": Math.max(1, players.length) }}>
-        {players.map((player) => {
-          const playerAssignments = assignmentsByPlayer.get(player.id) || [];
-          const completedCount = playerAssignments.filter((item) => item.is_tamed).length;
-
-          return (
-            <section className="card playercol play-player-card" key={player.id}>
-              <div className="player-head">
-                <div className="player-admin-title play-player-title">
-                  <PlayerAvatar player={player.player} className="player-admin-avatar play-player-avatar" />
-                  <div>
-                    <div className="h2">{player.player?.name}</div>
-                    <div className="player-spawn-chip">
-                      <Icon icon="mdi:map-marker-radius-outline" width={15} aria-hidden="true" />
-                      {player.spawn_zone?.name || "Cualquier spawn"}
-                    </div>
-                  </div>
-                </div>
-                <div className="play-progress-chip">
-                  <b>{completedCount}</b> / {playerAssignments.length}
-                </div>
-              </div>
-              <DinoCardGrid
-                assignments={playerAssignments}
-                getDino={(assignment) => dinosById.get(assignment.dino_id)}
-                busyAssignmentId={busyAssignmentId}
-                onAssignmentClick={toggleAssignment}
-                disabled={() => !canEditGameplay}
-                className="challenge-dino-card-grid"
-              />
-            </section>
-          );
-        })}
-      </div>
-
-      {(assignmentsByPlayer.get("none") || []).length ? (
-        <section className="card play-player-card">
-          <div className="section-head recent-events-head">
-            <div>
-              <div className="h2">Sin jugador asignado</div>
-              <p className="muted">Dinos pendientes de repartir</p>
-            </div>
-          </div>
-          <DinoCardGrid
-            assignments={assignmentsByPlayer.get("none")}
-            getDino={(assignment) => dinosById.get(assignment.dino_id)}
-            busyAssignmentId={busyAssignmentId}
-            onAssignmentClick={toggleAssignment}
-            disabled={() => !canEditGameplay}
-            className="challenge-dino-card-grid"
+          {active ? <p className="hint">{t("play.tameHint")}</p> : null}
+          <HistoryDialog
+            open={historyOpen}
+            events={activity.events || []}
+            participants={record.participants}
+            dinosById={dinosById}
+            onClose={() => setHistoryOpen(false)}
           />
-        </section>
+        </>
       ) : null}
-
-      <ChallengeEventHistory
-        mode="summary"
-        recentEvents={recentEvents}
-        visibleEvents={visibleEvents}
-        recentEventsLimit={RECENT_EVENTS_LIMIT}
-        playersById={playersById}
-        dinosById={dinosById}
-        onOpenModal={() => setEventsModalOpen(true)}
-      />
-      </div>
-
-      <ChallengeEventHistory
-        mode="modal"
-        recentEvents={recentEvents}
-        playersById={playersById}
-        dinosById={dinosById}
-        modalOpen={eventsModalOpen}
-        modalRef={eventsModalRef}
-        onCloseModal={closeEventsModal}
-      />
-    </Layout>
+    </ExpeditionLayout>
   );
 }
-

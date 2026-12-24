@@ -1,408 +1,531 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog.jsx";
-import Layout from "../../components/Layout/Layout.jsx";
-import RouletteModal from "../../components/RouletteModal/RouletteModal.jsx";
-import Skeleton from "../../components/Skeleton/Skeleton.jsx";
-import StatusBadge from "../../components/StatusBadge/StatusBadge.jsx";
-import ZoneRouletteModal from "../../components/ZoneRouletteModal/ZoneRouletteModal.jsx";
-import { Icon } from "../../components/AppIcon/AppIcon.jsx";
-import GameBadge from "../../components/GameBadge/GameBadge.jsx";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import ChooserDialog from "../../components/Expedition/ChooserDialog.jsx";
+import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
+import DinoOption from "../../components/Expedition/DinoOption.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
+import RunHeading from "../../components/Expedition/RunHeading.jsx";
+import Squad from "../../components/Expedition/Squad.jsx";
+import StateNotice from "../../components/Expedition/StateNotice.jsx";
+import ZoneText from "../../components/Expedition/ZoneText.jsx";
+import { useNotifications } from "../../components/Notifications";
+import RouletteDialog from "../../components/Roulette/RouletteDialog.jsx";
+import { useLatestLoad } from "../../hooks/useLatestLoad";
+import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
+import { useI18n } from "../../i18n";
 import { assignmentService } from "../../services/assignmentService";
-import { challengePlayerService, challengeService } from "../../services/challengeService";
-import { dinoService } from "../../services/dinoService";
-import { mapService, spawnZoneService } from "../../services/mapService";
+import { loadMapRelations } from "../../services/catalogRelations.js";
+import {
+  challengePlayerService,
+  challengeService,
+} from "../../services/challengeService";
+import { mapService } from "../../services/mapService";
 import { rouletteService } from "../../services/rouletteService";
-import { indexById } from "../../utils/formatters";
+import { restoreFocus } from "../../utils/focus.js";
+import { byName } from "../../utils/listing.js";
+import {
+  assignmentsOf,
+  isAvailableInGame,
+  MAX_DINOS_PER_PLAYER,
+  startIssue,
+} from "../../utils/records.js";
 import { shouldConfirmDangerousActions } from "../../utils/settings";
-import ChallengePlayerEditorCard from "./ChallengePlayerEditorCard.jsx";
-import "./ChallengeEditorPage.css";
+import { freeZones } from "../../utils/zones.js";
+import AssignmentTools from "./AssignmentTools.jsx";
+import RenameDialog from "./RenameDialog.jsx";
+
+const EDITABLE_STATUSES = ["draft", "active"];
+
+function withItem(set, item) {
+  return new Set(set).add(item);
+}
+
+function withoutItem(set, item) {
+  const remaining = new Set(set);
+  remaining.delete(item);
+  return remaining;
+}
 
 export default function ChallengeEditorPage() {
   const { challengeId } = useParams();
   const navigate = useNavigate();
-  const [challenge, setChallenge] = useState(null);
-  const [maps, setMaps] = useState([]);
-  const [spawnZones, setSpawnZones] = useState([]);
-  const [challengePlayers, setChallengePlayers] = useState([]);
-  const [assignments, setAssignments] = useState([]);
-  const [dinos, setDinos] = useState([]);
-  const [selectedDinoByPlayer, setSelectedDinoByPlayer] = useState({});
-  const [roulettePool, setRoulettePool] = useState([]);
-  const [rouletteResult, setRouletteResult] = useState(null);
-  const [roulettePlayerId, setRoulettePlayerId] = useState(null);
-  const [rouletteKind, setRouletteKind] = useState(null);
-  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  const [canceling, setCanceling] = useState(false);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState("");
+  const { t } = useI18n();
+  const { success, error: notifyError } = useNotifications();
+  const [record, setRecord] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [chooser, setChooser] = useState(null);
+  const [pendingDinos, setPendingDinos] = useState(() => new Map());
+  const [savingZoneIds, setSavingZoneIds] = useState(() => new Set());
+  const [busyAssignmentIds, setBusyAssignmentIds] = useState(() => new Set());
+  const [renaming, setRenaming] = useState(false);
+  const [cancelTrigger, setCancelTrigger] = useState(null);
+  const [leaving, setLeaving] = useState(false);
+  const [roulette, setRoulette] = useState(null);
+  const [rollingIds, setRollingIds] = useState(() => new Set());
+  const returnFocusRef = useRef(null);
+  const { nextRequestId, isCurrentRequest } = useStaleRequestGuard();
 
-  const dinosById = useMemo(() => indexById(dinos), [dinos]);
-  const assignedDinoIds = useMemo(
-    () => new Set(assignments.map((assignment) => assignment.dino_id)),
-    [assignments]
-  );
-  const assignedSpawnZoneIds = useMemo(
-    () =>
-      new Set(
-        challengePlayers
-          .map((player) => player.spawn_zone_id)
-          .filter(Boolean)
-      ),
-    [challengePlayers]
-  );
-  const assignmentsByPlayer = useMemo(() => {
-    const grouped = new Map(challengePlayers.map((player) => [player.id, []]));
+  const fetchRecord = useCallback(async () => {
+    const [challenge, participants, assignments] = await Promise.all([
+      challengeService.get(challengeId),
+      challengePlayerService.list(challengeId),
+      assignmentService.list(challengeId),
+    ]);
+    const [map, { zones, dinos }] = await Promise.all([
+      mapService.get(challenge.map_id),
+      loadMapRelations(challenge.map_id),
+    ]);
 
-    assignments.forEach((assignment) => {
-      if (!assignment.player_id) {
-        return;
-      }
-
-      grouped.set(assignment.player_id, [
-        ...(grouped.get(assignment.player_id) || []),
-        assignment,
-      ]);
-    });
-
-    return grouped;
-  }, [assignments, challengePlayers]);
-  const mapName = useMemo(
-    () => maps.find((map) => map.id === challenge?.map_id)?.name || "Mapa",
-    [challenge?.map_id, maps]
-  );
-  const canEditChallenge = challenge?.status === "draft" || challenge?.status === "active";
-  const canStartChallenge = challenge?.status === "draft";
-  const canCancelChallenge = challenge?.status === "draft" || challenge?.status === "active";
-  const shouldExpandReadOnlyName = challenge?.status === "completed";
-
-  const load = useCallback(async () => {
-    setBusy(true);
-    setError("");
-
-    try {
-      const [challengeData, mapData, challengePlayerData, assignmentData] =
-        await Promise.all([
-          challengeService.get(challengeId),
-          mapService.list({ limit: 200 }),
-          challengePlayerService.list(challengeId),
-          assignmentService.list(challengeId),
-        ]);
-      const dinoData = await dinoService.list({
-        id_map: challengeData.map_id,
-        is_active: true,
-        ...(challengeData.game === "ark_survival_evolved"
-          ? { game: "ark_survival_evolved" }
-          : {}),
-        limit: 200,
-      });
-
-      setChallenge(challengeData);
-      setMaps(mapData);
-      setChallengePlayers(challengePlayerData.sort((a, b) => a.position - b.position));
-      setAssignments(assignmentData);
-      setDinos(dinoData);
-      setSpawnZones(await spawnZoneService.list(challengeData.map_id, { limit: 200 }));
-    } catch (err) {
-      setError(err.message || "No se pudo cargar el editor");
-    } finally {
-      setBusy(false);
-    }
+    return {
+      challenge,
+      participants: participants.sort((a, b) => a.position - b.position),
+      assignments,
+      map,
+      zones,
+      dinos,
+    };
   }, [challengeId]);
+
+  const showRecord = useCallback((nextRecord) => {
+    setRecord(nextRecord);
+    setLoadError(null);
+  }, []);
+
+  const showLoadError = useCallback((err) => setLoadError(err.message || ""), []);
+  const load = useLatestLoad(fetchRecord, showRecord, showLoadError);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  async function saveBasics(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
+  useEffect(() => {
+    nextRequestId();
+  }, [chooser, renaming, cancelTrigger, leaving, nextRequestId]);
 
-    try {
-      const updated = await challengeService.update(challengeId, {
-        name: form.get("name"),
-      });
-      setChallenge(updated);
-    } catch (err) {
-      setError(err.message || "No se pudo guardar el reto");
-    }
-  }
+  useEffect(() => {
+    const trigger = returnFocusRef.current;
 
-  async function updatePlayerSpawnZone(challengePlayerId, spawnZoneId) {
-    try {
-      await challengePlayerService.update(challengeId, challengePlayerId, {
-        spawn_zone_id: spawnZoneId ? Number(spawnZoneId) : null,
-      });
-      await load();
-    } catch (err) {
-      setError(err.message || "No se pudo guardar zona de spawn");
-    }
-  }
-
-  async function addAssignmentForPlayer(playerId) {
-    const dinoId = Number(selectedDinoByPlayer[playerId]);
-
-    if (!dinoId) {
+    if (roulette || !trigger) {
       return;
     }
-
-    try {
-      await assignmentService.create(challengeId, {
-        player_id: playerId,
-        dino_id: dinoId,
-      });
-      setSelectedDinoByPlayer((prev) => ({ ...prev, [playerId]: "" }));
-      await load();
-    } catch (err) {
-      setError(err.message || "No se pudo asignar dino");
+    returnFocusRef.current = null;
+    if (document.activeElement === document.body || document.activeElement.disabled) {
+      const tools = trigger.closest(".assignmentTools");
+      const target = trigger.disabled ? tools?.querySelector("button:enabled") : trigger;
+      target?.focus({ preventScroll: true });
     }
+  }, [record, roulette, pendingDinos]);
+
+  if (record && !EDITABLE_STATUSES.includes(record.challenge.status)) {
+    return <Navigate replace to={`/challenges/${challengeId}`} />;
   }
 
-  async function removeAssignment(assignmentId) {
-    try {
-      await assignmentService.remove(challengeId, assignmentId);
-      await load();
-    } catch (err) {
-      setError(err.message || "No se pudo quitar asignacion");
-    }
+  const challenge = record?.challenge;
+  const draft = challenge?.status === "draft";
+  const compatibleDinos = (record?.dinos || []).filter(
+    (dino) => dino.is_active && isAvailableInGame(challenge.game, dino.game)
+  );
+  const takenDinoIds = new Set([
+    ...(record?.assignments || []).map((assignment) => assignment.dino_id),
+    ...[...pendingDinos.values()].flat(),
+  ]);
+  const availableDinos = compatibleDinos.filter((dino) => !takenDinoIds.has(dino.id)).sort(byName);
+  const activeZones = (record?.zones || []).filter((zone) => zone.is_active);
+  const issue = draft
+    ? startIssue(
+        record.participants,
+        record.assignments,
+        new Set(compatibleDinos.map((dino) => dino.id))
+      )
+    : null;
+  const saving =
+    leaving || pendingDinos.size > 0 || savingZoneIds.size > 0 || busyAssignmentIds.size > 0;
+  const chosen = record?.participants.find(
+    (participant) => participant.id === chooser?.participantId
+  );
+
+  function openChooser(kind, participant) {
+    setChooser({ kind, participantId: participant.id, trigger: document.activeElement });
   }
 
-  async function openDinoRoulette(playerId) {
-    try {
-      const pool = await rouletteService.listDinos(challengeId);
-      setRoulettePool(pool);
-      setRoulettePlayerId(playerId);
-      setRouletteKind("dino");
-      setRouletteResult(null);
-    } catch (err) {
-      setError(err.message || "No se pudo abrir la ruleta");
-    }
-  }
-
-  function openSpawnZoneRoulette(playerId) {
-    const usedZoneIds = new Set(
-      challengePlayers
-        .filter((player) => player.id !== playerId)
-        .map((player) => player.spawn_zone_id)
-        .filter(Boolean)
+  async function assignDinos(participant, dinos, trigger) {
+    const failed = [];
+    setPendingDinos((current) =>
+      new Map(current).set(
+        participant.id,
+        dinos.map((dino) => dino.id)
+      )
     );
-    const availableSpawnZones = spawnZones.filter((zone) => !usedZoneIds.has(zone.id));
 
-    if (availableSpawnZones.length === 0) {
-      setError("No quedan zonas de spawn disponibles para este reto.");
+    for (const dino of dinos) {
+      try {
+        await assignmentService.create(challengeId, {
+          player_id: participant.id,
+          dino_id: dino.id,
+        });
+      } catch (err) {
+        failed.push({ dino, message: err.message });
+      }
+    }
+    await load();
+    returnFocusRef.current = trigger;
+    setPendingDinos((current) => {
+      const remaining = new Map(current);
+      remaining.delete(participant.id);
+      return remaining;
+    });
+
+    if (failed.length) {
+      notifyError(
+        t("editor.assignFailed", {
+          names: failed.map(({ dino }) => dino.name).join(", "),
+          message: failed[0].message,
+        })
+      );
+    } else {
+      const { name } = participant.player;
+      success(
+        dinos.length === 1
+          ? t("editor.assignedOne", { dino: dinos[0].name, player: name })
+          : t("editor.assignedMany", { count: dinos.length, player: name })
+      );
+    }
+  }
+
+  async function saveZone(participant, zoneId, trigger) {
+    setSavingZoneIds((current) => withItem(current, participant.id));
+
+    try {
+      await challengePlayerService.update(challengeId, participant.id, { spawn_zone_id: zoneId });
+      await load();
+    } catch (err) {
+      notifyError(err.message || t("editor.zoneError"));
+      await load();
+    } finally {
+      flushSync(() => setSavingZoneIds((current) => withoutItem(current, participant.id)));
+      restoreFocus(trigger);
+    }
+  }
+
+  async function removeAssignment(assignment) {
+    const pending = record.assignments.filter(
+      (item) => !item.is_tamed && !busyAssignmentIds.has(item.id)
+    );
+
+    if (challenge.status === "active" && pending.length <= 1) {
+      success(t("editor.lastPending"));
       return;
     }
 
-    setRoulettePool(availableSpawnZones);
-    setRoulettePlayerId(playerId);
-    setRouletteKind("spawn_zone");
-    setRouletteResult(null);
+    const trigger = document.activeElement;
+    setBusyAssignmentIds((current) => withItem(current, assignment.id));
+
+    try {
+      await assignmentService.remove(challengeId, assignment.id);
+      await load();
+      success(t("editor.removed", { dino: assignment.dino.name }));
+    } catch (err) {
+      notifyError(err.message || t("editor.removeError"));
+      await load();
+    } finally {
+      flushSync(() => setBusyAssignmentIds((current) => withoutItem(current, assignment.id)));
+      restoreFocus(trigger);
+    }
+  }
+
+  async function loadDinoPool(participant, trigger) {
+    setRollingIds((current) => withItem(current, participant.id));
+
+    try {
+      return await rouletteService.listDinos(challengeId);
+    } finally {
+      flushSync(() => setRollingIds((current) => withoutItem(current, participant.id)));
+      restoreFocus(trigger);
+    }
+  }
+
+  async function openRoulette(kind, participant) {
+    const requestId = nextRequestId();
+    const trigger = document.activeElement;
+
+    try {
+      const pool =
+        kind === "zone"
+          ? freeZones(activeZones, record.participants, participant.id)
+          : await loadDinoPool(participant, trigger);
+
+      if (!isCurrentRequest(requestId)) {
+        return;
+      }
+      if (pool.length) {
+        setRoulette({ kind, participant, pool, trigger });
+      } else {
+        notifyError(t("editor.noDinosAvailable"));
+        returnFocusRef.current = trigger;
+        await load();
+      }
+    } catch (err) {
+      if (isCurrentRequest(requestId)) {
+        notifyError(err.message || t("roulette.openError"));
+        await load();
+      }
+    }
   }
 
   async function rollRoulette() {
-    if (rouletteKind === "spawn_zone") {
-      const item = roulettePool[Math.floor(Math.random() * roulettePool.length)];
-      setRouletteResult(item);
-      return { item };
-    }
+    const { kind, pool } = roulette;
 
-    const response = await rouletteService.roll(challengeId);
-    setRouletteResult(response.dino);
-    return response;
-  }
-
-  async function assignRouletteResult() {
-    if (!rouletteResult) {
-      return;
+    if (kind === "zone") {
+      return pool[Math.floor(Math.random() * pool.length)];
     }
 
     try {
-      if (rouletteKind === "spawn_zone") {
-        await challengePlayerService.update(challengeId, roulettePlayerId, {
-          spawn_zone_id: rouletteResult.id,
-        });
-      } else {
-        await rouletteService.assign(challengeId, {
-          dino_id: rouletteResult.id,
-          player_id: roulettePlayerId,
-        });
+      const { dino } = await rouletteService.roll(challengeId);
+
+      if (!pool.some((item) => item.id === dino.id)) {
+        throw new Error(t("roulette.listChanged"));
       }
-      setRouletteResult(null);
-      setRoulettePool([]);
-      setRoulettePlayerId(null);
-      setRouletteKind(null);
-      await load();
+      return dino;
     } catch (err) {
-      setError(err.message || "No se pudo asignar resultado");
+      await load();
+      throw err;
     }
   }
 
-  async function startChallenge() {
+  function closeRoulette() {
+    returnFocusRef.current = roulette.trigger;
+    setRoulette(null);
+  }
+
+  async function assignFromRoulette(result) {
+    const { kind, participant } = roulette;
+    const { name } = participant.player;
+
+    try {
+      if (kind === "zone") {
+        await challengePlayerService.update(challengeId, participant.id, {
+          spawn_zone_id: result.id,
+        });
+      } else {
+        await rouletteService.assign(challengeId, {
+          dino_id: result.id,
+          player_id: participant.id,
+        });
+      }
+    } finally {
+      await load();
+    }
+    closeRoulette();
+    success(
+      kind === "zone"
+        ? t("editor.zoneAssigned", { name })
+        : t("editor.assignedOne", { dino: result.name, player: name })
+    );
+  }
+
+  async function rename(name) {
+    await challengeService.update(challengeId, { name });
+    await load();
+  }
+
+  async function recover(trigger) {
+    await load();
+    flushSync(() => setLeaving(false));
+    restoreFocus(trigger);
+  }
+
+  async function startRun() {
+    const trigger = document.activeElement;
+    setLeaving(true);
+
     try {
       await challengeService.start(challengeId);
       navigate(`/challenges/${challengeId}`);
     } catch (err) {
-      setError(err.message || "No se pudo iniciar el reto");
+      notifyError(err.message || t("editor.startError"));
+      await recover(trigger);
     }
   }
 
-  async function cancelChallenge() {
-    setCanceling(true);
+  async function cancelRun(trigger) {
+    setCancelTrigger(null);
+    setLeaving(true);
 
     try {
       await challengeService.cancel(challengeId);
-      navigate(`/challenges/${challengeId}`);
+      success(t("editor.cancelled"));
+      navigate("/");
     } catch (err) {
-      setError(err.message || "No se pudo cancelar el reto");
-      setCancelDialogOpen(false);
-    } finally {
-      setCanceling(false);
+      notifyError(err.message || t("editor.cancelError"));
+      await recover(trigger);
     }
   }
 
-  function requestCancelChallenge() {
+  function requestCancel() {
+    const trigger = document.activeElement;
+
     if (shouldConfirmDangerousActions()) {
-      setCancelDialogOpen(true);
+      setCancelTrigger(trigger);
       return;
     }
 
-    cancelChallenge();
+    cancelRun(trigger);
   }
 
-  if (busy && !challenge) {
-    return (
-      <Layout title="Editor">
-        <Skeleton variant="editor" />
-      </Layout>
-    );
+  function chooseDinos(dinos) {
+    setChooser(null);
+    assignDinos(chosen, dinos, chooser.trigger);
+  }
+
+  function chooseZone(zone) {
+    setChooser(null);
+    saveZone(chosen, zone.id, chooser.trigger);
   }
 
   return (
-    <Layout
-      title={challenge ? `Editor: ${challenge.name}` : "Editor"}
-    >
-      <div className="editor-shell">
-      {error ? <div className="error-box">{error}</div> : null}
-
-      {challenge ? (
-        <section className="card editor-config-card">
-          <div className="section-head">
-            <div>
-              <div className="h1">Configuracion del reto</div>
-              <div className="muted">
-                {mapName} - {challenge.player_count} jugadores
-              </div>
-            </div>
-            <div className="row">
-              <div className="editor-config-badges">
-                <GameBadge game={challenge.game} />
-                <StatusBadge status={challenge.status} />
-              </div>
-              {canStartChallenge ? (
-                <button
-                  className="btn editor-start-button"
-                  type="button"
-                  onClick={startChallenge}
-                  title="Iniciar reto"
-                  aria-label="Iniciar reto"
-                >
-                  Iniciar reto
-                </button>
-              ) : null}
-              {canCancelChallenge ? (
-                <button
-                  className="btn danger editor-cancel-button"
-                  type="button"
-                  aria-label="Cancelar reto"
-                  title="Cancelar reto"
-                  onClick={requestCancelChallenge}
-                >
-                  <Icon icon="mdi:trash-can-outline" width={18} aria-hidden="true" />
-                </button>
-              ) : null}
-            </div>
+    <ExpeditionLayout>
+      <div className="runTop">
+        <Link className="return" to="/">
+          <ExpeditionIcon name="back" /> {t("nav.challenges")}
+        </Link>
+        <b>{t("editor.title")}</b>
+        {record ? (
+          <div className="actions">
+            <button type="button" className="cancelRun" disabled={saving} onClick={requestCancel}>
+              {t("editor.cancelRun")}
+            </button>
+            {draft ? (
+              <button
+                type="button"
+                className="primary"
+                disabled={Boolean(issue) || saving}
+                onClick={startRun}
+              >
+                {t("editor.start")} <ExpeditionIcon name="go" />
+              </button>
+            ) : (
+              <Link className="primary" to={`/challenges/${challengeId}`}>
+                {t("challenges.continue")} <ExpeditionIcon name="go" />
+              </Link>
+            )}
           </div>
-
-          <form
-            className={`editor-summary-form ${shouldExpandReadOnlyName ? "read-only" : ""}`.trim()}
-            onSubmit={saveBasics}
-          >
-            <input name="name" defaultValue={challenge.name} required disabled={!canEditChallenge} />
-            {canEditChallenge ? <button className="btn" type="submit" title="Renombrar" aria-label="Renombrar reto">Renombrar</button> : null}
-          </form>
-        </section>
-      ) : null}
-
-      <section className="editor-player-list">
-        {challengePlayers.map((challengePlayer) => (
-          <ChallengePlayerEditorCard
-            key={challengePlayer.id}
-            challengePlayer={challengePlayer}
-            assignments={assignmentsByPlayer.get(challengePlayer.id) || []}
-            dinos={dinos}
-            dinosById={dinosById}
-            assignedDinoIds={assignedDinoIds}
-            spawnZones={spawnZones}
-            assignedSpawnZoneIds={assignedSpawnZoneIds}
-            selectedDinoId={selectedDinoByPlayer[challengePlayer.id] || ""}
-            canEditChallenge={canEditChallenge}
-            onUpdateSpawnZone={updatePlayerSpawnZone}
-            onSelectedDinoChange={(playerId, nextValue) =>
-              setSelectedDinoByPlayer((prev) => ({
-                ...prev,
-                [playerId]: nextValue,
-              }))
-            }
-            onAddAssignment={addAssignmentForPlayer}
-            onRemoveAssignment={removeAssignment}
-            onOpenDinoRoulette={openDinoRoulette}
-            onOpenSpawnZoneRoulette={openSpawnZoneRoulette}
-          />
-        ))}
-      </section>
-
-      {rouletteKind === "spawn_zone" ? (
-        <ZoneRouletteModal
-          open={roulettePool.length > 0}
-          pool={roulettePool}
-          result={rouletteResult}
-          onRoll={rollRoulette}
-          onAssign={assignRouletteResult}
-          onClose={() => {
-            setRoulettePool([]);
-            setRouletteResult(null);
-            setRoulettePlayerId(null);
-            setRouletteKind(null);
-          }}
-        />
-      ) : (
-        <RouletteModal
-          open={roulettePool.length > 0}
-          pool={roulettePool}
-          result={rouletteResult}
-          title="Ruleta de dinos"
-          assignLabel="Asignar dino"
-          onRoll={rollRoulette}
-          onAssign={assignRouletteResult}
-          onClose={() => {
-            setRoulettePool([]);
-            setRouletteResult(null);
-            setRoulettePlayerId(null);
-            setRouletteKind(null);
-          }}
-        />
-      )}
-      <ConfirmDialog
-        open={cancelDialogOpen}
-        title="Cancelar reto"
-        message="El reto quedara cancelado y ya no se podra editar ni iniciar."
-        confirmLabel="Cancelar reto"
-        variant="danger"
-        loading={canceling}
-        onConfirm={cancelChallenge}
-        onCancel={() => setCancelDialogOpen(false)}
-      />
+        ) : null}
       </div>
-    </Layout>
+      {loadError !== null ? (
+        <StateNotice
+          kind="error"
+          message={loadError || t("play.loadError")}
+          actionLabel={t("common.retry")}
+          onAction={load}
+        />
+      ) : null}
+      {!record && loadError === null ? <StateNotice kind="loading" /> : null}
+      {record ? (
+        <>
+          <RunHeading
+            challenge={challenge}
+            map={record.map}
+            assignments={record.assignments}
+            editing
+            onRename={() => setRenaming(true)}
+          />
+          <div className="runTools">
+            <h2>{t("common.players")}</h2>
+            <small>{t(issue ? `editor.issues.${issue}` : "editor.autosave")}</small>
+          </div>
+          <Squad
+            participants={record.participants}
+            assignments={record.assignments}
+            editing
+            busyAssignmentIds={
+              leaving
+                ? new Set(record.assignments.map((assignment) => assignment.id))
+                : busyAssignmentIds
+            }
+            onDrop={removeAssignment}
+            renderTools={(participant) => (
+              <AssignmentTools
+                participant={participant}
+                dinoCount={assignmentsOf(record.assignments, participant.id).length}
+                hasFreeZones={
+                  freeZones(activeZones, record.participants, participant.id).length > 0
+                }
+                hasAvailableDinos={availableDinos.length > 0}
+                zoneBusy={leaving || savingZoneIds.has(participant.id)}
+                dinoBusy={leaving || pendingDinos.has(participant.id)}
+                dinoRolling={rollingIds.has(participant.id)}
+                onChooseZone={() => openChooser("zone", participant)}
+                onAssignDinos={() => openChooser("dinos", participant)}
+                onRollZone={() => openRoulette("zone", participant)}
+                onRollDino={() => openRoulette("dino", participant)}
+              />
+            )}
+          />
+        </>
+      ) : null}
+      {roulette ? (
+        <RouletteDialog
+          open
+          kind={roulette.kind}
+          player={roulette.participant.player}
+          map={record.map}
+          pool={roulette.pool}
+          onRoll={rollRoulette}
+          onAssign={assignFromRoulette}
+          onClose={closeRoulette}
+        />
+      ) : null}
+      {chosen && chooser.kind === "dinos" ? (
+        <ChooserDialog
+          open
+          multiple
+          label={t("editor.dinosFor", { name: chosen.player.name })}
+          hint={t("editor.searchDino")}
+          verb={t("editor.assign")}
+          limit={MAX_DINOS_PER_PLAYER - assignmentsOf(record.assignments, chosen.id).length}
+          items={availableDinos}
+          keywordsOf={(dino) => dino.name}
+          renderItem={(dino) => <DinoOption dino={dino} />}
+          onChoose={chooseDinos}
+          onClose={() => setChooser(null)}
+        />
+      ) : null}
+      {chosen && chooser.kind === "zone" ? (
+        <ChooserDialog
+          open
+          label={t("editor.zoneOf", { name: chosen.player.name })}
+          hint={t("editor.searchZone")}
+          items={[{ id: null }, ...freeZones(activeZones, record.participants, chosen.id)]}
+          selectedId={chosen.spawn_zone_id}
+          keywordsOf={(zone) => (zone.id ? zone.name : t("play.noZone"))}
+          renderItem={(zone) =>
+            zone.id ? (
+              <div className="zone">
+                <ZoneText name={zone.name} />
+              </div>
+            ) : (
+              t("play.noZone")
+            )
+          }
+          onChoose={chooseZone}
+          onClose={() => setChooser(null)}
+        />
+      ) : null}
+      {renaming ? (
+        <RenameDialog name={challenge.name} onSave={rename} onClose={() => setRenaming(false)} />
+      ) : null}
+      <ConfirmPanel
+        open={Boolean(cancelTrigger)}
+        title={t("editor.cancelRun")}
+        message={t("editor.cancelMessage", { name: challenge?.name })}
+        cancelLabel={t("editor.back")}
+        confirmLabel={t("editor.cancelRun")}
+        danger
+        onConfirm={() => cancelRun(cancelTrigger)}
+        onCancel={() => setCancelTrigger(null)}
+      />
+    </ExpeditionLayout>
   );
 }

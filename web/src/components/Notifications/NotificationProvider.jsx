@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../AppIcon/AppIcon.jsx";
 import { NotificationContext } from "./NotificationContext";
 import "./Notifications.css";
@@ -14,6 +14,22 @@ const variantIcons = {
 export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
   const nextIdRef = useRef(1);
+  const viewportRef = useRef(null);
+  const latestId = notifications[0]?.id;
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+
+    if (!viewport.showPopover) {
+      return;
+    }
+    if (viewport.matches(":popover-open")) {
+      viewport.hidePopover();
+    }
+    if (latestId !== undefined) {
+      viewport.showPopover();
+    }
+  }, [latestId]);
 
   const dismiss = useCallback((id) => {
     setNotifications((current) => current.filter((notification) => notification.id !== id));
@@ -54,7 +70,13 @@ export function NotificationProvider({ children }) {
   return (
     <NotificationContext.Provider value={value}>
       {children}
-      <div className="notification-viewport" aria-live="polite" aria-atomic="false">
+      <div
+        ref={viewportRef}
+        className="notification-viewport"
+        popover="manual"
+        aria-live="polite"
+        aria-atomic="false"
+      >
         {notifications.map((notification) => (
           <div
             className={`notification-toast ${notification.variant}`.trim()}

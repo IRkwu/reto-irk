@@ -54,6 +54,7 @@ Para probar el frontend completo, inicia también la API en `http://localhost:80
 | `pnpm build` | Compilación de producción en `dist/` |
 | `pnpm preview` | Servir localmente la compilación |
 | `pnpm lint` | Ejecutar ESLint |
+| `pnpm test` | Ejecutar las pruebas de `tests/` con Node |
 
 ## Rutas
 
@@ -69,6 +70,7 @@ Para probar el frontend completo, inicia también la API en `http://localhost:80
 - `/challenges/:challengeId`: ejecución de un desafío
 - `/challenges/:challengeId/edit`: edición de jugadores y asignaciones
 - `/players`: administración de jugadores
+- `/players/:playerId`: perfil de un jugador, con sus estadísticas e historial
 - `/dinos`: administración del catálogo de dinos
 - `/maps`: administración de mapas, zonas y dinos disponibles
 - `/obs/config`: configuración global del overlay OBS
@@ -101,10 +103,8 @@ web/public/
     ├── dinos_icons/    # ícono pequeño de cada dino: <slug>.webp
     ├── maps/           # imagen de cada mapa: <slug>.webp
     └── icons/
-        ├── evolved.webp           # logo de ARK: Survival Evolved
-        ├── ascended.webp          # logo de ARK: Survival Ascended
-        ├── dino_picker_icon.webp  # ícono por defecto del selector de dinos
-        └── map_edit_icon.svg      # ícono del botón para editar un mapa
+        ├── evolved.webp   # logo de ARK: Survival Evolved
+        └── ascended.webp  # logo de ARK: Survival Ascended
 ```
 
 El `<slug>` es el nombre del dino o del mapa en minúsculas, sin tildes y con

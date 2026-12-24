@@ -7,6 +7,7 @@ import LoginPage from "../pages/LoginPage/LoginPage.jsx";
 import MapsPage from "../pages/MapsPage/MapsPage.jsx";
 import OverlayConfigPage from "../pages/OverlayConfigPage/OverlayConfigPage.jsx";
 import OverlayPage from "../pages/OverlayPage/OverlayPage.jsx";
+import PlayerProfilePage from "../pages/PlayerProfilePage/PlayerProfilePage.jsx";
 import PlayersPage from "../pages/PlayersPage/PlayersPage.jsx";
 import { GuestOnlyRoute, RequireAuth } from "./RouteGuards";
 
@@ -25,6 +26,7 @@ export default function AppRouter() {
           <Route path="/" element={<ChallengesPage />} />
           <Route path="/obs/config" element={<OverlayConfigPage />} />
           <Route path="/players" element={<PlayersPage />} />
+          <Route path="/players/:playerId" element={<PlayerProfilePage />} />
           <Route path="/dinos" element={<DinosPage />} />
           <Route path="/maps" element={<MapsPage />} />
           <Route path="/challenges/:challengeId" element={<ChallengePlayPage />} />

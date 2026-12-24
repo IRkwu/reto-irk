@@ -1,4 +1,5 @@
 import {
+  APP_THEME_ID,
   applyThemeSettings,
   getMode,
   getStoredModeId,
@@ -58,7 +59,7 @@ export const overlayEventLimitOptions = [
 ];
 
 export const defaultSettings = {
-  themeId: "graphite",
+  themeId: APP_THEME_ID,
   modeId: "system",
   density: "comfortable",
   buttonLabels: "always",
