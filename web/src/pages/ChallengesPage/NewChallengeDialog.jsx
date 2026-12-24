@@ -81,7 +81,12 @@ function NewRunDialog({ maps, defaultName, onClose }) {
 
   function mapCounts(id) {
     const loaded = relations.get(id);
-    return loaded ? mapCountsLabel(t, loaded) : null;
+    return loaded
+      ? mapCountsLabel(t, {
+          zones: loaded.zones,
+          dinos: loaded.dinos.filter((dino) => isAvailableInGame(game, dino.game)),
+        })
+      : null;
   }
 
   function selectGame(nextGame) {

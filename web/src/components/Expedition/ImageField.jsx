@@ -24,6 +24,7 @@ export default function ImageField({ kind, value, onChange, player }) {
   const inputRef = useRef(null);
   const [requested, setRequested] = useState(value.trim());
   const [result, setResult] = useState("idle");
+  const [attempts, setAttempts] = useState(0);
   const url = value.trim();
   const isInvalid = Boolean(url) && !isAcceptedUrl(url);
   const shouldLoad = Boolean(url) && !isInvalid && (LOCAL_PATH.test(url) || requested === url);
@@ -41,6 +42,7 @@ export default function ImageField({ kind, value, onChange, player }) {
     if (url && !isInvalid) {
       setResult("loading");
       setRequested(url);
+      setAttempts((count) => count + 1);
     }
   }
 
@@ -60,7 +62,7 @@ export default function ImageField({ kind, value, onChange, player }) {
         <span className={`preview ${PREVIEW_CLASSES[kind]}`}>
           {shouldLoad && result !== "failed" ? (
             <img
-              key={`${url}-${requested}`}
+              key={`${url}-${attempts}`}
               src={resolveAssetUrl(url)}
               className={url.startsWith("/assets/dinos_icons/") ? "etched" : undefined}
               alt={t("imageField.preview")}
