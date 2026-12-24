@@ -4,6 +4,7 @@ from src.models.challenge import Challenge, ChallengeStatus
 from src.models.challenge_dino_assignment import ChallengeDinoAssignment
 from src.models.challenge_player import ChallengePlayer
 from src.models.player import Player
+from src.models.player_banner import PlayerBanner
 from src.schemas.player import PlayerCreate, PlayerUpdate
 
 def get_player(db: Session, player_id: int) -> Player | None:
@@ -29,15 +30,31 @@ def list_players(
 
     return query.order_by(Player.name.asc()).offset(skip).limit(limit).all()
 
+def _apply_banner(player: Player, banner_data: dict | None) -> None:
+    if banner_data is None:
+        player.banner = None
+    elif player.banner is None:
+        player.banner = PlayerBanner(**banner_data)
+    else:
+        player.banner.tone = banner_data["tone"]
+        player.banner.dino_id = banner_data["dino_id"]
+
 def create_player(db: Session, player_data: PlayerCreate) -> Player:
-    player = Player(**player_data.model_dump())
+    player = Player(**player_data.model_dump(exclude={"banner"}))
+
+    if player_data.banner is not None:
+        _apply_banner(player, player_data.banner.model_dump())
+
     db.add(player)
     db.commit()
     db.refresh(player)
     return player
 
 def update_player(db: Session, player: Player, player_data: PlayerUpdate) -> Player:
-    update_data = player_data.model_dump(exclude_unset=True)
+    update_data = player_data.model_dump(exclude_unset=True, exclude={"banner"})
+
+    if "banner" in player_data.model_fields_set:
+        _apply_banner(player, player_data.banner.model_dump() if player_data.banner else None)
 
     for field, value in update_data.items():
         setattr(player, field, value)

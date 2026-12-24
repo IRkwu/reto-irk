@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 
 from src.core.security import get_current_admin
 from src.database.session import get_db
+from src.repositories import dino_repository as dino_repo
 from src.repositories import player_repository as player_repo
-from src.schemas.player import PlayerCreate, PlayerRead, PlayerStatsRead, PlayerUpdate
+from src.schemas.player import PlayerBannerInput, PlayerCreate, PlayerRead, PlayerStatsRead, PlayerUpdate
 
 router = APIRouter(prefix="/players", tags=["players"])
 
@@ -26,6 +27,16 @@ def _ensure_unique_name(db: Session, name: str, player_id: int | None = None) ->
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Ya existe un jugador con ese nombre",
+        )
+
+def _ensure_banner_dino_exists(db: Session, banner: PlayerBannerInput | None) -> None:
+    if banner is None or banner.dino_id is None:
+        return
+
+    if dino_repo.get_dino(db, banner.dino_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dino no encontrado",
         )
 
 @router.get("", response_model=list[PlayerRead])
@@ -69,6 +80,7 @@ def create_player(
     current_user: dict = Depends(get_current_admin),
 ) -> PlayerRead:
     _ensure_unique_name(db, player_data.name)
+    _ensure_banner_dino_exists(db, player_data.banner)
     return player_repo.create_player(db, player_data)
 
 @router.patch("/{player_id}", response_model=PlayerRead)
@@ -83,6 +95,7 @@ def update_player(
     if player_data.name is not None:
         _ensure_unique_name(db, player_data.name, player.id)
 
+    _ensure_banner_dino_exists(db, player_data.banner)
     return player_repo.update_player(db, player, player_data)
 
 @router.patch("/{player_id}/activate", response_model=PlayerRead)
