@@ -1,48 +1,59 @@
 import Avatar from "../../components/Expedition/Avatar.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import { useI18n } from "../../i18n";
-import { splitSpotlight } from "../../utils/challengeEvents.js";
+import { eventKind, recentEvents } from "../../utils/challengeEvents.js";
 import { bannerOf } from "../../utils/playerBanner.js";
+import { eventNote } from "./eventNote.js";
 import LogRow, { EventTime, EventTitle } from "./LogRow.jsx";
+
+const CARD_TONES = { up: "forest", down: "blood", start: "abyss", done: "forest", cancel: "blood" };
+const CARD_ICONS = { up: "lifeUp", down: "lifeDown", start: "challenges", done: "check", cancel: "close" };
 
 export default function ActivitySpotlight({ events, participants, dinosById, map }) {
   const { t } = useI18n();
-  const { latest, rest } = splitSpotlight(events);
-  const rows = (
-    <ol className="logRows">
-      {rest.map((event) => (
-        <LogRow key={event.id} event={event} participants={participants} dinosById={dinosById} />
-      ))}
-    </ol>
-  );
+  const recent = recentEvents(events);
+  const [latest] = recent;
 
   if (!latest) {
-    return events.length ? rows : <p className="muted">{t("activity.empty")}</p>;
+    return <p className="muted">{t("activity.empty")}</p>;
   }
 
+  const kind = eventKind(latest);
   const participant = participants.find((item) => item.id === latest.player_id);
   const dino = dinosById.get(latest.dino_id);
+  const tone = participant ? bannerOf(participant.player).tone : CARD_TONES[kind];
 
   return (
     <div className="spotlight">
-      <article
-        className={participant ? `lastCatch ${bannerOf(participant.player).tone}` : "lastCatch"}
-      >
+      <article className={["lastCatch", kind, tone].filter(Boolean).join(" ")}>
         <MapPicture map={map} className="catchMap" />
-        <Picture dino={dino} className="catchArt" />
+        {latest.dino_id ? (
+          <Picture dino={dino} className="catchArt" />
+        ) : (
+          <span className="catchArt catchIcon">
+            <ExpeditionIcon name={CARD_ICONS[kind]} />
+          </span>
+        )}
         <div>
           {participant ? <Avatar player={participant.player} /> : null}
           <h4>
             <EventTitle event={latest} dino={dino} />
           </h4>
-          {participant ? (
-            <p>{t("activity.latestTame", { name: participant.player.name })}</p>
-          ) : null}
+          <p>
+            {kind === "tame" && participant
+              ? t("activity.latestTame", { name: participant.player.name })
+              : eventNote(latest, participant, t)}
+          </p>
           <EventTime value={latest.created_at} />
         </div>
       </article>
-      {rows}
+      <ol className="logRows">
+        {recent.map((event) => (
+          <LogRow key={event.id} event={event} participants={participants} dinosById={dinosById} />
+        ))}
+      </ol>
     </div>
   );
 }

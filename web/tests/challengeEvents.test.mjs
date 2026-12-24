@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  dayOf, eventKind, filterEvents, groupByDay, livesNote, minutesAgo, splitSpotlight,
+  cancelReason, dayOf, eventKind, filterEvents, groupByDay, livesNote, minutesAgo, recentEvents,
 } from "../src/utils/challengeEvents.js";
 import { newestFirst } from "../src/utils/listing.js";
 
@@ -27,11 +27,11 @@ test("los filtros separan jugador y vidas", () => {
   assert.equal(filterEvents(events, "all").length, 4);
 });
 
-test("el destacado es el último tameo y no se repite en la lista", () => {
-  const { latest, rest } = splitSpotlight(events);
-  assert.equal(latest.id, 4);
-  assert.deepEqual(rest.map(({ id }) => id), [3, 2, 1]);
-  assert.equal(splitSpotlight(events.slice(3)).latest, null);
+test("la actividad reciente son los cuatro últimos eventos, sean del tipo que sean", () => {
+  const undone = { id: 5, event_type: "dino_untamed", player_id: 51, created_at: at(23, 12), lives_after: 3 };
+  assert.deepEqual(recentEvents([undone, ...events]).map(({ id }) => id), [5, 4, 3, 2]);
+  assert.deepEqual(recentEvents(events.slice(3)).map(({ id }) => id), [1]);
+  assert.deepEqual(recentEvents([]), []);
 });
 
 test("las notas de vida distinguen cero, una y varias", () => {
@@ -46,4 +46,13 @@ test("los minutos solo se muestran durante la primera hora", () => {
   assert.equal(minutesAgo(new Date(now - 5 * 60000), now), 5);
   assert.equal(minutesAgo(new Date(now - 61 * 60000), now), null);
   assert.equal(minutesAgo(new Date(now.getTime() + 5000), now), 0);
+});
+
+test("el motivo de cancelación solo aparece si alguien lo escribió", () => {
+  const cancelled = (message) => ({ event_type: "challenge_cancelled", message });
+  assert.equal(cancelReason(cancelled("Nos quedamos sin vidas")), "Nos quedamos sin vidas");
+  assert.equal(cancelReason(cancelled("Desafio cancelado")), "");
+  assert.equal(cancelReason(cancelled(null)), "");
+  assert.equal(cancelReason({ event_type: "dino_tamed", message: "Dino tameado" }), "");
+  assert.equal(cancelReason(undefined), "");
 });

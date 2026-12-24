@@ -8,6 +8,7 @@ export default function AssignmentTools({
   dinoCount,
   hasFreeZones,
   hasAvailableDinos,
+  allTamed,
   zoneBusy,
   dinoBusy,
   dinoRolling,
@@ -20,9 +21,13 @@ export default function AssignmentTools({
   const { spawn_zone: zone, player } = participant;
   const names = { name: player.name };
   const full = dinoCount >= MAX_DINOS_PER_PLAYER;
-  const canAdd = !full && hasAvailableDinos;
+  const canAdd = !allTamed && !full && hasAvailableDinos;
+  const allTamedHint = allTamed ? t("editor.allTamedHint") : undefined;
 
   function assignLabel() {
+    if (allTamed) {
+      return t("editor.allTamed");
+    }
     if (full) {
       return t("editor.limitReached");
     }
@@ -38,7 +43,8 @@ export default function AssignmentTools({
             type="button"
             aria-label={t("editor.zoneOf", names)}
             aria-haspopup="dialog"
-            disabled={zoneBusy}
+            title={allTamedHint}
+            disabled={allTamed || zoneBusy}
             onClick={onChooseZone}
           >
             <ExpeditionIcon name="pin" />
@@ -48,9 +54,9 @@ export default function AssignmentTools({
           <button
             type="button"
             className="square"
-            title={t("roulette.zoneTitle")}
+            title={allTamedHint ?? t("roulette.zoneTitle")}
             aria-label={t("editor.zoneRouletteOf", names)}
-            disabled={!hasFreeZones || zoneBusy}
+            disabled={allTamed || !hasFreeZones || zoneBusy}
             onClick={onRollZone}
           >
             <ExpeditionIcon name="dice" />
@@ -68,6 +74,7 @@ export default function AssignmentTools({
           <button
             type="button"
             aria-haspopup="dialog"
+            title={allTamedHint}
             disabled={!canAdd || dinoBusy}
             onClick={onAssignDinos}
           >
@@ -78,7 +85,7 @@ export default function AssignmentTools({
           <button
             type="button"
             className="square"
-            title={t("roulette.dinoTitle")}
+            title={allTamedHint ?? t("roulette.dinoTitle")}
             aria-label={t("editor.dinoRouletteOf", names)}
             disabled={!canAdd || dinoBusy || dinoRolling}
             aria-busy={dinoRolling}

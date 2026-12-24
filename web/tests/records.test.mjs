@@ -53,8 +53,31 @@ test("el último tameo es el más reciente por fecha", () => {
   assert.equal(latestTame([assignment(9, 1, 1)]), null);
 });
 
-test("solo cuentan retos activos y completados", () => {
-  assert.deepEqual(["draft", "active", "completed", "cancelled"].map((status) => isPlayed({ status })), [false, true, true, false]);
+test("cuentan los retos que llegaron a empezar", () => {
+  const started_at = "2026-12-20T10:00:00Z";
+  assert.deepEqual(
+    [
+      { status: "draft", started_at: null },
+      { status: "active", started_at },
+      { status: "completed", started_at },
+      { status: "cancelled", started_at },
+      { status: "cancelled", started_at: null },
+    ].map(isPlayed),
+    [false, true, true, true, false]
+  );
+});
+
+test("un reto cancelado suma tameos pero no cuenta como completado ni pendiente", () => {
+  const cancelled = {
+    challenge: { id: 4, status: "cancelled" },
+    players: [{ id: 80, player_id: 7 }],
+    assignments: [assignment(5, 80, 103, "2026-12-02T10:00:00Z"), assignment(6, 80, 104)],
+  };
+  const stats = playerStats([cancelled], 7);
+  assert.deepEqual(
+    [stats.history.length, stats.tamed, stats.total, stats.active, stats.completed, stats.pending],
+    [1, 1, 2, 0, 0, 0]
+  );
 });
 
 test("iniciar exige dinos para cada jugador y que sigan disponibles", () => {

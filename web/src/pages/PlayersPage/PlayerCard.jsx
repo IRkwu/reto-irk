@@ -17,7 +17,7 @@ function TamingProgress({ stats }) {
     return <p className="muted noGames">{t("playersPage.noGames")}</p>;
   }
 
-  const pending = total - tamed;
+  const notTamed = total - tamed;
 
   return (
     <>
@@ -31,7 +31,8 @@ function TamingProgress({ stats }) {
           <b>{tamed}</b> {t(tamed === 1 ? "playersPage.oneTamed" : "playersPage.manyTamed")}
         </span>
         <span>
-          <b>{pending}</b> {t(pending === 1 ? "playersPage.onePending" : "playersPage.manyPending")}
+          <b>{notTamed}</b>{" "}
+          {t(notTamed === 1 ? "playersPage.oneNotTamed" : "playersPage.manyNotTamed")}
         </span>
       </div>
     </>

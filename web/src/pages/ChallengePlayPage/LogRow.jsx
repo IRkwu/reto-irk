@@ -3,7 +3,8 @@ import DinoName from "../../components/Expedition/DinoName.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import { useI18n } from "../../i18n";
-import { dayOf, eventKind, lifeChange, livesNote, minutesAgo } from "../../utils/challengeEvents.js";
+import { dayOf, eventKind, lifeChange, minutesAgo } from "../../utils/challengeEvents.js";
+import { eventNote } from "./eventNote.js";
 
 const LOCALES = { es: "es-CL", en: "en-US" };
 const NOTE_ICONS = { start: "challenges", done: "check", cancel: "close" };
@@ -66,15 +67,7 @@ export default function LogRow({ event, participants, dinosById, short = false }
   const dino = dinosById.get(event.dino_id);
   const title = <EventTitle event={event} dino={dino} />;
   const time = <EventTime value={event.created_at} short={short} />;
-
-  function note() {
-    if (!participant) {
-      const { key, lives } = livesNote(event);
-      return t(`activity.notes.${key}`, { lives });
-    }
-    const { name } = participant.player;
-    return kind === "untame" ? t("activity.untamedBy", { name }) : name;
-  }
+  const note = eventNote(event, participant, t);
 
   if (!event.dino_id) {
     return (
@@ -93,7 +86,7 @@ export default function LogRow({ event, participants, dinosById, short = false }
         </span>
         <span className="logText">
           <b>{title}</b>
-          <small>{note()}</small>
+          <small>{note}</small>
         </span>
         {time}
       </li>
@@ -109,7 +102,7 @@ export default function LogRow({ event, participants, dinosById, short = false }
         <b>{title}</b>
         <small>
           {participant ? <Avatar player={participant.player} /> : null}
-          {note()}
+          {note}
         </small>
       </span>
       {time}

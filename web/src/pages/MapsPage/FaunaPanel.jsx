@@ -7,6 +7,7 @@ import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
 import DinoName from "../../components/Expedition/DinoName.jsx";
 import DinoOption from "../../components/Expedition/DinoOption.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import GameFilter from "../../components/Expedition/GameFilter.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import SearchField from "../../components/Expedition/SearchField.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -30,6 +31,7 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
   const [catalog, setCatalog] = useState(null);
   const [catalogFailed, setCatalogFailed] = useState(false);
   const [query, setQuery] = useState("");
+  const [gameFilter, setGameFilter] = useState("");
   const [choosing, setChoosing] = useState(false);
   const [removing, setRemoving] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -66,6 +68,11 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
     setRecentIds([]);
   }
 
+  function changeGame(value) {
+    setGameFilter(value);
+    setRecentIds([]);
+  }
+
   function startChange() {
     setBusy(true);
     setRecentIds([]);
@@ -97,6 +104,7 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
 
     if (added.length) {
       setQuery("");
+      setGameFilter("");
       setRecentIds(added.map((dino) => dino.id));
     }
 
@@ -194,17 +202,37 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
       return <StateNotice kind="loading" />;
     }
 
-    const visible = dinos.filter((dino) => matchesText(dino.name, query)).sort(byName);
+    const exclusiveCount = dinos.filter((dino) => dino.game === "ark_survival_ascended").length;
+    const activeGame = exclusiveCount ? gameFilter : "";
+    const visible = dinos
+      .filter((dino) => matchesText(dino.name, query) && (!activeGame || dino.game === activeGame))
+      .sort(byName);
 
     return (
-      <ul className="faunaGrid" ref={gridRef}>
-        {visible.map(renderDino)}
-        {visible.length ? null : (
-          <li className="muted">
-            {t(dinos.length ? "mapsPage.noDinoMatches" : "mapsPage.noMapDinos")}
-          </li>
-        )}
-      </ul>
+      <>
+        {exclusiveCount ? (
+          <GameFilter
+            className="tabs faunaGames"
+            label={t("mapsPage.dinoGame")}
+            labels={{ ark_survival_ascended: t("mapsPage.onlyAscended") }}
+            counts={{
+              "": dinos.length,
+              ark_survival_evolved: dinos.length - exclusiveCount,
+              ark_survival_ascended: exclusiveCount,
+            }}
+            value={activeGame}
+            onChange={changeGame}
+          />
+        ) : null}
+        <ul className="faunaGrid" ref={gridRef}>
+          {visible.map(renderDino)}
+          {visible.length ? null : (
+            <li className="muted">
+              {t(dinos.length ? "mapsPage.noDinoMatches" : "mapsPage.noMapDinos")}
+            </li>
+          )}
+        </ul>
+      </>
     );
   }
 
