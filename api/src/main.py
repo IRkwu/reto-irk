@@ -13,6 +13,7 @@ from src.routers import (
     dino_router,
     gameplay_router,
     map_router,
+    overlay_layout_router,
     overlay_router,
     player_router,
     roulette_router,
@@ -46,4 +47,5 @@ app.include_router(roulette_router.router)
 app.include_router(challenge_assignment_router.router)
 app.include_router(gameplay_router.router)
 app.include_router(overlay_router.router)
+app.include_router(overlay_layout_router.router)
 app.include_router(websocket_router.router)
