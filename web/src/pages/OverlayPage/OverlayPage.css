@@ -1,3 +1,79 @@
-body:has(.overlay-renderer:not(.preview)) {
+html:has(.overlayPage) {
+  color-scheme: normal;
+}
+
+html:has(.overlayPage),
+body:has(.overlayPage) {
+  height: 100%;
+  overflow: hidden;
   background: transparent;
+}
+
+html:has(.overlayPage.isPreview),
+body:has(.overlayPage.isPreview) {
+  background: #05080a;
+}
+
+.overlayPage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body:has(.overlayPage) #root {
+  height: 100%;
+}
+
+.overlayFrame {
+  position: absolute;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #ffffff2e;
+  background: repeating-conic-gradient(#1a2226 0 25%, #141b1e 0 50%) 0 0 / 24px 24px;
+}
+
+.overlayFullscreen {
+  position: fixed;
+  right: 14px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #ffffff2e;
+  border-radius: 10px;
+  background: #10181bf0;
+  color: #f3f7f5;
+  font: 600 14px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  transition: opacity 0.25s;
+}
+
+.overlayFullscreen:hover {
+  background: #25383a;
+  color: #c5f578;
+}
+
+.overlayFullscreen:focus-visible {
+  outline: 2px solid #c5f578;
+  outline-offset: 2px;
+}
+
+:fullscreen .overlayFullscreen {
+  display: none;
+}
+
+.overlayIdle .overlayFullscreen:not(:focus-visible, :hover) {
+  opacity: 0;
+}
+
+:fullscreen.overlayIdle {
+  cursor: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlayFullscreen {
+    transition: none;
+  }
 }
