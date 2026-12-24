@@ -1,7 +1,6 @@
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import { useI18n } from "../../i18n";
 import { MAX_DINOS_PER_PLAYER } from "../../utils/records.js";
-import { splitZone } from "../../utils/zones.js";
 
 export default function AssignmentTools({
   participant,
@@ -48,7 +47,7 @@ export default function AssignmentTools({
             onClick={onChooseZone}
           >
             <ExpeditionIcon name="pin" />
-            <span>{zone ? splitZone(zone.name).name : t("editor.chooseZone")}</span>
+            <span>{zone ? zone.name : t("editor.chooseZone")}</span>
             <ExpeditionIcon name="down" />
           </button>
           <button

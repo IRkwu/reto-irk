@@ -22,7 +22,7 @@ import {
   pointToSave,
   stockSpotOf,
 } from "../../utils/spawnSpots.js";
-import { hasZoneNamed, joinZone, splitZone, ZONE_LEVELS } from "../../utils/zones.js";
+import { hasZoneNamed, ZONE_LEVELS } from "../../utils/zones.js";
 
 const NAME_INPUT = ".zoneForm input";
 const ADD_BUTTON = ".keyHead button";
@@ -109,7 +109,8 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
     setDraft({
       zone,
       point: ownPointOf(zone),
-      ...(zone ? splitZone(zone.name) : { name: "", level: "" }),
+      name: zone?.name ?? "",
+      level: zone?.difficulty ?? "",
     });
     setIssue("");
     setHintId(null);
@@ -181,7 +182,7 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
     }
 
     const [x, y] = pointToSave(map, { ...draft, name }) || [null, null];
-    const changes = { name: joinZone(name, draft.level), point_x: x, point_y: y };
+    const changes = { name, difficulty: draft.level || null, point_x: x, point_y: y };
     apply(
       () =>
         draft.zone
@@ -199,7 +200,7 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
     apply(
       () => spawnZoneService.remove(map.id, id),
       "mapsPage.deleteZoneError",
-      t("mapsPage.zoneDeleted", { name: splitZone(name).name, map: map.name })
+      t("mapsPage.zoneDeleted", { name, map: map.name })
     );
   }
 
@@ -407,7 +408,7 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
           message={
             <BoldValues
               template={t("mapsPage.deleteZoneMessage")}
-              values={{ name: splitZone(draft.zone.name).name, map: map.name }}
+              values={{ name: draft.zone.name, map: map.name }}
             />
           }
           confirmLabel={t("mapsPage.deleteZoneTitle")}

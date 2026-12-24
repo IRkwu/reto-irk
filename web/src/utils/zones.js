@@ -2,20 +2,11 @@ import { normalizeText } from "./listing.js";
 
 export const ZONE_LEVELS = ["Recommended", "Easiest", "Easy", "Medium", "Hard", "Very Hard"];
 
-export function splitZone(fullName) {
-  const [, name, level] = fullName.match(/^(.*?)(?: \(([^)]+)\))?$/);
-  return ZONE_LEVELS.includes(level) ? { name, level } : { name: fullName, level: "" };
-}
-
-export function joinZone(name, level) {
-  return level ? `${name} (${level})` : name;
-}
-
 export function hasZoneNamed(zones, name, ignoredZoneId = null) {
   return zones.some(
     (zone) =>
       zone.id !== ignoredZoneId &&
-      normalizeText(splitZone(zone.name).name) === normalizeText(name)
+      normalizeText(zone.name) === normalizeText(name)
   );
 }
 

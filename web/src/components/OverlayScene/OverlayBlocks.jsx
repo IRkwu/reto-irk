@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { pageOf, participantOf, pendingOf } from "../../utils/overlayFeed.js";
 import { showsBar, showsImage } from "../../utils/overlayLayout.js";
-import { splitZone } from "../../utils/zones.js";
 import ExpeditionIcon from "../Expedition/ExpeditionIcon.jsx";
 import OverlayAlert from "./OverlayAlert.jsx";
 import { LevelIcon, OverlayHeart } from "./OverlayInk.jsx";
@@ -26,7 +25,7 @@ function Gauge({ value, total, ofLives = false }) {
 }
 
 function TitleBlock({ own, layout, overlay }) {
-  const zoneName = overlay.spawn_zone?.name && splitZone(overlay.spawn_zone.name).name;
+  const zoneName = overlay.spawn_zone?.name;
   const place = [own.map && overlay.map?.name, own.zone && zoneName].filter(Boolean).join(" · ");
 
   return (

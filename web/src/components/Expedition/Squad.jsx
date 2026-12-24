@@ -1,7 +1,6 @@
 import { useI18n } from "../../i18n";
 import { bannerOf } from "../../utils/playerBanner.js";
 import { assignmentsOf, progressOf } from "../../utils/records.js";
-import { splitZone } from "../../utils/zones.js";
 import Avatar from "./Avatar.jsx";
 import BannerArt from "./BannerArt.jsx";
 import DinoName from "./DinoName.jsx";
@@ -121,7 +120,7 @@ export default function Squad({
                   <small>
                     <ExpeditionIcon name="pin" />{" "}
                     {participant.spawn_zone
-                      ? splitZone(participant.spawn_zone.name).name
+                      ? participant.spawn_zone.name
                       : t("play.noZone")}
                   </small>
                 ) : null}
