@@ -1,173 +1,189 @@
-﻿map_name,zone_name
-The Island,East Zone 1 (Medium)
-The Island,East Zone 2 (Medium)
-The Island,East Zone 3 (Medium)
-The Island,North Zone 1 (Hard)
-The Island,North Zone 2 (Hard)
-The Island,North Zone 3 (Hard)
-The Island,South Zone 1 (Easy)
-The Island,South Zone 2 (Easy)
-The Island,South Zone 3 (Easy)
-The Island,West Zone 1 (Medium)
-The Island,West Zone 2 (Medium)
-The Island,West Zone 3 (Medium)
-The Center,Lava Island (Hard)
-The Center,Snow South (Hard)
-The Center,Snow North (Hard)
-The Center,Jungles North (Medium)
-The Center,Jungles Mid (Medium)
-The Center,Jungles South (Medium)
-The Center,Tropical Island South (Easy)
-The Center,Tropical Island North (Easy)
-The Center,Redwood Forests West (Medium)
-The Center,Redwood Forests East (Medium)
-Scorched Earth,South 1 (Easy)
-Scorched Earth,South 2 (Medium)
-Scorched Earth,South 3 (Easy)
-Scorched Earth,South 4 (Medium)
-Scorched Earth,Midlands 1 (Hard)
-Scorched Earth,Midlands 2 (Medium)
-Scorched Earth,Midlands 3 (Easy)
-Scorched Earth,Midlands 4 (Easy)
-Scorched Earth,North 1 (Hard)
-Scorched Earth,North 2 (Hard)
-Scorched Earth,North 3 (Hard)
-Scorched Earth,North 4 (Hard)
-Ragnarok,Jungle 1 (Recommended)
-Ragnarok,Jungle 2 (Recommended)
-Ragnarok,Jungle 3 (Recommended)
-Ragnarok,Viking Bay 1 (Recommended)
-Ragnarok,Viking Bay 2 (Recommended)
-Ragnarok,Viking Bay 3 (Recommended)
-Ragnarok,Highlands N
-Ragnarok,Highlands NE
-Ragnarok,Highlands E
-Ragnarok,SW 1
-Ragnarok,SW 2
-Ragnarok,SW 3
-Aberration,Portal (Easiest)
-Aberration,Fertile Lake 1 (Easy)
-Aberration,Fertile Lake 2 (Easy)
-Aberration,Fertile Lake 3 (Easy)
-Aberration,Fertile Lake 4 (Medium)
-Aberration,Upper Mushroom Forest (Medium)
-Aberration,Lower Mushroom Forest (Medium)
-Aberration,Fertile River (Medium)
-Aberration,The Edge 1 (Hard)
-Aberration,The Edge 2 (Hard)
-Aberration,The Edge 3 (Hard)
-Aberration,The Edge 4 (Hard)
-Extinction,Sanctuary Central (Recommended)
-Extinction,Sanctuary East (Recommended)
-Extinction,Sanctuary South East (Recommended)
-Extinction,Sanctuary South (Recommended)
-Extinction,Sanctuary West (Medium)
-Extinction,Sunken Forest Central (Medium)
-Extinction,Sunken Forest East (Medium)
-Extinction,Sunken Forest West (Medium)
-Extinction,Sunken Forest Upper (Medium)
-Extinction,Sunken Forest Lower (Medium)
-Extinction,Desert North (Medium)
-Extinction,Desert East (Medium)
-Extinction,Desert South (Medium)
-Extinction,Snow North (Hard)
-Extinction,Snow East (Hard)
-Extinction,Snow South (Hard)
-Valguero,Small Islands (Easy)
-Valguero,Beach Zone 1 (Easy)
-Valguero,Beach Zone 2 (Easy)
-Valguero,Beach Zone 3 (Easy)
-Valguero,Boreal Forest Zone 1 (Easy)
-Valguero,Boreal Forest Zone 2 (Easy)
-Valguero,Boreal Forest Zone 3 (Easy)
-Valguero,Chalk Hills Zone 1 (Medium)
-Valguero,Chalk Hills Zone 2 (Medium)
-Valguero,Chalk Hills Zone 3 (Medium)
-Valguero,Jungle Zone 1 (Easy)
-Valguero,Jungle Zone 2 (Easy)
-Valguero,Jungle Zone 3 (Easy)
-Valguero,Redwood Zone 1 (Medium)
-Valguero,Redwood Zone 2 (Medium)
-Valguero,Redwood Zone 3 (Medium)
-Valguero,Tundra Zone 1 (Hard)
-Valguero,Tundra Zone 2 (Hard)
-Valguero,Tundra Zone 3 (Hard)
-Valguero,Snow Zone 1 (Hard)
-Valguero,Snow Zone 2 (Hard)
-Valguero,Snow Zone 3 (Hard)
-Genesis Part 1,Arctic (Medium)
-Genesis Part 1,Bog (Easy)
-Genesis Part 1,Lunar (Very Hard)
-Genesis Part 1,Ocean (Hard)
-Genesis Part 1,Volcanic (Very Hard)
-Crystal Isles,North West
-Crystal Isles,North
-Crystal Isles,North East
-Crystal Isles,West
-Crystal Isles,Central
-Crystal Isles,East
-Crystal Isles,South West
-Crystal Isles,South
-Crystal Isles,South East
-Genesis Part 2,Summerworth (Easy)
-Genesis Part 2,Coldwater (Easy)
-Genesis Part 2,Moonshade (Easy)
-Genesis Part 2,Remembrance (Medium)
-Genesis Part 2,Twin Tears (Medium)
-Genesis Part 2,White Water (Medium)
-Genesis Part 2,Foulcreek (Very Hard)
-Genesis Part 2,Fractured (Very Hard)
-Genesis Part 2,Creeping Leaf (Very Hard)
-Genesis Part 2,Afflicted (Very Hard)
-Genesis Part 2,Barebone (Very Hard)
-Genesis Part 2,Uncanny (Very Hard)
-Fjordur,Vardiland - North (Easy)
-Fjordur,Vardiland - South (Easy)
-Fjordur,Vannaland - North (Easy)
-Fjordur,Vannaland - East (Easy)
-Fjordur,Vannaland - South (Easy)
-Fjordur,Vannaland - West (Medium)
-Fjordur,Balheimr (Hard)
-Lost Island,Tumash Bay (Easy)
-Lost Island,Scutters Inlet (Easy)
-Lost Island,Kesler Inlet (Easy)
-Lost Island,Kesler Beach (Easy)
-Lost Island,Gloomy Coast (Medium)
-Lost Island,Gloomy Coast South (Medium)
-Lost Island,Sunset Beach (Medium)
-Lost Island,Sunset Beach East (Medium)
-Lost Island,Boskar Beach (Hard)
-Lost Island,Boskar Coast (Hard)
-Lost Island,Kortez Coast (Hard)
-Lost Island,Sands of The Four Mouths (Hard)
-Lost Island,Zaunaloa Coast (Hard)
-Lost Island,Zaunaloa Coast East (Hard)
-Lost Island,Bright Lion Beach (Hard)
-Lost Island,Bright Lion Beach West (Hard)
-Lost Island,Gloom Point Coast (Medium)
-Lost Colony,South Tundra (Easy)
-Lost Colony,North Tundra (Easy)
-Lost Colony,West Tundra (Medium)
-Lost Colony,North Mountains (Medium)
-Lost Colony,South Mountains (Hard)
-Lost Colony,East Mountains (Hard)
-Lost Colony,City (Hard)
-Astraeos,Korinthos South East (Easy)
-Astraeos,Korinthos South West (Easy)
-Astraeos,Korinthos West (Medium)
-Astraeos,Korinthos North West (Medium)
-Astraeos,Korinthos East (Easy)
-Astraeos,Phokintos South (Medium)
-Astraeos,Phokintos East (Hard)
-Astraeos,Phokintos North (Hard)
-Astraeos,Phokintos South West (Hard)
-Astraeos,Therokis North (Hard)
-Astraeos,Therokis East (Hard)
-Astraeos,Therokis West (Medium)
-Astraeos,Lemnokis East (Medium)
-Astraeos,Lemnokis South East (Medium)
-Astraeos,Lemnokis South (Medium)
-Astraeos,Pyranthos West (Easy)
-Astraeos,Pyranthos North West (Easy)
-Astraeos,Pyranthos North (Medium)
-Astraeos,Pyranthos North East (Hard)
+﻿map_name,zone_name,difficulty
+The Island,East Zone 1,Medium
+The Island,East Zone 2,Medium
+The Island,East Zone 3,Medium
+The Island,North Zone 1,Hard
+The Island,North Zone 2,Hard
+The Island,North Zone 3,Hard
+The Island,South Zone 1,Easy
+The Island,South Zone 2,Easy
+The Island,South Zone 3,Easy
+The Island,West Zone 1,Medium
+The Island,West Zone 2,Medium
+The Island,West Zone 3,Medium
+The Center,Lava Island,Hard
+The Center,Snow South,Hard
+The Center,Snow North,Hard
+The Center,Jungles North,Medium
+The Center,Jungles Mid,Medium
+The Center,Jungles South,Medium
+The Center,Tropical Island South,Easy
+The Center,Tropical Island North,Easy
+The Center,Redwood Forests West,Medium
+The Center,Redwood Forests East,Medium
+Scorched Earth,South 1,Easy
+Scorched Earth,South 2,Medium
+Scorched Earth,South 3,Easy
+Scorched Earth,South 4,Medium
+Scorched Earth,Midlands 1,Hard
+Scorched Earth,Midlands 2,Medium
+Scorched Earth,Midlands 3,Easy
+Scorched Earth,Midlands 4,Easy
+Scorched Earth,North 1,Hard
+Scorched Earth,North 2,Hard
+Scorched Earth,North 3,Hard
+Scorched Earth,North 4,Hard
+Ragnarok,Jungle 1,Recommended
+Ragnarok,Jungle 2,Recommended
+Ragnarok,Jungle 3,Recommended
+Ragnarok,Viking Bay 1,Recommended
+Ragnarok,Viking Bay 2,Recommended
+Ragnarok,Viking Bay 3,Recommended
+Ragnarok,Highlands N,
+Ragnarok,Highlands NE,
+Ragnarok,Highlands E,
+Ragnarok,SW 1,
+Ragnarok,SW 2,
+Ragnarok,SW 3,
+Aberration,Portal,Easiest
+Aberration,Fertile Lake 1,Easy
+Aberration,Fertile Lake 2,Easy
+Aberration,Fertile Lake 3,Easy
+Aberration,Fertile Lake 4,Medium
+Aberration,Upper Mushroom Forest,Medium
+Aberration,Lower Mushroom Forest,Medium
+Aberration,Fertile River,Medium
+Aberration,The Edge 1,Hard
+Aberration,The Edge 2,Hard
+Aberration,The Edge 3,Hard
+Aberration,The Edge 4,Hard
+Extinction,Sanctuary Central,Recommended
+Extinction,Sanctuary East,Recommended
+Extinction,Sanctuary South East,Recommended
+Extinction,Sanctuary South,Recommended
+Extinction,Sanctuary West,Medium
+Extinction,Sunken Forest Central,Medium
+Extinction,Sunken Forest East,Medium
+Extinction,Sunken Forest West,Medium
+Extinction,Sunken Forest Upper,Medium
+Extinction,Sunken Forest Lower,Medium
+Extinction,Desert North,Medium
+Extinction,Desert East,Medium
+Extinction,Desert South,Medium
+Extinction,Snow North,Hard
+Extinction,Snow East,Hard
+Extinction,Snow South,Hard
+Valguero,Small Islands,Easy
+Valguero,Beach Zone 1,Easy
+Valguero,Beach Zone 2,Easy
+Valguero,Beach Zone 3,Easy
+Valguero,Boreal Forest Zone 1,Easy
+Valguero,Boreal Forest Zone 2,Easy
+Valguero,Boreal Forest Zone 3,Easy
+Valguero,Chalk Hills Zone 1,Medium
+Valguero,Chalk Hills Zone 2,Medium
+Valguero,Chalk Hills Zone 3,Medium
+Valguero,Jungle Zone 1,Easy
+Valguero,Jungle Zone 2,Easy
+Valguero,Jungle Zone 3,Easy
+Valguero,Redwood Zone 1,Medium
+Valguero,Redwood Zone 2,Medium
+Valguero,Redwood Zone 3,Medium
+Valguero,Tundra Zone 1,Hard
+Valguero,Tundra Zone 2,Hard
+Valguero,Tundra Zone 3,Hard
+Valguero,Snow Zone 1,Hard
+Valguero,Snow Zone 2,Hard
+Valguero,Snow Zone 3,Hard
+Genesis Part 1,Arctic,Medium
+Genesis Part 1,Bog,Easy
+Genesis Part 1,Lunar,Very Hard
+Genesis Part 1,Ocean,Hard
+Genesis Part 1,Volcanic,Very Hard
+Crystal Isles,North West,
+Crystal Isles,North,
+Crystal Isles,North East,
+Crystal Isles,West,
+Crystal Isles,Central,
+Crystal Isles,East,
+Crystal Isles,South West,
+Crystal Isles,South,
+Crystal Isles,South East,
+Genesis Part 2,Summerworth,Easy
+Genesis Part 2,Coldwater,Easy
+Genesis Part 2,Moonshade,Easy
+Genesis Part 2,Remembrance,Medium
+Genesis Part 2,Twin Tears,Medium
+Genesis Part 2,White Water,Medium
+Genesis Part 2,Foulcreek,Very Hard
+Genesis Part 2,Fractured,Very Hard
+Genesis Part 2,Creeping Leaf,Very Hard
+Genesis Part 2,Afflicted,Very Hard
+Genesis Part 2,Barebone,Very Hard
+Genesis Part 2,Uncanny,Very Hard
+Fjordur,Vardiland - North,Easy
+Fjordur,Vardiland - South,Easy
+Fjordur,Vannaland - North,Easy
+Fjordur,Vannaland - East,Easy
+Fjordur,Vannaland - South,Easy
+Fjordur,Vannaland - West,Medium
+Fjordur,Balheimr,Hard
+Lost Island,Tumash Bay,Easy
+Lost Island,Scutters Inlet,Easy
+Lost Island,Kesler Inlet,Easy
+Lost Island,Kesler Beach,Easy
+Lost Island,Gloomy Coast,Medium
+Lost Island,Gloomy Coast South,Medium
+Lost Island,Sunset Beach,Medium
+Lost Island,Sunset Beach East,Medium
+Lost Island,Boskar Beach,Hard
+Lost Island,Boskar Coast,Hard
+Lost Island,Kortez Coast,Hard
+Lost Island,Sands of The Four Mouths,Hard
+Lost Island,Zaunaloa Coast,Hard
+Lost Island,Zaunaloa Coast East,Hard
+Lost Island,Bright Lion Beach,Hard
+Lost Island,Bright Lion Beach West,Hard
+Lost Island,Gloom Point Coast,Medium
+Lost Colony,South Tundra,Easy
+Lost Colony,North Tundra,Easy
+Lost Colony,West Tundra,Medium
+Lost Colony,North Mountains,Medium
+Lost Colony,South Mountains,Hard
+Lost Colony,East Mountains,Hard
+Lost Colony,City,Hard
+Astraeos,Korinthos South East,Easy
+Astraeos,Korinthos South West,Easy
+Astraeos,Korinthos West,Medium
+Astraeos,Korinthos North West,Medium
+Astraeos,Korinthos East,Easy
+Astraeos,Phokintos South,Medium
+Astraeos,Phokintos East,Hard
+Astraeos,Phokintos North,Hard
+Astraeos,Phokintos South West,Hard
+Astraeos,Therokis North,Hard
+Astraeos,Therokis East,Hard
+Astraeos,Therokis West,Medium
+Astraeos,Lemnokis East,Medium
+Astraeos,Lemnokis South East,Medium
+Astraeos,Lemnokis South,Medium
+Astraeos,Pyranthos West,Easy
+Astraeos,Pyranthos North West,Easy
+Astraeos,Pyranthos North,Medium
+Astraeos,Pyranthos North East,Hard
+Dragontopia,Canopy Forest North,Easy
+Dragontopia,Canopy Forest East,Easy
+Dragontopia,Canopy Forest South,Easy
+Dragontopia,Canopy Forest West,Easy
+Dragontopia,Electric Ruins North,Medium
+Dragontopia,Electric Ruins East,Medium
+Dragontopia,Electric Ruins South,Medium
+Dragontopia,Electric Ruins West,Medium
+Dragontopia,Red Glacier North,Hard
+Dragontopia,Red Glacier East,Medium
+Dragontopia,Red Glacier South,Medium
+Dragontopia,Red Glacier West,Hard
+Dragontopia,Volcanic Wastes North,Hard
+Dragontopia,Volcanic Wastes East,
+Dragontopia,Volcanic Wastes South,Hard
+Dragontopia,Volcanic Wastes West,Hard
