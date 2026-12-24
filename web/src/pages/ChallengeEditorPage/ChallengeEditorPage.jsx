@@ -10,7 +10,7 @@ import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import RunHeading from "../../components/Expedition/RunHeading.jsx";
 import Squad from "../../components/Expedition/Squad.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
-import ZoneText from "../../components/Expedition/ZoneText.jsx";
+import ZoneChooser from "../../components/Expedition/ZoneChooser.jsx";
 import { useNotifications } from "../../components/Notifications";
 import RouletteDialog from "../../components/Roulette/RouletteDialog.jsx";
 import { useLatestLoad } from "../../hooks/useLatestLoad";
@@ -389,9 +389,9 @@ export default function ChallengeEditorPage() {
     assignDinos(chosen, dinos, chooser.trigger);
   }
 
-  function chooseZone(zone) {
+  function chooseZone(zoneId) {
     setChooser(null);
-    saveZone(chosen, zone.id, chooser.trigger);
+    saveZone(chosen, zoneId, chooser.trigger);
   }
 
   return (
@@ -494,6 +494,10 @@ export default function ChallengeEditorPage() {
           player={roulette.participant.player}
           map={record.map}
           pool={roulette.pool}
+          game={challenge.game}
+          zones={activeZones}
+          participants={record.participants}
+          participantId={roulette.participant.id}
           onRoll={rollRoulette}
           onAssign={assignFromRoulette}
           onClose={closeRoulette}
@@ -515,22 +519,12 @@ export default function ChallengeEditorPage() {
         />
       ) : null}
       {chosen && chooser.kind === "zone" ? (
-        <ChooserDialog
-          open
-          label={t("editor.zoneOf", { name: chosen.player.name })}
-          hint={t("editor.searchZone")}
-          items={[{ id: null }, ...freeZones(activeZones, record.participants, chosen.id)]}
-          selectedId={chosen.spawn_zone_id}
-          keywordsOf={(zone) => (zone.id ? zone.name : t("play.noZone"))}
-          renderItem={(zone) =>
-            zone.id ? (
-              <div className="zone">
-                <ZoneText name={zone.name} />
-              </div>
-            ) : (
-              t("play.noZone")
-            )
-          }
+        <ZoneChooser
+          participant={chosen}
+          map={record.map}
+          game={challenge.game}
+          zones={activeZones}
+          participants={record.participants}
           onChoose={chooseZone}
           onClose={() => setChooser(null)}
         />

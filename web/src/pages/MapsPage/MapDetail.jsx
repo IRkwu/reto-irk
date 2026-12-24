@@ -1,7 +1,6 @@
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import GameLogo from "../../components/Expedition/GameLogo.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
-import MapPicture from "../../components/Expedition/MapPicture.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import { useI18n } from "../../i18n";
 import { GAME_FULL_LABELS } from "../../utils/gameLabels";
@@ -55,18 +54,13 @@ export default function MapDetail({ map, relations, view, onViewChange, onChange
           onRetry={onRetry}
         />
       ) : (
-        <div className="sheet">
-          <div className="mapImage">
-            <MapPicture map={map} />
-          </div>
-          <ZonePanel
-            map={map}
-            zones={relations?.zones}
-            failed={relations === null}
-            onChanged={onChanged}
-            onRetry={onRetry}
-          />
-        </div>
+        <ZonePanel
+          map={map}
+          zones={relations?.zones}
+          failed={relations === null}
+          onChanged={onChanged}
+          onRetry={onRetry}
+        />
       )}
     </article>
   );
