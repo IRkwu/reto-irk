@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   listAll, loadMissing, mapWithLimit, matchesText, newestFirst,
 } from "../src/utils/listing.js";
-import { freeZones, hasZoneNamed, joinZone, ownersOf, splitZone } from "../src/utils/zones.js";
+import { freeZones, hasZoneNamed, ownersOf } from "../src/utils/zones.js";
 
 test("listAll recorre todas las páginas", async () => {
   const source = Array.from({ length: 5 }, (_, id) => ({ id }));
@@ -67,16 +67,8 @@ test("la búsqueda ignora tildes, espacios y mayúsculas", () => {
   assert.ok(!matchesText("Rex", "raptor"));
 });
 
-test("la dificultad se separa y se vuelve a unir sin perder el nombre", () => {
-  assert.deepEqual(splitZone("South Zone 1 (Very Hard)"), { name: "South Zone 1", level: "Very Hard" });
-  assert.deepEqual(splitZone("Cueva (norte)"), { name: "Cueva (norte)", level: "" });
-  assert.deepEqual(splitZone("East Zone 1"), { name: "East Zone 1", level: "" });
-  assert.equal(joinZone("East Zone 1", "Easy"), "East Zone 1 (Easy)");
-  assert.equal(joinZone("East Zone 1", ""), "East Zone 1");
-});
-
 test("no admite dos zonas con el mismo nombre aunque cambie la dificultad", () => {
-  const zones = [{ id: 1, name: "Costa Sur (Easy)" }, { id: 2, name: "Norte" }];
+  const zones = [{ id: 1, name: "Costa Sur", difficulty: "Easy" }, { id: 2, name: "Norte" }];
   assert.ok(hasZoneNamed(zones, "costa sur"));
   assert.ok(!hasZoneNamed(zones, "costa sur", 1));
 });

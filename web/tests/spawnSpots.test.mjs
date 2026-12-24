@@ -7,32 +7,31 @@ import {
   buildSpots, coordinateGroups, gpsAt, groupByLevel, labelSide, nearestSpot, ownPointOf,
   pointToSave, stockSpotOf, zoomTransform,
 } from "../src/utils/spawnSpots.js";
-import { splitZone } from "../src/utils/zones.js";
 
 const EVOLVED = "ark_survival_evolved";
 const ASCENDED = "ark_survival_ascended";
 const island = { name: "The Island", game: EVOLVED, image_url: "/assets/maps/the_island.webp" };
 const custom = { name: "Isla custom", game: EVOLVED, image_url: "https://example.test/isla.png" };
-const south = { id: 1, name: "South Zone 1 (Easy)", point_x: null, point_y: null };
+const south = { id: 1, name: "South Zone 1", difficulty: "Easy", point_x: null, point_y: null };
 
 function catalogZones() {
   const file = new URL("../../api/import_data/spawn_zones.csv", import.meta.url);
   const rows = readFileSync(file, "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/).slice(1);
   return rows.map((row) => {
-    const comma = row.indexOf(",");
-    return { map: row.slice(0, comma), zone: row.slice(comma + 1) };
+    const [map, zone] = row.split(",");
+    return { map, zone };
   });
 }
 
 test("cada zona del catálogo tiene su punto dentro del mapa y no sobra ninguno", () => {
   const zones = catalogZones();
   const keys = zones.map(
-    ({ map, zone }) => `${normalizeText(map)}.${normalizeText(splitZone(zone).name)}`
+    ({ map, zone }) => `${normalizeText(map)}.${normalizeText(zone)}`
   );
   const stored = Object.entries(SPAWN_SPOTS).flatMap(([map, spots]) =>
     Object.keys(spots).map((zone) => `${map}.${zone}`)
   );
-  assert.equal(new Set(keys).size, 172);
+  assert.equal(new Set(keys).size, 188);
   assert.deepEqual(keys.sort(), stored.sort());
 
   for (const spots of Object.values(SPAWN_SPOTS)) {
@@ -65,7 +64,7 @@ test("un mapa con otra imagen no usa los puntos ni las coordenadas del catálogo
 
 test("Genesis Part 1 cambia de dificultad en Ascended", () => {
   const genesis = { name: "Genesis Part 1", game: EVOLVED, image_url: null };
-  const zones = [{ id: 1, name: "Ocean (Hard)" }];
+  const zones = [{ id: 1, name: "Ocean", difficulty: "Hard" }];
   assert.equal(buildSpots(genesis, zones, EVOLVED)[0].level, "Hard");
   assert.equal(buildSpots(genesis, zones, ASCENDED)[0].level, "Easy");
 });
@@ -75,6 +74,7 @@ test("las coordenadas salen de la posición en la imagen", () => {
   assert.deepEqual(rounded(gpsAt(island, [0, 0])), [-1.6, -1.25]);
   assert.deepEqual(rounded(gpsAt(island, [100, 100])), [101.4, 99.75]);
   assert.deepEqual(gpsAt({ name: "Astraeos", image_url: null }, [25, 75]), [75, 25]);
+  assert.deepEqual(gpsAt({ name: "Dragontopia", image_url: null }, [25, 75]), [75, 25]);
 });
 
 test("los grupos siguen el orden de dificultad y omiten los vacíos", () => {

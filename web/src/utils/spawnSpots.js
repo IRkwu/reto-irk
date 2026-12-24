@@ -1,13 +1,13 @@
 import { SPAWN_SPOTS } from "../data/spawnSpots.js";
 import { normalizeText } from "./listing.js";
 import { usesStockImage } from "./mapImages.js";
-import { splitZone, ZONE_LEVELS } from "./zones.js";
+import { ZONE_LEVELS } from "./zones.js";
 
 const EVOLVED = "ark_survival_evolved";
 const ASCENDED = "ark_survival_ascended";
 const GRID_EDGES = { left: -1.25, right: 99.75, top: -1.6, bottom: 101.4 };
 const PLAIN_EDGES = { left: 0, right: 100, top: 0, bottom: 100 };
-const PLAIN_MAPS = ["astraeos", "lostcolony"];
+const PLAIN_MAPS = ["astraeos", "lostcolony", "dragontopia"];
 const MARK_RADIUS = 1.5;
 const SAME_PLACE = 1.5;
 
@@ -16,7 +16,7 @@ function stockSpotsOf(map) {
 }
 
 export function stockSpotOf(map, zoneName) {
-  return stockSpotsOf(map)?.[normalizeText(splitZone(zoneName).name)] || null;
+  return stockSpotsOf(map)?.[normalizeText(zoneName)] || null;
 }
 
 export function gpsAt(map, [x, y]) {
@@ -47,10 +47,9 @@ function placeOf(map, zone) {
 
 export function buildSpots(map, zones, game) {
   return zones.map((zone) => {
-    const { name, level } = splitZone(zone.name);
     const ascendedLevel = game === ASCENDED && stockSpotOf(map, zone.name)?.ascendedLevel;
     const { at, cloud, gps } = placeOf(map, zone);
-    return { id: zone.id, name, level: ascendedLevel || level, at, cloud, gps };
+    return { id: zone.id, name: zone.name, level: ascendedLevel || zone.difficulty || "", at, cloud, gps };
   });
 }
 

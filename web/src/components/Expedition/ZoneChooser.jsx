@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "../../i18n";
 import { buildSpots } from "../../utils/spawnSpots.js";
-import { ownersOf, splitZone } from "../../utils/zones.js";
+import { ownersOf } from "../../utils/zones.js";
 import Dialog from "./Dialog.jsx";
 import SpawnMap from "./SpawnMap.jsx";
 import SpotList from "./SpotList.jsx";
@@ -47,7 +47,7 @@ export default function ZoneChooser({
         game={game}
         player={player}
         spot={spot}
-        emptyText={keepsCurrent ? splitZone(current.name).name : t("zones.pick")}
+        emptyText={keepsCurrent ? current.name : t("zones.pick")}
         picture={<SpawnMap {...choice} map={map} />}
         list={<SpotList {...choice} />}
         footer={
