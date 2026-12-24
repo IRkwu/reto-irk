@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { languageOptions, useI18n } from "../../i18n";
 import {
   buttonLabelOptions,
@@ -21,6 +21,7 @@ import ThemeSwatch from "./ThemeSwatch.jsx";
 
 export default function SettingsDialog() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { language, setLanguage, t } = useI18n();
   const { success } = useNotifications();
   const [open, setOpen] = useState(false);
@@ -39,7 +40,9 @@ export default function SettingsDialog() {
 
   function openObsConfig() {
     setOpen(false);
-    navigate("/obs/config");
+    if (pathname !== "/obs/config") {
+      navigate("/obs/config", { state: { from: pathname } });
+    }
   }
 
   function translatedChoices(options) {

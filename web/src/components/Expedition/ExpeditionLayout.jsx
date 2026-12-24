@@ -12,13 +12,13 @@ const SECTIONS = [
   { to: "/maps", key: "maps" },
 ];
 
-export default function ExpeditionLayout({ children }) {
+export default function ExpeditionLayout({ fullHeight = false, mainClass = "wrap", children }) {
   const { logout } = useAuth();
   const { t } = useI18n();
   const { pathname } = useLocation();
 
   return (
-    <div data-expedition>
+    <div data-expedition className={fullHeight ? "fullHeight" : undefined}>
       <header>
         <div className="wrap bar">
           <Link className="brand" to="/" aria-label="Reto IRK">
@@ -51,7 +51,7 @@ export default function ExpeditionLayout({ children }) {
           </div>
         </div>
       </header>
-      <main className="wrap">{children}</main>
+      <main className={mainClass}>{children}</main>
     </div>
   );
 }
