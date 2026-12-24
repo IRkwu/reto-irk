@@ -2,7 +2,8 @@
 
 Aplicación web para organizar y transmitir desafíos de ARK: administra
 jugadores, dinos, mapas y zonas de spawn, sortea asignaciones con ruletas y
-muestra el progreso en un overlay para OBS que se actualiza en tiempo real.
+muestra el progreso de cada jugador en su propio overlay para OBS, actualizado
+en tiempo real.
 
 > **Aviso:** proyecto de fans sin fines comerciales. No está afiliado,
 > patrocinado ni aprobado por Studio Wildcard. ARK: Survival Evolved y

@@ -597,8 +597,6 @@ select::-webkit-scrollbar-thumb:hover {
 }
 select option { color: #0b0f14; }
 
-.h1 { @apply m-0 text-2xl font-black; margin-bottom: 6px; }
-.h2 { @apply m-0 text-[17px] font-black; margin-bottom: 6px; }
 .grid {
   @apply grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -625,23 +623,8 @@ html[data-density="compact"] .btn {
   padding: 7px 10px;
 }
 
-.field-label span {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-}
-
 @media (max-width: 960px) {
   .grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 720px) {
-  .h1 {
-    font-size: 21px;
-    line-height: 1.15;
-  }
 }
 
 @media (max-width: 520px) {
