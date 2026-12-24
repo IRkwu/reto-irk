@@ -35,6 +35,8 @@ VITE_OVERLAY_REFRESH_MS=3000
 ```
 
 `VITE_WS_URL` puede omitirse si el WebSocket usa el mismo host de la API.
+`VITE_OVERLAY_REFRESH_MS` es la frecuencia de respaldo, en milisegundos, con la
+que el overlay se actualiza cuando no hay WebSocket.
 
 ## Desarrollo
 
@@ -61,7 +63,7 @@ Para probar el frontend completo, inicia también la API en `http://localhost:80
 ### Públicas
 
 - `/login`: inicio de sesión
-- `/obs/:challengeId`: overlay público para OBS
+- `/obs/:challengeId?player=<id>&lang=<es|en>`: overlay público de un jugador para OBS
 - `/overlay/:challengeId`: alias del overlay público
 
 ### Protegidas
@@ -73,7 +75,7 @@ Para probar el frontend completo, inicia también la API en `http://localhost:80
 - `/players/:playerId`: perfil de un jugador, con sus estadísticas e historial
 - `/dinos`: administración del catálogo de dinos
 - `/maps`: administración de mapas, zonas y dinos disponibles
-- `/obs/config`: configuración global del overlay OBS
+- `/obs/config`: edición del diseño del overlay de cada jugador
 
 ## Estructura
 
@@ -102,6 +104,7 @@ web/public/
     ├── dinos/          # imagen de cada dino: <slug>.webp
     ├── dinos_icons/    # ícono pequeño de cada dino: <slug>.webp
     ├── maps/           # imagen de cada mapa: <slug>.webp
+    ├── sounds/         # opcional, sonidos de los avisos: <sonido>-<aviso>.mp3
     └── icons/
         ├── evolved.webp   # logo de ARK: Survival Evolved
         └── ascended.webp  # logo de ARK: Survival Ascended
@@ -116,6 +119,9 @@ Al importar el catálogo, la API guarda como imagen de cada dino y mapa las
 rutas de `dinos/` y `maps/`; los archivos de `dinos_icons/` e `icons/` los usa
 directamente el frontend. También puedes indicar una URL de imagen para cada
 dino, mapa o jugador desde el panel de administración.
+
+Los sonidos de `sounds/` solo se ofrecen si se declaran en `OVERLAY_SOUNDS`,
+en `src/utils/overlaySounds.js`.
 
 ## Autenticación e integración
 
