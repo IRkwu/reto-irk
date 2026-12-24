@@ -13,7 +13,7 @@ export function loadMapRelations(mapId) {
   }
 
   const request = Promise.all([
-    listAll((query) => spawnZoneService.list(mapId, query)),
+    listAll((query) => spawnZoneService.list(mapId, query), { is_active: true }),
     listAll((query) => dinoService.list(query), { id_map: mapId }),
   ]).then(([zones, dinos]) => ({ zones, dinos }));
   const entry = { request, loadedAt: Date.now() };

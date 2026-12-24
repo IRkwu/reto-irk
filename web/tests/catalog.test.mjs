@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   listAll, loadMissing, mapWithLimit, matchesText, newestFirst,
 } from "../src/utils/listing.js";
-import { freeZones, hasZoneNamed, joinZone, splitZone } from "../src/utils/zones.js";
+import { freeZones, hasZoneNamed, joinZone, ownersOf, splitZone } from "../src/utils/zones.js";
 
 test("listAll recorre todas las páginas", async () => {
   const source = Array.from({ length: 5 }, (_, id) => ({ id }));
@@ -86,4 +86,13 @@ test("las zonas libres incluyen la del propio jugador", () => {
   const participants = [{ id: 10, spawn_zone_id: 1 }, { id: 11, spawn_zone_id: 2 }, { id: 12, spawn_zone_id: null }];
   assert.deepEqual(freeZones(zones, participants).map(({ id }) => id), [3]);
   assert.deepEqual(freeZones(zones, participants, 10).map(({ id }) => id), [1, 3]);
+});
+
+test("ownersOf reúne quién ocupa cada zona, sin contar al propio jugador", () => {
+  const participants = [
+    { id: 10, spawn_zone_id: 1, player: { name: "Ana" } },
+    { id: 11, spawn_zone_id: 2, player: { name: "Leo" } },
+    { id: 12, spawn_zone_id: null, player: { name: "Mei" } },
+  ];
+  assert.deepEqual([...ownersOf(participants, 10)], [[2, { name: "Leo" }]]);
 });

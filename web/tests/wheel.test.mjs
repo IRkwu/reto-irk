@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  centeredDino, mixHalf, placeWinner, shuffle, visibleTiles, zonePath,
+  centeredDino, hopDelay, mixHalf, placeWinner, shuffle, visibleTiles, walkLength, zonePath,
 } from "../src/components/Roulette/wheel.js";
 
 const dinos = (count) => Array.from({ length: count }, (_, id) => ({ id }));
@@ -45,4 +45,11 @@ test("la ruleta de zonas salta al azar, no repite seguidas y acaba en la elegida
     assert.ok(path.every((index, step) => index >= 0 && index < count && index !== path[step - 1]));
   }
   assert.deepEqual(zonePath(1, 0, 1), [0]);
+});
+
+test("el recorrido de zonas dura según cuántas hay y va frenando", () => {
+  assert.deepEqual([1, 2, 10, 22].map(walkLength), [1, 16, 18, 24]);
+  assert.equal(hopDelay(0, 20), 85);
+  assert.ok(hopDelay(18, 20) > hopDelay(10, 20));
+  assert.ok(hopDelay(19, 20) < 85 + 520);
 });
