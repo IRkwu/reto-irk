@@ -11,12 +11,12 @@ const MOBILE_WIDTH = 690;
 const MENU_WIDTH = 390;
 const EDGE = 12;
 
-function placeBelow(anchor, dialog) {
+function placeBelow(anchor, dialog, minWidth) {
   if (!anchor || !dialog || window.innerWidth <= MOBILE_WIDTH) {
     return;
   }
   const box = anchor.getBoundingClientRect();
-  dialog.style.minWidth = `${Math.min(box.width, MENU_WIDTH)}px`;
+  dialog.style.minWidth = `${Math.max(minWidth, Math.min(box.width, MENU_WIDTH))}px`;
   const left = Math.min(box.left, window.innerWidth - dialog.offsetWidth - EDGE);
   const top = Math.min(box.bottom + 8, window.innerHeight - dialog.offsetHeight - EDGE);
   dialog.style.left = `${Math.max(10, left)}px`;
@@ -33,6 +33,7 @@ function ChooserContent({
   verb,
   busy,
   anchor,
+  minWidth,
   keywordsOf,
   renderItem,
   emptyMessage,
@@ -58,10 +59,10 @@ function ChooserContent({
 
   useEffect(() => {
     const list = listRef.current;
-    placeBelow(anchor, headRef.current.closest("dialog"));
+    placeBelow(anchor, headRef.current.closest("dialog"), minWidth);
     const target = queryRef.current || list.querySelector('[aria-pressed="true"]') || list.querySelector("button");
     target?.focus();
-  }, [anchor]);
+  }, [anchor, minWidth]);
 
   function choose(item) {
     if (!multiple) {
@@ -147,7 +148,8 @@ function ChooserContent({
               <button
                 key={item.id ?? "none"}
                 type="button"
-                aria-pressed={isChosen}
+                className={item.divided ? "divided" : undefined}
+                aria-pressed={item.isAction ? undefined : isChosen}
                 disabled={busy}
                 onClick={() => choose(item)}
               >
@@ -185,6 +187,7 @@ export default function ChooserDialog({
   hint,
   anchor = null,
   opener = anchor,
+  minWidth = 0,
   multiple = false,
   limit = Infinity,
   busy = false,
@@ -210,6 +213,7 @@ export default function ChooserDialog({
         label={label}
         hint={hint}
         anchor={anchor}
+        minWidth={minWidth}
         multiple={multiple}
         limit={limit}
         busy={busy}

@@ -9,6 +9,7 @@ export default function ChooserField({
   items,
   selectedId,
   disabled = false,
+  minWidth = 0,
   nameOf,
   keywordsOf = nameOf,
   renderItem = (item) => <span>{nameOf(item)}</span>,
@@ -43,6 +44,7 @@ export default function ChooserField({
         <ChooserDialog
           open
           anchor={anchor}
+          minWidth={minWidth}
           label={label}
           hint={hint}
           items={items}
