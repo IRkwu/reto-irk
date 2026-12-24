@@ -1,6 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.models.challenge_event import ChallengeEventType
+
+class CancelChallengeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    reason: str | None = Field(default=None, max_length=120)
 
 class LivesChangeBody(BaseModel):
     player_id: int | None = None

@@ -116,6 +116,9 @@ python -m compileall src
 
 - Al borrar la última asignación pendiente de un desafío activo, la API responde
   409. Agrega otro dino pendiente antes de eliminar el anterior.
+- Con todos los dinos de un desafío activo tameados, añadir otro (también por
+  ruleta) o cambiar la zona de spawn de un jugador responde 409. Desmarca uno
+  antes.
 - Los campos protegidos o desconocidos en las actualizaciones de desafíos,
   jugadores de desafío y asignaciones se rechazan con 422. Usa las acciones
   específicas para cambiar el estado, las vidas o el estado de domesticación.
@@ -124,7 +127,10 @@ python -m compileall src
 - `POST /challenges/{challenge_id}/events` responde 405. Registra eventos mediante
   las acciones de partida y consulta el historial con GET en la misma ruta.
 - Completar un desafío requiere que esté activo y que todos sus dinos estén
-  tameados. Repetir el cierre de un desafío completado o la cancelación de uno
+  tameados. Tamear el último dino no completa el desafío: se cierra con
+  `POST /challenges/{challenge_id}/complete`. `POST /challenges/{challenge_id}/cancel`
+  acepta un `reason` opcional de hasta 120 caracteres que queda en el mensaje del
+  evento. Repetir el cierre de un desafío completado o la cancelación de uno
   cancelado devuelve su estado sin duplicar eventos.
 - En el overlay público de OBS, `id_player` identifica al jugador global y
   `challenge_player_id` identifica su participación en el desafío. Ambos

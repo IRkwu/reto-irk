@@ -15,6 +15,7 @@ from src.repositories import challenge_repository as challenge_repo
 from src.repositories import map_repository as map_repo
 from src.repositories import spawn_zone_repository as spawn_zone_repo
 from src.schemas.challenge import ChallengeCreate, ChallengeGame, ChallengeRead, ChallengeUpdate
+from src.schemas.gameplay import CancelChallengeBody
 from src.utils.websocket_manager import websocket_manager
 
 router = APIRouter(prefix="/challenges", tags=["challenges"])
@@ -227,6 +228,7 @@ def complete_challenge(
 @router.post("/{challenge_id}/cancel", response_model=ChallengeRead)
 def cancel_challenge(
     challenge_id: int,
+    cancel_data: CancelChallengeBody | None = None,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_admin),
 ) -> ChallengeRead:
@@ -248,7 +250,7 @@ def cancel_challenge(
             challenge_id=challenge.id,
             event_type=ChallengeEventType.challenge_cancelled,
             lives_after=challenge.current_lives,
-            message="Desafio cancelado",
+            message=(cancel_data and cancel_data.reason) or "Desafio cancelado",
         )
         result = ChallengeRead.model_validate(challenge)
     from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "challenge_cancelled", "challenge_id": challenge_id})

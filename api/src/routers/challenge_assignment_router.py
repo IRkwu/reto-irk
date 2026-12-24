@@ -170,6 +170,11 @@ def create_assignment(
     with db.begin():
         challenge = _get_challenge_or_404(db, challenge_id, lock=True)
         _ensure_editable_challenge(challenge)
+        if challenge.status == ChallengeStatus.active and not assignment_repo.has_pending_assignments(db, challenge_id):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Todos los dinos estan tameados. Desmarca uno antes de agregar otro",
+            )
 
         player_assignments = assignment_repo.list_assignments(
             db=db,
@@ -290,12 +295,9 @@ def mark_assignment_tamed(
             lives_after=challenge.current_lives,
             message="Dino tameado",
         )
-        completed = challenge_repo.complete_if_ready(db, challenge)
         lives = challenge.current_lives
         result = ChallengeDinoAssignmentRead.model_validate(assignment)
     from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "dino_tamed", "challenge_id": challenge_id, "current_lives": lives})
-    if completed:
-        from_thread.run(websocket_manager.broadcast, challenge_id, {"type": "challenge_completed", "challenge_id": challenge_id})
     return result
 
 @router.post("/{assignment_id}/untame", response_model=ChallengeDinoAssignmentRead)

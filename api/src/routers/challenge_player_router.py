@@ -217,6 +217,16 @@ def update_challenge_player(
         _ensure_player_update_allowed(challenge, player_data)
         player = _get_player_or_404(db, challenge_id, player_id)
 
+        if (
+            challenge.status == ChallengeStatus.active
+            and "spawn_zone_id" in player_data.model_fields_set
+            and not assignment_repo.has_pending_assignments(db, challenge_id)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Todos los dinos estan tameados. Desmarca uno antes de cambiar la zona",
+            )
+
         if player_data.position is not None:
             if player_data.position > challenge.player_count:
                 raise HTTPException(

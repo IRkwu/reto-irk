@@ -50,6 +50,17 @@ def list_assignments(
 
     return query.order_by(ChallengeDinoAssignment.id.asc()).all()
 
+def has_pending_assignments(db: Session, challenge_id: int) -> bool:
+    return (
+        db.query(ChallengeDinoAssignment.id)
+        .filter(
+            ChallengeDinoAssignment.challenge_id == challenge_id,
+            ChallengeDinoAssignment.is_tamed.is_(False),
+        )
+        .first()
+        is not None
+    )
+
 def create_assignment(
     db: Session,
     assignment_data: ChallengeDinoAssignmentCreate,
