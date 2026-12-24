@@ -18,14 +18,45 @@ class ChallengeActionsTest(ChallengeCase):
             self.assertEqual((data["current_lives"], data["completed_dinos_count"], data["status"]), (1, 0, "active"))
             self.assertEqual(len(self.call("GET", self.url + "/events")), 1)
 
-    def test_tame_and_finish(self):
+    def test_finish_is_manual(self):
         self.draft()
         self.call("POST", self.url + "/start")
-        self.call("POST", self.items[0] + "/tame")
+        with patch("src.utils.websocket_manager.websocket_manager.broadcast") as send:
+            self.call("POST", self.items[0] + "/tame")
+            self.assertEqual([c.args[1]["type"] for c in send.call_args_list], ["dino_tamed"])
         data = self.call("GET", self.url)
-        self.assertEqual((data["status"], data["current_lives"]), ("completed", 2))
+        self.assertEqual((data["status"], data["current_lives"], data["completed_at"]), ("active", 2, None))
+        self.call("POST", self.items[0] + "/untame")
+        self.call("POST", self.url + "/complete", code=400)
+        self.call("POST", self.items[0] + "/tame")
+        self.assertEqual(self.call("POST", self.url + "/complete")["status"], "completed")
+        self.call("POST", self.items[0] + "/untame", code=400)
         self.assertEqual([e["event_type"] for e in self.call("GET", self.url + "/events")],
-                         ["challenge_completed", "dino_tamed", "challenge_started"])
+                         ["challenge_completed", "dino_tamed", "dino_untamed", "dino_tamed", "challenge_started"])
+
+    def test_cancel_reason(self):
+        for body, message in (
+            (None, "Desafio cancelado"),
+            ({}, "Desafio cancelado"),
+            ({"reason": "   "}, "Desafio cancelado"),
+            ({"reason": "  Nos quedamos sin vidas "}, "Nos quedamos sin vidas"),
+            ({"reason": "x" * 120}, "x" * 120),
+        ):
+            with self.subTest(body=body):
+                self.draft()
+                self.call("POST", self.url + "/start")
+                self.assertEqual(self.call("POST", self.url + "/cancel", body)["status"], "cancelled")
+                self.call("POST", self.url + "/cancel", {"reason": "Otro"})
+                events = self.call("GET", self.url + "/events")
+                self.assertEqual([(e["event_type"], e["message"]) for e in events][0], ("challenge_cancelled", message))
+                self.assertEqual(len(events), 2)
+
+    def test_invalid_cancel_reason(self):
+        self.draft()
+        self.call("POST", self.url + "/start")
+        self.call("POST", self.url + "/cancel", {"reason": "x" * 121}, 422)
+        self.call("POST", self.url + "/cancel", {"motivo": "x"}, 422)
+        self.assertEqual(self.call("GET", self.url)["status"], "active")
 
 
 class WebSocketManagerTest(unittest.IsolatedAsyncioTestCase):

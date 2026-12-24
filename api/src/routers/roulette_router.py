@@ -75,6 +75,11 @@ def create_assignment_from_roulette(
     with db.begin():
         challenge = _get_challenge_or_404(db, challenge_id, lock=True)
         _ensure_editable_challenge(challenge)
+        if challenge.status == ChallengeStatus.active and not assignment_repo.has_pending_assignments(db, challenge_id):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Todos los dinos estan tameados. Desmarca uno antes de agregar otro",
+            )
 
         player_assignments = assignment_repo.list_assignments(
             db=db,

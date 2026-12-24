@@ -31,6 +31,7 @@ class ChallengeRulesTest(ChallengeCase):
         self.call("POST", self.items[0] + "/untame", code=400)
         self.call("POST", self.url + "/start")
         self.call("POST", self.items[0] + "/tame")
+        self.call("POST", self.url + "/complete")
         finished = self.call("GET", self.url)
         self.assertEqual(self.call("POST", self.url + "/complete"), finished)
         self.assertEqual(len(self.call("GET", self.url + "/events")), 3)
@@ -45,7 +46,34 @@ class ChallengeRulesTest(ChallengeCase):
         self.assertEqual(self.call("GET", self.url), before)
         self.assertEqual(len(self.call("GET", self.url + "/events")), 2)
         self.call("POST", self.items[2] + "/tame")
-        self.assertEqual(self.call("GET", self.url)["status"], "completed")
+        self.assertEqual(self.call("GET", self.url)["status"], "active")
+
+    def test_add_requires_pending_dino(self):
+        self.draft()
+        self.call("POST", self.url + "/start")
+        self.call("POST", self.items[0] + "/tame")
+        assignments = self.url + "/assignments"
+        body = {"player_id": self.pid, "dino_id": 2}
+        before = self.call("GET", self.url)
+        for route in (assignments, assignments + "/from-roulette"):
+            with self.subTest(route=route):
+                self.call("POST", route, body, 409)
+        self.assertEqual([a["dino_id"] for a in self.call("GET", assignments)], [1])
+        self.assertEqual(self.call("GET", self.url), before)
+        self.call("POST", self.items[0] + "/untame")
+        self.call("POST", assignments, body, 201)
+        self.call("POST", assignments + "/from-roulette", {**body, "dino_id": 3}, 201)
+
+    def test_zone_change_requires_pending_dino(self):
+        self.draft()
+        player = self.url + "/players/" + str(self.pid)
+        self.call("PATCH", player, {"spawn_zone_id": 1})
+        self.call("POST", self.url + "/start")
+        self.call("POST", self.items[0] + "/tame")
+        self.call("PATCH", player, {"spawn_zone_id": None}, 409)
+        self.assertEqual(self.call("GET", self.url + "/players")[0]["spawn_zone_id"], 1)
+        self.call("POST", self.items[0] + "/untame")
+        self.assertIsNone(self.call("PATCH", player, {"spawn_zone_id": None})["spawn_zone_id"])
 
     def test_map_and_player(self):
         self.draft()
