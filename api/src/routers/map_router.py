@@ -164,13 +164,13 @@ def remove_dino_from_map(
         map_id=map_id,
     )
 
-    if dino_map is None:
+    if dino_map is None or not dino_map.is_active:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Relacion dino-mapa no encontrada",
         )
 
-    dino_map_repo.delete_dino_map(db, dino_map)
+    dino_map_repo.set_dino_map_active(db, dino_map, False)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 @router.patch("/{map_id}/dinos/{dino_id}/activate", response_model=DinoMapRead)

@@ -59,7 +59,3 @@ def set_dino_map_active(db: Session, dino_map: DinoMap, is_active: bool) -> Dino
     db.commit()
     db.refresh(dino_map)
     return dino_map
-
-def delete_dino_map(db: Session, dino_map: DinoMap) -> None:
-    db.delete(dino_map)
-    db.commit()

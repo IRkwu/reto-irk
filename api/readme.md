@@ -7,7 +7,6 @@ zonas de spawn, eventos de partida y el overlay público para OBS.
 
 - Python + FastAPI
 - SQLAlchemy 2 y PostgreSQL
-- Alembic para migraciones
 - JWT para autenticación
 - WebSocket para actualizaciones de desafíos
 
@@ -55,30 +54,42 @@ La API queda disponible en `http://localhost:8000`.
 
 ## Importar el catálogo ARK
 
-Los CSV se encuentran en `api/import_data/`. Para importar mapas, dinos,
-relaciones mapa-dino y zonas de spawn:
+Los CSV se encuentran en `api/import_data/`. Un solo comando importa y actualiza
+mapas, dinos, relaciones mapa-dino y zonas de spawn:
 
 ```powershell
 cd api
 .\.venv\Scripts\python.exe -m scripts.import_ark_catalog
 ```
 
-Puedes indicar otra carpeta de datos con `--data-dir`.
+Sirve igual para una base vacía o con datos. Antes de escribir revisa los CSV y,
+si hay errores, los muestra y no toca la base. Los avisos (dinos sin mapa, mapas
+sin zonas o imágenes que faltan) no detienen la importación.
 
-La importación corrige la dificultad de las zonas que ya existen y respeta los
-puntos puestos a mano. Las zonas de `retired_spawn_zones.csv` se eliminan si
-ningún reto las usa; si alguno las usa, solo se desactivan.
+El comando añade y actualiza, pero no borra ni reactiva lo que esté desactivado.
+Lo que se haya borrado del todo vuelve a crearse si sigue en los CSV. Respeta los
+puntos puestos a mano en las zonas. Al actualizar, la dificultad del CSV reemplaza
+la que se haya cambiado desde la web, y si una zona se renombró en la web, la
+original se crea otra vez.
 
-## Actualizar una base de datos anterior
+Opciones:
 
-Si la base ya existía antes de que las zonas tuvieran un punto en el mapa,
-ejecuta esto una vez antes de iniciar la API. Añade dos columnas opcionales y no
-modifica los datos:
+- `--check`: solo revisa los CSV, sin tocar la base.
+- `--data-dir`: usa otra carpeta de datos.
 
-```powershell
-cd api
-.\.venv\Scripts\python.exe -m scripts.add_spawn_zone_points
-```
+| Archivo | Columnas |
+| --- | --- |
+| `maps.csv` | `map_name`, `game` |
+| `dinos.csv` | `dino_name`, `game` |
+| `map_dinos.csv` | `map_name`, `dino_name` |
+| `spawn_zones.csv` | `map_name`, `zone_name`, `difficulty` |
+
+`game` es `ark_survival_evolved` o `ark_survival_ascended`. `difficulty` es
+`Recommended`, `Easiest`, `Easy`, `Medium`, `Hard` o `Very Hard`; si se deja
+vacía, la zona conserva la que ya tenga.
+
+El proyecto no incluye migraciones: una base con tablas de una versión anterior
+se crea de nuevo.
 
 ## Grupos principales de endpoints
 

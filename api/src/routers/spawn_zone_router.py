@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from src.core.security import get_current_admin
+from src.core.zone_difficulty import ZoneDifficulty
 from src.database.session import get_db
 from src.repositories import challenge_player_repository as challenge_player_repo
 from src.repositories import challenge_repository as challenge_repo
@@ -13,10 +14,12 @@ router = APIRouter(prefix="/maps/{map_id}/spawn-zones", tags=["spawn zones"])
 
 class SpawnZoneBody(SpawnZonePoint):
     name: str
+    difficulty: ZoneDifficulty | None = None
     is_active: bool = True
 
 class SpawnZonePatchBody(SpawnZonePoint):
     name: str | None = None
+    difficulty: ZoneDifficulty | None = None
     is_active: bool | None = None
 
 def _get_map_or_404(db: Session, map_id: int):

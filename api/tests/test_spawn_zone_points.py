@@ -1,15 +1,4 @@
-import os
-import unittest
-from unittest.mock import patch
-
-from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.pool import StaticPool
-
 from tests.challenge_case import ChallengeCase
-
-with patch.dict(os.environ, DATABASE_URL="sqlite://", ADMIN_USERNAME="test",
-                ADMIN_PASSWORD="test", SECRET_KEY="local-test", ALGORITHM="HS256"):
-    from scripts.add_spawn_zone_points import add_point_columns
 
 
 class SpawnZonePointTests(ChallengeCase):
@@ -38,19 +27,15 @@ class SpawnZonePointTests(ChallengeCase):
                 self.call("POST", self.zones, {"name": "Mala", **point}, 422)
                 self.call("PATCH", f"{self.zones}/1", point, 422)
 
+    def test_difficulty_is_saved_changed_and_cleared(self):
+        zone = self.call("POST", self.zones, {"name": "Puerto", "difficulty": "Very Hard"}, 201)
+        self.assertEqual((zone["name"], zone["difficulty"]), ("Puerto", "Very Hard"))
+        url = f"{self.zones}/{zone['id']}"
+        self.assertEqual(self.call("PATCH", url, {"name": "Muelle"})["difficulty"], "Very Hard")
+        self.assertEqual(self.call("PATCH", url, {"difficulty": "Easy"})["difficulty"], "Easy")
+        self.assertIsNone(self.call("PATCH", url, {"difficulty": None})["difficulty"])
+        self.assertIsNone(self.call("POST", self.zones, {"name": "Pantano"}, 201)["difficulty"])
 
-class AddPointColumnsTests(unittest.TestCase):
-    def test_columns_are_added_once_and_rows_survive(self):
-        engine = create_engine("sqlite://", poolclass=StaticPool)
-        self.addCleanup(engine.dispose)
-        self.assertEqual(add_point_columns(engine), [])
-        with engine.begin() as connection:
-            connection.execute(text("CREATE TABLE spawn_zones (id INTEGER PRIMARY KEY, name TEXT)"))
-            connection.execute(text("INSERT INTO spawn_zones (name) VALUES ('Costa')"))
-        self.assertEqual(add_point_columns(engine), ["point_x", "point_y"])
-        self.assertEqual(add_point_columns(engine), [])
-        names = [column["name"] for column in inspect(engine).get_columns("spawn_zones")]
-        self.assertEqual(names, ["id", "name", "point_x", "point_y"])
-        with engine.connect() as connection:
-            row = connection.execute(text("SELECT name, point_x, point_y FROM spawn_zones")).one()
-        self.assertEqual(tuple(row), ("Costa", None, None))
+    def test_unknown_difficulty_is_rejected(self):
+        self.call("POST", self.zones, {"name": "Mala", "difficulty": "Extreme"}, 422)
+        self.call("PATCH", f"{self.zones}/1", {"difficulty": "easy"}, 422)
