@@ -199,7 +199,7 @@ export default function ChallengePlayPage() {
                 label={t("challenges.editName", { name: challenge.name })}
                 to={`/challenges/${challengeId}/edit`}
               />
-              <ObsButton challenge={challenge} withCopy />
+              <ObsButton challenge={challenge} />
             </>
           ) : null}
         </div>

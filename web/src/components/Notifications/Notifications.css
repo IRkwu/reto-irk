@@ -39,6 +39,12 @@
   box-shadow: 0 16px 40px rgba(0, 0, 0, .34);
 }
 
+.notification-toast a {
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: underline;
+}
+
 .notification-toast svg {
   flex: 0 0 auto;
   color: var(--notification-accent, var(--accent));
