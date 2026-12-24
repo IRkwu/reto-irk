@@ -43,13 +43,15 @@ export function I18nProvider({ children }) {
     document.documentElement.lang = language;
   }, [language]);
 
-  const setLanguage = useCallback((nextLanguage) => {
+  const setLanguage = useCallback((nextLanguage, { remember = true } = {}) => {
     const safeLanguage = languageOptions.some((option) => option.id === nextLanguage)
       ? nextLanguage
       : defaultLanguage;
 
     setLanguageState(safeLanguage);
-    writeStoredLanguage(safeLanguage);
+    if (remember) {
+      writeStoredLanguage(safeLanguage);
+    }
     document.documentElement.lang = safeLanguage;
   }, []);
 

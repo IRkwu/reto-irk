@@ -22,17 +22,26 @@ const PATHS = {
   heart: "M12 21 3 12C-3 3 8 0 12 7c4-7 15-4 9 5z",
   search: "M16 16l5 5M10 3a7 7 0 1 0 .01 0Z",
   check: "M4 12l5 5L20 6",
+  newTab: "M14 5h5v5M19 5l-8 8M18 14v5H5V6h5",
+  minus: "M5 12h14",
+  title: "M4 6V4h16v2M12 4v16M9 20h6",
+  pending: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
+  sound: "M4 9v6h4l6 5V4L8 9zM17.500 8.500a5 5 0 0 1 0 7",
+  mute: "M4 9v6h4l6 5V4L8 9zM17 10l4 4M21 10l-4 4",
+  play: "M7 4l13 8-13 8z",
+  bell: "M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20.500h4",
+  fullscreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
   logout: "M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M15 8l4 4-4 4M19 12H9",
 };
 
-export default function ExpeditionIcon({ name, size = 18 }) {
+export default function ExpeditionIcon({ name, size = 18, filled = false }) {
   return (
     <svg
       aria-hidden="true"
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="1.8"
       strokeLinejoin="round"
