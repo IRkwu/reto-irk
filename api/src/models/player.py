@@ -16,3 +16,11 @@ class Player(Base):
     updated_at: Mapped[date] = mapped_column(Date, server_default=func.current_date(), onupdate=func.current_date())
 
     challenge_players = relationship("ChallengePlayer", back_populates="player")
+    banner = relationship(
+        "PlayerBanner",
+        back_populates="player",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
