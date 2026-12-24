@@ -193,7 +193,11 @@ export default function PlayersPage() {
             onAction={reload}
           />
         ) : null}
-        <div className="survivors">
+        <div
+          className={
+            selectedRecord ? `survivors byRun size${selectedRecord.players.length}` : "survivors"
+          }
+        >
           {visible.map((player) => (
             <PlayerCard
               key={player.id}

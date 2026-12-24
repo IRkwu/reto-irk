@@ -2738,18 +2738,6 @@
   font-weight: 650;
 }
 
-[data-expedition] .edition .draft {
-  color: #e6cfa3;
-}
-
-[data-expedition] .edition .draft:before {
-  background: currentColor;
-}
-
-[data-mode="light"] [data-expedition] .edition .draft {
-  color: #76520f;
-}
-
 [data-expedition] .cardDetails .stats {
   font-size: 14px;
   justify-content: space-between;
@@ -4318,7 +4306,8 @@
 [data-expedition] .slot button:disabled,
 [data-expedition] .runTop button:disabled,
 [data-expedition] .spinPanel button:disabled,
-[data-expedition] .newRun button:disabled {
+[data-expedition] .newRun button:disabled,
+[data-expedition] .endForm .actions button:disabled {
   background: var(--soft);
   color: var(--dim);
 }
@@ -4887,7 +4876,7 @@
     display: none;
   }
 
-  [data-expedition] .runTop:has(.cancelRun) .actions {
+  [data-expedition] .runTop:has(.cancelRun,.primary) .actions {
     width: 100%;
     justify-content: space-between;
   }
@@ -5918,7 +5907,9 @@
 }
 
 [data-expedition] .logNote .logText small {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 [data-expedition] .logFilter {
@@ -6957,4 +6948,224 @@ body:has([data-expedition]) {
 [data-density="compact"] [data-expedition] .faunaGrid .fallback {
   width: 50px;
   height: 50px;
+}
+
+[data-expedition] .endReason {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: #dee7e4;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+[data-expedition] .endReason svg {
+  margin-top: 2px;
+  color: #ff8a87;
+}
+
+[data-expedition] .endForm .gamePicker {
+  margin-bottom: 22px;
+}
+
+[data-expedition] .endForm .gamePicker:has(+ .why) {
+  margin-bottom: 0;
+}
+
+[data-expedition] .endForm .gamePicker label small {
+  display: block;
+  margin: 2px 0 0;
+  font-weight: 500;
+  color: var(--dim);
+}
+
+[data-expedition] .endForm .gamePicker label:has(:disabled) {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+[data-expedition] .endForm .why {
+  margin-top: 16px;
+}
+
+[data-expedition] .endForm .why label small {
+  display: inline;
+  margin: 0;
+  color: var(--dim);
+  font-weight: 500;
+}
+
+[data-expedition] .reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 22px;
+}
+
+[data-expedition] .reasons button {
+  min-height: 40px;
+  padding: 0 13px;
+  font-size: 13.5px;
+  border: 1px solid var(--line);
+}
+
+[data-expedition] .reasons button[aria-pressed=true] {
+  border-color: var(--moss);
+  background: color-mix(in srgb,var(--moss) 12%,var(--base));
+  color: var(--moss);
+}
+
+[data-expedition] .cancelled {
+  --state-tone: #ff8a87;
+  --state-scene: #3a2022;
+  --state-veil: #271517;
+}
+
+[data-expedition] .draft {
+  --state-tone: #e6cfa3;
+  --state-scene: #372b18;
+  --state-veil: #261e11;
+}
+
+:root:not([data-theme="expedition"]) [data-expedition] .cancelled {
+  --state-scene: color-mix(in srgb,#ff5f5c 17%,var(--n-scene));
+  --state-veil: color-mix(in srgb,#ff5f5c 9%,var(--n-scene));
+}
+
+:root:not([data-theme="expedition"]) [data-expedition] .draft {
+  --state-scene: color-mix(in srgb,#e6a93c 17%,var(--n-scene));
+  --state-veil: color-mix(in srgb,#e6a93c 9%,var(--n-scene));
+}
+
+[data-mode="light"] [data-expedition] :is(.edition,.roundProgress) .cancelled {
+  --state-tone: #b3322c;
+}
+
+[data-mode="light"] [data-expedition] :is(.edition,.roundProgress) .draft {
+  --state-tone: #76520f;
+}
+
+[data-expedition] .status:is(.cancelled,.draft) {
+  color: var(--state-tone);
+}
+
+[data-expedition] .status:is(.cancelled,.draft):before {
+  background: currentColor;
+}
+
+:root [data-expedition] .expeditionCard:is(.cancelled,.draft) .landscape,
+:root [data-expedition] .runHeading:is(.cancelled,.draft) {
+  background: var(--state-scene);
+}
+
+:root [data-expedition] .runHeading:is(.cancelled,.draft) {
+  border-color: color-mix(in srgb,var(--state-scene) 78%,#fff);
+}
+
+:root [data-expedition] .expeditionCard:is(.cancelled,.draft) .landscape:after {
+  background: linear-gradient(90deg,color-mix(in srgb,var(--state-veil) 96%,transparent),color-mix(in srgb,var(--state-veil) 72%,transparent) 46%,color-mix(in srgb,var(--state-veil) 16%,transparent) 88%),linear-gradient(0deg,color-mix(in srgb,var(--state-veil) 60%,transparent),transparent);
+}
+
+:root [data-expedition] .runHeading:is(.cancelled,.draft):after {
+  background: linear-gradient(95deg,var(--state-veil) 4%,color-mix(in srgb,var(--state-veil) 90%,transparent) 34%,color-mix(in srgb,var(--state-veil) 40%,transparent) 66%,color-mix(in srgb,var(--state-veil) 93%,transparent) 93%);
+}
+
+[data-expedition] .survivors.byRun {
+  --pad: 16px;
+  align-items: start;
+}
+
+[data-expedition] .survivors.byRun.size1 {
+  grid-template-columns: minmax(0,1fr);
+}
+
+[data-expedition] .survivors.byRun:is(.size2,.size4) {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+[data-expedition] .survivors.byRun.size3 {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+[data-expedition] .survivors.byRun .survivor {
+  container-type: inline-size;
+}
+
+[data-expedition] .survivors.byRun .tames {
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,99px),1fr));
+  gap: 8px;
+}
+
+[data-density="compact"] [data-expedition] .survivors.byRun .tames {
+  grid-template-columns: repeat(auto-fill,minmax(83px,1fr));
+  gap: 6px;
+}
+
+[data-density="compact"] [data-expedition] .survivors.byRun :is(.summaryStats,.profileActions) {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+@container (max-width:360px) {
+  [data-expedition] .survivors.byRun .tames,
+  [data-density="compact"] [data-expedition] .survivors.byRun .tames {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    font-size: 12px;
+  }
+}
+
+@media (max-width:1120px) {
+  [data-expedition] .survivors.byRun.size3 {
+    gap: 10px;
+  }
+}
+
+@media (max-width:940px) {
+  [data-expedition] .survivors.byRun.size3 {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  [data-expedition] .survivors.byRun.size3 .survivor:last-child {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-width:700px) {
+  [data-expedition] .survivors.byRun:is(.size1,.size2,.size3,.size4) {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+[data-expedition] .faunaGames {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+
+[data-expedition] .faunaGames button small {
+  margin: 0;
+  color: inherit;
+  opacity: .75;
+}
+
+[data-expedition] .lastCatch.untame .catchArt {
+  filter: grayscale(1) opacity(.55);
+}
+
+[data-expedition] .lastCatch p {
+  overflow-wrap: anywhere;
+}
+
+[data-expedition] .catchIcon {
+  display: grid;
+  place-items: center;
+  color: #dfe8e5;
+  opacity: .8;
+}
+
+[data-expedition] .catchIcon svg {
+  width: 84px;
+  height: 84px;
+  stroke-width: 1.2;
 }

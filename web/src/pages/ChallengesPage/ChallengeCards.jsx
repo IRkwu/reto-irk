@@ -75,7 +75,7 @@ export function ExpeditionCard({ challenge, map, lastDino }) {
   const { t } = useI18n();
 
   return (
-    <article className="expeditionCard">
+    <article className={`expeditionCard ${challenge.status}`}>
       <div className="landscape">
         <MapPicture map={map} className="terrain" />
         <LastTame dino={lastDino} className="targetDino" />
@@ -89,7 +89,7 @@ export function ExpeditionCard({ challenge, map, lastDino }) {
       </div>
       <div className="cardDetails">
         <div className="edition">
-          <span className={challenge.status === "draft" ? "status draft" : "status"}>
+          <span className={`status ${challenge.status}`}>
             {t(`status.${challenge.status}`)}
           </span>
           <GameLogo game={challenge.game} />

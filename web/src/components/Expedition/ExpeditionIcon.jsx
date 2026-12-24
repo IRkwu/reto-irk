@@ -22,6 +22,7 @@ const PATHS = {
   heart: "M12 21 3 12C-3 3 8 0 12 7c4-7 15-4 9 5z",
   search: "M16 16l5 5M10 3a7 7 0 1 0 .01 0Z",
   check: "M4 12l5 5L20 6",
+  flag: "M5 21V4M5 4h13l-3 4.500L18 13H5",
   newTab: "M14 5h5v5M19 5l-8 8M18 14v5H5V6h5",
   minus: "M5 12h14",
   title: "M4 6V4h16v2M12 4v16M9 20h6",

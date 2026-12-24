@@ -9,6 +9,7 @@ const KINDS = {
 };
 
 const LIFE_CHANGES = { up: 1, down: -1 };
+const DEFAULT_CANCEL_MESSAGE = "Desafio cancelado";
 
 export function eventKind(event) {
   return KINDS[event.event_type];
@@ -16,6 +17,13 @@ export function eventKind(event) {
 
 export function lifeChange(event) {
   return LIFE_CHANGES[eventKind(event)] || 0;
+}
+
+export function cancelReason(event) {
+  if (!event || eventKind(event) !== "cancel" || event.message === DEFAULT_CANCEL_MESSAGE) {
+    return "";
+  }
+  return event.message || "";
 }
 
 export function filterEvents(events, who) {
@@ -28,9 +36,8 @@ export function filterEvents(events, who) {
   return events.filter((event) => event.player_id === who);
 }
 
-export function splitSpotlight(events, count = 4) {
-  const latest = events.find((event) => eventKind(event) === "tame") || null;
-  return { latest, rest: events.filter((event) => event !== latest).slice(0, count) };
+export function recentEvents(events, count = 4) {
+  return events.slice(0, count);
 }
 
 export function dayOf(value, now = new Date()) {

@@ -26,7 +26,7 @@ export default function RoundCard({ challenge, map, objectives, pendingOnly }) {
       </div>
       <div className="roundBody">
         <div className="roundProgress">
-          <span className="status">{t(`status.${status}`)}</span>
+          <span className={`status ${status}`}>{t(`status.${status}`)}</span>
           <b>
             {tamed}/{total}{" "}
             {countLabel(t, total, "playersPage.oneTamed", "playersPage.manyTamed")}

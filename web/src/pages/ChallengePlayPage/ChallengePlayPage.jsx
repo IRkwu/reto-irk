@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, useParams } from "react-router-dom";
 import EditButton from "../../components/Expedition/EditButton.jsx";
+import EndRunDialog from "../../components/Expedition/EndRunDialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import ObsButton from "../../components/Expedition/ObsButton.jsx";
@@ -22,8 +23,10 @@ import {
 import { dinoService } from "../../services/dinoService";
 import { gameplayService } from "../../services/gameplayService";
 import { mapService } from "../../services/mapService";
+import { cancelReason, eventKind } from "../../utils/challengeEvents.js";
 import { restoreFocus } from "../../utils/focus.js";
 import { listAll, newestFirst } from "../../utils/listing.js";
+import { progressOf } from "../../utils/records.js";
 import ActivitySpotlight from "./ActivitySpotlight.jsx";
 import HistoryDialog from "./HistoryDialog.jsx";
 
@@ -41,6 +44,7 @@ export default function ChallengePlayPage() {
   const [activity, setActivity] = useState({ events: null, error: null });
   const [removedDinos, setRemovedDinos] = useState(() => new Map());
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [ending, setEnding] = useState(false);
   const requestedDinoIdsRef = useRef(new Set());
   const { nextRequestId: nextActivityId, isCurrentRequest: isCurrentActivity } =
     useStaleRequestGuard();
@@ -157,14 +161,8 @@ export default function ChallengePlayPage() {
       } else {
         await assignmentService.tame(challengeId, assignment.id, assignment.player_id);
       }
-      const challenge = await load();
-
-      if (challenge?.status === "completed") {
-        setFilter("all");
-        success(t("play.completed"));
-      } else {
-        success(t(assignment.is_tamed ? "play.untameNotice" : "play.tameNotice", names));
-      }
+      await load();
+      success(t(assignment.is_tamed ? "play.untameNotice" : "play.tameNotice", names));
     } catch (err) {
       notifyError(err.message || t("play.tameError"));
     } finally {
@@ -179,12 +177,22 @@ export default function ChallengePlayPage() {
     }
   }
 
+  async function showEnding(result) {
+    await load();
+    setEnding(false);
+    setFilter("all");
+    window.scrollTo(0, 0);
+    success(t(`endRun.notices.${result}`));
+  }
+
   if (record?.challenge.status === "draft") {
     return <Navigate replace to={`/challenges/${challengeId}/edit`} />;
   }
 
   const challenge = record?.challenge;
   const active = challenge?.status === "active";
+  const { tamed, total } = progressOf(record?.assignments || []);
+  const pending = total - tamed;
 
   return (
     <ExpeditionLayout>
@@ -195,6 +203,13 @@ export default function ChallengePlayPage() {
         <div className="actions">
           {active ? (
             <>
+              <button
+                type="button"
+                className={pending ? "cancelRun" : "primary"}
+                onClick={() => setEnding(true)}
+              >
+                <ExpeditionIcon name="flag" /> {t("endRun.action")}
+              </button>
               <EditButton
                 label={t("challenges.editName", { name: challenge.name })}
                 to={`/challenges/${challengeId}/edit`}
@@ -221,6 +236,9 @@ export default function ChallengePlayPage() {
             assignments={record.assignments}
             busy={pendingLives > 0}
             onLife={changeLives}
+            endReason={cancelReason(
+              activity.events?.find((event) => eventKind(event) === "cancel")
+            )}
           />
           <div className="runTools">
             <OptionGroup
@@ -273,6 +291,14 @@ export default function ChallengePlayPage() {
             dinosById={dinosById}
             onClose={() => setHistoryOpen(false)}
           />
+          {active && ending ? (
+            <EndRunDialog
+              challenge={challenge}
+              pending={pending}
+              onEnded={showEnding}
+              onClose={() => setEnding(false)}
+            />
+          ) : null}
         </>
       ) : null}
     </ExpeditionLayout>

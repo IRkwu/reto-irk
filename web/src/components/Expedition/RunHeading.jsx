@@ -13,6 +13,7 @@ export default function RunHeading({
   assignments,
   editing = false,
   busy = false,
+  endReason = "",
   onLife,
   onRename,
 }) {
@@ -23,7 +24,7 @@ export default function RunHeading({
   const canChangeLives = status === "active" && !editing;
 
   return (
-    <section className="runHeading">
+    <section className={`runHeading ${status}`}>
       <MapPicture map={map} className="runMap" />
       {lastDino ? (
         <Picture
@@ -34,7 +35,7 @@ export default function RunHeading({
       ) : null}
       <div className="runInfo">
         <div className="meta">
-          <span className="status">{t(`status.${status}`)}</span>{" "}
+          <span className={`status ${status}`}>{t(`status.${status}`)}</span>{" "}
           <ExpeditionIcon name="maps" />
           {map?.name || t("common.noMap")} <GameLogo game={game} />
           {getGameLabel(game)}
@@ -56,6 +57,12 @@ export default function RunHeading({
           <b>{t("challenges.tamedCount", { tamed, total })}</b>
           {total ? <Meter value={tamed} max={total} /> : null}
         </div>
+        {endReason ? (
+          <p className="endReason">
+            <ExpeditionIcon name="flag" />
+            <span>{endReason}</span>
+          </p>
+        ) : null}
       </div>
       <div className="livesBox">
         <small>{t(status === "draft" ? "play.initialLives" : "play.teamLives")}</small>
