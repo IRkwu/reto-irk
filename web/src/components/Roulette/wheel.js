@@ -86,3 +86,11 @@ export function zonePath(count, target, length, random = Math.random) {
 
   return path;
 }
+
+export function walkLength(count) {
+  return count === 1 ? 1 : Math.min(24, Math.max(16, count + 8));
+}
+
+export function hopDelay(step, total) {
+  return 85 + (step / total) ** 4 * 520;
+}

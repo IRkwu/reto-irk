@@ -11,3 +11,8 @@ function getMapImageUrl(name) {
 export function mapImageOf(map) {
   return map?.image_url || getMapImageUrl(map?.name);
 }
+
+export function usesStockImage(map) {
+  const stock = getMapImageUrl(map?.name);
+  return Boolean(stock) && (!map.image_url || map.image_url === stock);
+}

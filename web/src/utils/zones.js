@@ -28,3 +28,11 @@ export function freeZones(zones, participants, participantId = null) {
   );
   return zones.filter((zone) => !taken.has(zone.id));
 }
+
+export function ownersOf(participants, exceptId) {
+  return new Map(
+    participants
+      .filter((participant) => participant.id !== exceptId && participant.spawn_zone_id)
+      .map((participant) => [participant.spawn_zone_id, participant.player])
+  );
+}
