@@ -5,6 +5,7 @@ from src.models.map import Map
 from src.models.spawn_zone import SpawnZone
 from src.models.player import Player
 from src.models.player_banner import PlayerBanner
+from src.models.player_overlay_layout import PlayerOverlayLayout
 
 from src.models.challenge import Challenge, ChallengeStatus
 from src.models.challenge_player import ChallengePlayer
@@ -19,6 +20,7 @@ __all__ = [
     "SpawnZone",
     "Player",
     "PlayerBanner",
+    "PlayerOverlayLayout",
     "Challenge",
     "ChallengeStatus",
     "ChallengePlayer",

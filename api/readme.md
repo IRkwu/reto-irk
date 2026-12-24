@@ -80,7 +80,13 @@ Puedes indicar otra carpeta de datos con `--data-dir`.
 | Ruletas | `/challenges/{challenge_id}/roulette` |
 | Gameplay y eventos | `/challenges/{challenge_id}/...` |
 | Overlay público | `/public/challenges/{challenge_id}/...` |
+| Diseños de OBS | `/overlay-layouts` |
+| Guardado del diseño de un jugador | `/overlay-layouts/{player_id}` |
+| Prueba de avisos en OBS | `/overlay-layouts/{player_id}/test` |
+| Diseño público de un jugador | `/public/overlay-layouts/{player_id}` |
 | WebSocket | `/ws/challenges/{challenge_id}` |
+| WebSocket del OBS de un jugador | `/ws/overlay-layouts/{player_id}` |
+| WebSocket de las ventanas de edición | `/ws/overlay-layouts` |
 
 El overlay público no requiere autenticación. Las rutas administrativas usan
 el token JWT obtenido desde `/auth/token`.
@@ -123,6 +129,9 @@ python -m compileall src
 - En el overlay público de OBS, `id_player` identifica al jugador global y
   `challenge_player_id` identifica su participación en el desafío. Ambos
   identificadores pueden ser nulos en los eventos sin jugador.
+- En el overlay público, `last_tamed_dino` es el último dino que sigue tameado
+  (`id_dino`, `dino_name`, `dino_image_url`) o nulo si no hay ninguno.
+  `recent_tamed_dinos` es el historial de tameos e incluye los deshechos.
 - En PostgreSQL, la ruta del overlay lee las vidas, las asignaciones y los
   eventos desde la misma instantánea aunque se confirme una acción durante la
   lectura.

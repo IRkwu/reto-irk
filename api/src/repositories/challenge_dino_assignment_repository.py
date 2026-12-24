@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from src.models.challenge_dino_assignment import ChallengeDinoAssignment
 from src.schemas.challenge_dino_assignment import ChallengeDinoAssignmentCreate, ChallengeDinoAssignmentUpdate
@@ -32,8 +32,12 @@ def list_assignments(
     player_id: int | None = None,
     dino_id: int | None = None,
     is_tamed: bool | None = None,
+    load_dinos: bool = False,
 ) -> list[ChallengeDinoAssignment]:
     query = db.query(ChallengeDinoAssignment).filter(ChallengeDinoAssignment.challenge_id == challenge_id)
+
+    if load_dinos:
+        query = query.options(selectinload(ChallengeDinoAssignment.dino))
 
     if player_id is not None:
         query = query.filter(ChallengeDinoAssignment.player_id == player_id)

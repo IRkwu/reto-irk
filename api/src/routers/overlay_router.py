@@ -1,3 +1,6 @@
+from collections import Counter
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
@@ -8,6 +11,8 @@ from src.repositories import challenge_dino_assignment_repository as assignment_
 from src.repositories import challenge_event_repository as event_repo
 from src.repositories import challenge_player_repository as challenge_player_repo
 from src.repositories import challenge_repository as challenge_repo
+
+RECENT_EVENTS_LIMIT = 20
 
 router = APIRouter(prefix="/public", tags=["public overlay"])
 
@@ -60,7 +65,36 @@ def _event_to_overlay_item(event) -> dict:
         "created_at": event.created_at,
     }
 
-def _challenge_player_to_overlay_item(challenge_player) -> dict:
+def _seconds_since(moment: datetime) -> float:
+    aware = moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+    return max(0.0, (datetime.now(timezone.utc) - aware).total_seconds())
+
+def _pending_dino_to_overlay_item(assignment) -> dict:
+    return {
+        "assignment_id": assignment.id,
+        "challenge_player_id": assignment.player_id,
+        "id_dino": assignment.dino_id,
+        "dino_name": assignment.dino.name,
+        "dino_image_url": assignment.dino.image_url,
+    }
+
+def _last_tamed_dino(assignments) -> dict | None:
+    latest = max(
+        (assignment for assignment in assignments if assignment.is_tamed),
+        key=lambda assignment: (assignment.tamed_at is not None, assignment.tamed_at, assignment.id),
+        default=None,
+    )
+
+    if latest is None:
+        return None
+
+    return {
+        "id_dino": latest.dino_id,
+        "dino_name": latest.dino.name,
+        "dino_image_url": latest.dino.image_url,
+    }
+
+def _challenge_player_to_overlay_item(challenge_player, tamed_count: int) -> dict:
     player = challenge_player.player
 
     return {
@@ -68,6 +102,7 @@ def _challenge_player_to_overlay_item(challenge_player) -> dict:
         "challenge_player_id": challenge_player.id,
         "player_name": player.name if player else None,
         "player_icon_url": player.icon_url if player else None,
+        "tamed_count": tamed_count,
     }
 
 @router.get("/challenges/{challenge_id}/overlay")
@@ -81,16 +116,22 @@ def get_public_overlay(
             db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
 
         challenge = _get_challenge_or_404(db, challenge_id)
-        assignments = assignment_repo.list_assignments(db, challenge_id)
+        assignments = assignment_repo.list_assignments(db, challenge_id, load_dinos=True)
         players = challenge_player_repo.list_challenge_players(db, challenge_id, is_active=True)
         total_dinos = len(assignments)
         completed_dinos = len([assignment for assignment in assignments if assignment.is_tamed])
+        tamed_counts = Counter(
+            assignment.player_id or assignment.tamed_by_player_id
+            for assignment in assignments
+            if assignment.is_tamed
+        )
         recent_tame_events = event_repo.list_challenge_events(
             db=db,
             challenge_id=challenge_id,
             event_type=ChallengeEventType.dino_tamed,
             limit=recent_limit,
         )
+        recent_events = event_repo.list_challenge_events(db, challenge_id, limit=RECENT_EVENTS_LIMIT)
 
         return jsonable_encoder(
             {
@@ -99,6 +140,7 @@ def get_public_overlay(
                 "map": {
                     "id_map": challenge.map.id if challenge.map else None,
                     "name": challenge.map.name if challenge.map else None,
+                    "image_url": challenge.map.image_url if challenge.map else None,
                 },
                 "spawn_zone": {
                     "id_spawn_zone": challenge.spawn_zone.id if challenge.spawn_zone else None,
@@ -108,8 +150,21 @@ def get_public_overlay(
                 "initial_lives": event_repo.initial_lives(db, challenge_id, total_dinos),
                 "completed_dinos_count": completed_dinos,
                 "total_dinos_count": total_dinos,
-                "players": [_challenge_player_to_overlay_item(player) for player in players],
+                "players": [
+                    _challenge_player_to_overlay_item(player, tamed_counts[player.id])
+                    for player in players
+                ],
+                "pending_dinos": [
+                    _pending_dino_to_overlay_item(assignment)
+                    for assignment in assignments
+                    if not assignment.is_tamed
+                ],
+                "last_tamed_dino": _last_tamed_dino(assignments),
                 "recent_tamed_dinos": [_event_to_overlay_item(event) for event in recent_tame_events],
+                "recent_events": [
+                    {**_event_to_overlay_item(event), "seconds_ago": _seconds_since(event.created_at)}
+                    for event in recent_events
+                ],
             }
         )
 
