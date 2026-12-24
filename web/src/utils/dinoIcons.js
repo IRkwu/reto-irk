@@ -1,5 +1,3 @@
-export const DINO_PICKER_FALLBACK_URL = "/assets/icons/dino_picker_icon.webp";
-
 function normalizeDinoName(name) {
   return String(name || "")
     .normalize("NFD")

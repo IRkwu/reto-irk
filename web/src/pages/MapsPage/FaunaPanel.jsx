@@ -1,0 +1,279 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import AssetImage from "../../components/AssetImage/AssetImage.jsx";
+import BoldValues from "../../components/Expedition/BoldValues.jsx";
+import ChooserDialog from "../../components/Expedition/ChooserDialog.jsx";
+import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
+import DinoName from "../../components/Expedition/DinoName.jsx";
+import DinoOption from "../../components/Expedition/DinoOption.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import Picture from "../../components/Expedition/Picture.jsx";
+import SearchField from "../../components/Expedition/SearchField.jsx";
+import StateNotice from "../../components/Expedition/StateNotice.jsx";
+import { useNotifications } from "../../components/Notifications";
+import { useLatestLoad } from "../../hooks/useLatestLoad.js";
+import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
+import { useI18n } from "../../i18n";
+import { dinoService } from "../../services/dinoService";
+import { mapService } from "../../services/mapService";
+import { getDinoIconUrl } from "../../utils/dinoIcons";
+import { restoreFocus } from "../../utils/focus.js";
+import { byName, listAll, matchesText } from "../../utils/listing.js";
+import { shouldConfirmDangerousActions } from "../../utils/settings";
+
+const fetchDinos = async () => (await listAll(dinoService.list)).sort(byName);
+
+export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
+  const { t } = useI18n();
+  const { success, error: notifyError } = useNotifications();
+  const { nextRequestId, isCurrentRequest } = useStaleRequestGuard();
+  const [catalog, setCatalog] = useState(null);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [choosing, setChoosing] = useState(false);
+  const [removing, setRemoving] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [recentIds, setRecentIds] = useState([]);
+  const addRef = useRef(null);
+  const gridRef = useRef(null);
+
+  const showCatalog = useCallback((data) => {
+    setCatalog(data);
+    setCatalogFailed(false);
+  }, []);
+  const showCatalogError = useCallback(() => setCatalogFailed(true), []);
+  const loadCatalog = useLatestLoad(fetchDinos, showCatalog, showCatalogError);
+
+  useEffect(() => {
+    loadCatalog();
+  }, [loadCatalog]);
+
+  useEffect(() => {
+    gridRef.current?.querySelector(".recent")?.scrollIntoView({ block: "nearest" });
+  }, [recentIds]);
+
+  const assignedIds = new Set(dinos?.map((dino) => dino.id));
+  const available =
+    dinos && catalog ? catalog.filter((dino) => dino.is_active && !assignedIds.has(dino.id)) : [];
+
+  function retryCatalog() {
+    setCatalogFailed(false);
+    loadCatalog();
+  }
+
+  function changeQuery(value) {
+    setQuery(value);
+    setRecentIds([]);
+  }
+
+  function startChange() {
+    setBusy(true);
+    setRecentIds([]);
+    return nextRequestId();
+  }
+
+  function finishChange() {
+    flushSync(() => setBusy(false));
+    restoreFocus(addRef.current);
+  }
+
+  async function addDinos(picked) {
+    setChoosing(false);
+    const requestId = startChange();
+    const added = [];
+    const rejected = [];
+    let reason = "";
+
+    for (const dino of picked) {
+      try {
+        await mapService.addDino(map.id, dino.id);
+        added.push(dino);
+      } catch (err) {
+        rejected.push(dino.name);
+        reason ||= err.message || "";
+      }
+    }
+    await onChanged(map.id, { keepData: rejected.length > 0 });
+
+    if (added.length) {
+      setQuery("");
+      setRecentIds(added.map((dino) => dino.id));
+    }
+
+    if (rejected.length) {
+      const names = { names: rejected.join(", ") };
+      notifyError(
+        isCurrentRequest(requestId)
+          ? t("mapsPage.addDinosFailed", names)
+          : t("mapsPage.failedInMap", {
+              action: t("mapsPage.addDinoError", names),
+              map: map.name,
+              message: reason,
+            })
+      );
+    } else {
+      success(
+        added.length === 1
+          ? t("mapsPage.addDinoNotice", { name: added[0].name, map: map.name })
+          : t("mapsPage.dinosAdded", { count: added.length, map: map.name })
+      );
+    }
+
+    finishChange();
+  }
+
+  async function removeDino(dino) {
+    const names = { name: dino.name, map: map.name };
+    setRemoving(null);
+    const requestId = startChange();
+
+    try {
+      await mapService.removeDino(map.id, dino.id);
+      success(t("mapsPage.removeDinoNotice", names));
+      await onChanged(map.id);
+    } catch (err) {
+      const action = t("mapsPage.removeDinoError", names);
+      notifyError(
+        isCurrentRequest(requestId)
+          ? err.message || action
+          : t("mapsPage.failedInMap", { action, map: map.name, message: err.message || "" })
+      );
+      await onChanged(map.id, { keepData: true });
+    }
+
+    finishChange();
+  }
+
+  function requestRemove(dino) {
+    if (shouldConfirmDangerousActions()) {
+      setRemoving(dino);
+      return;
+    }
+
+    removeDino(dino);
+  }
+
+  function renderDino(dino) {
+    return (
+      <li key={dino.id} className={recentIds.includes(dino.id) ? "recent" : undefined}>
+        <AssetImage
+          src={getDinoIconUrl(dino.name)}
+          className="etched"
+          alt=""
+          loading="lazy"
+          fallback={<Picture dino={dino} loading="lazy" />}
+        />
+        <DinoName name={dino.name} />
+        <button
+          type="button"
+          data-remove-species={dino.id}
+          title={t("mapsPage.removeDinoTitle")}
+          aria-label={t("mapsPage.removeDinoFromMap", { name: dino.name, map: map.name })}
+          disabled={busy}
+          onClick={() => requestRemove(dino)}
+        >
+          <ExpeditionIcon name="close" />
+        </button>
+      </li>
+    );
+  }
+
+  function renderDinos() {
+    if (failed) {
+      return (
+        <StateNotice
+          kind="error"
+          message={t("dinosPage.loadError")}
+          actionLabel={t("common.retry")}
+          onAction={() => onRetry(map.id)}
+        />
+      );
+    }
+
+    if (!dinos) {
+      return <StateNotice kind="loading" />;
+    }
+
+    const visible = dinos.filter((dino) => matchesText(dino.name, query)).sort(byName);
+
+    return (
+      <ul className="faunaGrid" ref={gridRef}>
+        {visible.map(renderDino)}
+        {visible.length ? null : (
+          <li className="muted">
+            {t(dinos.length ? "mapsPage.noDinoMatches" : "mapsPage.noMapDinos")}
+          </li>
+        )}
+      </ul>
+    );
+  }
+
+  return (
+    <>
+      <section className="fauna">
+        <div className="faunaTools">
+          <SearchField
+            label={t("mapsPage.searchDinoInMap")}
+            placeholder={t("mapsPage.searchDinoPlaceholder")}
+            value={query}
+            onChange={changeQuery}
+          />
+          <button
+            ref={addRef}
+            type="button"
+            className="primary"
+            aria-haspopup="dialog"
+            disabled={busy || !available.length}
+            onClick={() => setChoosing(true)}
+          >
+            <ExpeditionIcon name="plus" /> {t("mapsPage.addDinos")}
+          </button>
+        </div>
+        {catalogFailed ? (
+          <StateNotice
+            kind="error"
+            message={t("dinosPage.loadError")}
+            actionLabel={t("common.retry")}
+            onAction={retryCatalog}
+          />
+        ) : null}
+        {renderDinos()}
+      </section>
+      {choosing ? (
+        <ChooserDialog
+          open
+          multiple
+          label={t("mapsPage.addDinosTo", { map: map.name })}
+          hint={t("dinosPage.searchLabel")}
+          verb={t("mapsPage.add")}
+          items={available}
+          keywordsOf={(dino) => dino.name}
+          renderItem={(dino) => <DinoOption dino={dino} />}
+          onChoose={addDinos}
+          onClose={() => setChoosing(false)}
+        />
+      ) : null}
+      {removing ? (
+        <ConfirmPanel
+          open
+          title={t("mapsPage.removeDinoTitle")}
+          message={<span className="hint">{t("mapsPage.removeDinoHint")}</span>}
+          confirmLabel={t("mapsPage.removeDinoTitle")}
+          danger
+          onConfirm={() => removeDino(removing)}
+          onCancel={() => setRemoving(null)}
+        >
+          <div className="removeSpecies">
+            <Picture dino={removing} />
+            <p>
+              <BoldValues
+                template={t("mapsPage.removeDinoMessage")}
+                values={{ name: removing.name, map: map.name }}
+              />
+            </p>
+          </div>
+        </ConfirmPanel>
+      ) : null}
+    </>
+  );
+}

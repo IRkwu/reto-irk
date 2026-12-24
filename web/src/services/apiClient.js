@@ -144,7 +144,9 @@ export async function apiRequest(endpoint, options = {}) {
   const data = await parseResponse(response);
 
   if (!response.ok) {
-    throw new Error(getErrorMessage(data));
+    const error = new Error(getErrorMessage(data));
+    error.status = response.status;
+    throw error;
   }
 
   return normalizeApiData(data);

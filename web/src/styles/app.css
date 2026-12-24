@@ -146,7 +146,8 @@
   --shadow: 0 14px 34px rgba(0, 0, 0, .34);
 }
 
-:root[data-theme="graphite"][data-mode="light"] {
+:root[data-theme="graphite"][data-mode="light"],
+:root[data-theme="expedition"][data-mode="light"] {
   --bg: #e7e9ec;
   --panel: #f7f8f9;
   --panel-soft: #eef0f2;
@@ -171,7 +172,8 @@
   --shadow: 0 10px 28px rgba(42, 50, 58, .12);
 }
 
-:root[data-theme="graphite"][data-mode="dark"] {
+:root[data-theme="graphite"][data-mode="dark"],
+:root[data-theme="expedition"][data-mode="dark"] {
   --bg: #111315;
   --panel: #1b1e21;
   --panel-soft: #25292d;
@@ -595,150 +597,9 @@ select::-webkit-scrollbar-thumb:hover {
 }
 select option { color: #0b0f14; }
 
-.page { @apply min-h-screen; }
-.container { @apply mx-auto grid; width: min(1440px, 100%); max-width: 1440px; min-width: 0; padding: 18px; gap: 14px; }
-.center { @apply flex items-center justify-center; padding: 18px; }
-
-html[data-density="compact"] .container {
-  width: 100%;
-  max-width: none;
-  padding: 12px;
-  gap: 10px;
-}
-
-html[data-density="compact"] .container:has(.challenges-shell),
-html[data-density="compact"] .container:has(.dinos-admin-shell),
-html[data-density="compact"] .container:has(.players-admin-shell),
-html[data-density="compact"] .container:has(.maps-admin-shell) {
-  width: 100%;
-  max-width: none;
-  padding-inline: 10px;
-}
-
-.card {
-  @apply rounded-app border border-line bg-panel shadow-app;
-  min-width: 0;
-  background: var(--panel);
-  padding: 14px;
-  box-shadow: var(--shadow);
-}
-
-html[data-density="compact"] .challenge-card-grid,
-html[data-density="compact"] .dinos-admin-grid,
-html[data-density="compact"] .players-admin-grid,
-html[data-density="compact"] .maps-card-grid,
-html[data-density="compact"] .maps-detail-grid {
-  gap: 8px;
-}
-
-html[data-density="compact"] .card {
-  padding: 10px;
-}
-
-html[data-density="compact"] .challenges-shell,
-html[data-density="compact"] .dinos-admin-shell,
-html[data-density="compact"] .players-admin-shell,
-html[data-density="compact"] .maps-admin-shell {
-  gap: 10px;
-}
-
-html[data-density="compact"] .challenge-card-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 10px;
-}
-
-html[data-density="compact"] .players-admin-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
-  gap: 10px;
-}
-
-html[data-density="compact"] .dinos-admin-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 10px;
-}
-
-html[data-density="compact"] .maps-card-grid {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  justify-content: stretch;
-}
-
-html[data-density="compact"] .maps-detail-grid {
-  gap: 10px;
-}
-
-html[data-density="compact"] .challenge-card,
-html[data-density="compact"] .player-admin-card,
-html[data-density="compact"] .map-detail-card {
-  gap: 10px;
-}
-
-html[data-density="compact"] .challenge-card .card-actions,
-html[data-density="compact"] .player-admin-actions,
-html[data-density="compact"] .map-zone-row-actions {
-  gap: 6px;
-}
-
-html[data-density="compact"] .metric-mini,
-html[data-density="compact"] .player-admin-card .metric-mini {
-  padding: 7px;
-}
-
-html[data-density="compact"] .player-admin-card .metric-mini {
-  min-height: 58px;
-}
-
-html[data-density="compact"] .map-admin-card {
-  gap: 6px;
-  padding: 8px;
-}
-
-@media (min-width: 1320px) {
-  html[data-density="compact"] .dinos-admin-grid {
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 10px;
-  }
-
-  html[data-density="compact"] .dino-admin-card {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 8px;
-    padding: 10px;
-  }
-
-  html[data-density="compact"] .dino-admin-actions .btn {
-    width: 38px;
-    min-width: 38px;
-    min-height: 38px;
-  }
-}
-
-html[data-density="compact"] .challenge-card,
-html[data-density="compact"] .dino-admin-card,
-html[data-density="compact"] .player-admin-card,
-html[data-density="compact"] .map-detail-card {
-  padding: 10px;
-}
-
-html[data-density="compact"] .dino-admin-image {
-  width: 96px;
-  height: 96px;
-}
-
-html[data-density="compact"] .metric-row,
-html[data-density="compact"] .player-stats-row {
-  gap: 6px;
-}
-
 .h1 { @apply m-0 text-2xl font-black; margin-bottom: 6px; }
 .h2 { @apply m-0 text-[17px] font-black; margin-bottom: 6px; }
-.section-head, .card-head { justify-content: space-between; gap: 12px; }
-.card-head { @apply flex; }
-.grid, .admin-grid {
-  @apply grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.split {
+.grid {
   @apply grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -758,120 +619,12 @@ html[data-density="compact"] .player-stats-row {
 .btn:disabled { @apply cursor-not-allowed; opacity: .55; }
 .btn.ghost { background: transparent; border-color: var(--line); }
 .btn.ghost:hover { background: var(--control-hover); }
-.btn.theme-action-btn {
-  border-color: color-mix(in srgb, var(--accent) 58%, var(--line-strong));
-  background: color-mix(in srgb, var(--accent) 12%, var(--control) 88%);
-  color: var(--text-strong);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--accent) 16%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent);
-  text-shadow: none;
-}
-.btn.theme-action-btn:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 18%, var(--control-hover) 82%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--accent) 22%, transparent),
-    0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
-  filter: none;
-}
-.btn.danger {
-  background: var(--danger-control-bg);
-  border-color: var(--danger-border);
-  color: var(--danger-control-text);
-}
-.btn.danger:hover {
-  background: var(--danger-control-hover);
-  border-color: var(--red);
-}
-
-.app-badge {
-  min-height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: start;
-  padding: 3px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--control);
-  color: var(--text-soft);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-}
 
 html[data-density="compact"] .btn {
   min-height: 36px;
   padding: 7px 10px;
 }
 
-html[data-button-labels="icons-only"] .topbar-style-clean .topbar-right .btn {
-  width: 42px;
-  min-width: 42px;
-  max-width: 42px;
-  padding: 0;
-  flex: 0 0 42px;
-  gap: 0;
-  font-size: 0;
-}
-
-html[data-button-labels="icons-only"] .topbar-style-clean .topbar-right .icon-text::after {
-  content: none;
-}
-
-html[data-button-labels="icons-only"] .topbar-style-clean .settings-trigger-label {
-  display: none;
-}
-
-html[data-button-labels="icons-only"] .topbar-style-clean .logout-label {
-  display: none;
-}
-
-@media (min-width: 1081px) {
-  html[data-button-labels="always"] .topbar-style-clean .topbar-right .btn {
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    padding: 9px 12px;
-    flex: 0 0 auto;
-    gap: 8px;
-    font-size: 16px;
-  }
-
-  html[data-button-labels="always"] .topbar-style-clean .settings-trigger-label {
-    display: inline;
-  }
-
-  html[data-button-labels="always"] .topbar-style-clean .logout-label {
-    display: inline;
-  }
-}
-.icon-only { width: 42px; padding: 0; }
-.authcard { width: min(460px, 100%); }
-.form, .admin-form, .inline-form { @apply grid; gap: 10px; }
-.admin-form { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
-.inline-form { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
-.form label span { @apply block text-xs text-muted; margin-bottom: 6px; }
-.check-inline { @apply flex items-center gap-2 text-muted; }
-.check-inline input { width: auto; min-height: auto; }
-.error-box {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid rgba(239, 68, 68, .45);
-  border-radius: 8px;
-  background: rgba(239, 68, 68, .12);
-  color: #fecaca;
-}
-.status-box {
-  padding: 10px 12px;
-  border: 1px solid var(--success-border);
-  border-radius: 8px;
-  background: var(--success-bg);
-  color: var(--success-text);
-  font-weight: 800;
-}
 .field-label span {
   display: block;
   margin-bottom: 7px;
@@ -879,94 +632,25 @@ html[data-button-labels="icons-only"] .topbar-style-clean .logout-label {
   font-size: 12px;
   font-weight: 800;
 }
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  background: rgba(2, 6, 23, .72);
-  backdrop-filter: blur(8px);
-}
-.challenge-modal {
-  width: min(1220px, 96vw);
-  max-height: 92vh;
-  overflow-y: auto;
-  display: grid;
-  gap: 18px;
-  padding: 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  background: var(--panel-soft);
-  color: var(--text-strong);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .42);
-}
-.modal-head,
-.modal-actions,
-.lives-config {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.modal-step-title {
-  margin-bottom: 9px;
-  font-size: 13px;
-  font-weight: 900;
-  color: var(--text-strong);
-}
-.list { display: grid; gap: 8px; margin-top: 12px; }
-.list-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px;
-  background: rgba(255,255,255,.02);
-}
 
 @media (max-width: 960px) {
-  .grid, .split, .admin-grid, .admin-form, .inline-form { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
-  .container {
-    padding: 12px;
-    gap: 12px;
-  }
-  .card {
-    padding: 12px;
-  }
   .h1 {
     font-size: 21px;
     line-height: 1.15;
   }
-  .section-head,
-  .card-head {
-    min-width: 0;
-  }
-  .challenge-modal {
-    width: min(100%, calc(100vw - 20px));
-    max-height: calc(100dvh - 20px);
-    padding: 14px;
-  }
-  .modal-backdrop {
-    padding: 10px;
-  }
 }
 
 @media (max-width: 520px) {
-  .modal-head, .modal-actions { align-items: stretch; flex-direction: column; }
-  .modal-actions .btn {
-    width: 100%;
-  }
   input,
   select,
   .btn {
     min-height: 44px;
   }
+}
+.muted {
+  color: var(--muted);
 }
