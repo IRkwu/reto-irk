@@ -15,7 +15,7 @@ const custom = { name: "Isla custom", game: EVOLVED, image_url: "https://example
 const south = { id: 1, name: "South Zone 1", difficulty: "Easy", point_x: null, point_y: null };
 
 function catalogZones() {
-  const file = new URL("../../api/import_data/spawn_zones.csv", import.meta.url);
+  const file = new URL("../../worker/catalog/spawn_zones.csv", import.meta.url);
   const rows = readFileSync(file, "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/).slice(1);
   return rows.map((row) => {
     const [map, zone] = row.split(",");

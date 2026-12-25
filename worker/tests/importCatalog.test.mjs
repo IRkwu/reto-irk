@@ -182,7 +182,7 @@ test("el comando muestra los avisos antes de abortar por errores", (t) => {
   for (const part of ["scripts", "src", "package.json"]) {
     cpSync(fileURLToPath(new URL(`../${part}`, import.meta.url)), path.join(root, "worker", part), { recursive: true });
   }
-  writeCsvFiles(path.join(root, "api/import_data"), {
+  writeCsvFiles(path.join(root, "worker/catalog"), {
     "dinos.csv": "dino_name,game\nRex,ark_survival_evolved\nSolo,otro\n",
   });
   const { status, stdout, stderr } = spawnSync(

@@ -8,7 +8,7 @@ import { findErrors, findWarnings, readCatalog } from "./catalogFiles.mjs";
 
 const DATABASE = "reto-irk";
 const WORKER = fileURLToPath(new URL("..", import.meta.url));
-const CATALOG = path.join(WORKER, "../api/import_data");
+const CATALOG = path.join(WORKER, "catalog");
 const ASSETS = path.join(WORKER, "../web/public/assets");
 const WRANGLER = path.join(WORKER, "node_modules/wrangler/bin/wrangler.js");
 

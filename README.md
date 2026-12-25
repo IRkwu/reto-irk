@@ -20,11 +20,12 @@ en tiempo real.
 ```text
 reto-irk/
 ├── web/     # frontend React (ver web/README.md)
-├── worker/  # API publicada en Cloudflare (ver worker/README.md)
-└── api/     # versión anterior en Python (ver api/readme.md)
+└── worker/  # API publicada en Cloudflare (ver worker/README.md)
 ```
 
-Los CSV del catálogo siguen en `api/import_data/`.
+Los CSV del catálogo están en `worker/catalog/`.
+
+La versión anterior de la API, en Python, quedó en la rama `api-python`.
 
 ## Inicio rápido
 
