@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
-import { resolveAssetUrl } from "../../services/apiClient";
 import Avatar from "./Avatar.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 
@@ -63,7 +62,7 @@ export default function ImageField({ kind, value, onChange, player }) {
           {shouldLoad && result !== "failed" ? (
             <img
               key={`${url}-${attempts}`}
-              src={resolveAssetUrl(url)}
+              src={url}
               className={url.startsWith("/assets/dinos_icons/") ? "etched" : undefined}
               alt={t("imageField.preview")}
               referrerPolicy="no-referrer"

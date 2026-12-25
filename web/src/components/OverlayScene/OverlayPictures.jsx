@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { resolveAssetUrl } from "../../services/apiClient";
 import { getDinoIconUrl, getDinoImageUrl } from "../../utils/dinoIcons";
 import { faceColor } from "../../utils/overlayLook.js";
 import AssetImage from "../AssetImage/AssetImage.jsx";
@@ -7,15 +6,14 @@ import ExpeditionIcon from "../Expedition/ExpeditionIcon.jsx";
 
 export function OverlayFace({ playerId, name, iconUrl }) {
   const [failedUrl, setFailedUrl] = useState(null);
-  const url = resolveAssetUrl(iconUrl);
-  const hasPhoto = Boolean(url) && failedUrl !== url;
+  const hasPhoto = Boolean(iconUrl) && failedUrl !== iconUrl;
   const isDrawn = iconUrl?.startsWith("/assets/dinos_icons/");
   const className = ["ov-face", hasPhoto && "ov-has-photo", hasPhoto && isDrawn && "ov-drawn"].filter(Boolean).join(" ");
 
   return (
     <span className={className} style={{ "--ov-face": faceColor(playerId) }}>
       {hasPhoto ? (
-        <img src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} />
+        <img src={iconUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailedUrl(iconUrl)} />
       ) : (
         (name || "").slice(0, 2).toUpperCase()
       )}

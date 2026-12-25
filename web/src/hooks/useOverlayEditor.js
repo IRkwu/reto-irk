@@ -125,6 +125,7 @@ export function useOverlayEditor({ playerId, sceneRef }) {
   const isOnline = useLiveSocket("/ws/overlay-layouts", {
     onMessage: handleMessage,
     onReconnect: recover,
+    isPrivate: true,
   });
 
   const readLayout = useCallback(() => layoutsRef.current[playerId] || createLayout(), [playerId]);

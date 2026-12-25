@@ -77,13 +77,19 @@ test("al cerrar la página se envía lo que falta", () => {
 function socketCase() {
   const sockets = [];
   const timers = [];
+  const repeats = [];
   const log = [];
   class Socket {
     static CONNECTING = 0;
     readyState = 0;
-    constructor(url) {
+    sent = [];
+    constructor(url, protocols) {
       this.url = url;
+      this.protocols = protocols;
       sockets.push(this);
+    }
+    send(data) {
+      this.sent.push(data);
     }
     open() {
       this.readyState = 1;
@@ -101,14 +107,21 @@ function socketCase() {
       onOpen: ({ again }) => log.push(again ? "again" : "open"),
       onClose: () => log.push("lost"),
       onMessage: (message) => log.push(message.type),
+      protocols: () => ["reto-irk", "token"],
     },
     {
       Socket,
       setTimer: (callback, delay) => timers.push({ callback, delay }),
       clearTimer: () => timers.splice(0),
+      setRepeat: (callback, delay) => {
+        const repeat = { callback, delay };
+        repeats.push(repeat);
+        return repeat;
+      },
+      clearRepeat: (repeat) => repeats.splice(repeats.indexOf(repeat), 1),
     }
   );
-  return { live, sockets, timers, log };
+  return { live, sockets, timers, repeats, log };
 }
 
 test("se reconecta solo, espera cada vez más y avisa al volver", () => {
@@ -144,4 +157,18 @@ test("cerrarlo a propósito no reconecta, tampoco a medio conectar", () => {
   waiting.sockets[0].onclose();
   waiting.live.close();
   assert.equal(waiting.timers.length, 0);
+});
+
+test("mantiene viva la conexión y no confunde la respuesta con un aviso", () => {
+  const { live, sockets, repeats, log } = socketCase();
+  assert.deepEqual(sockets[0].protocols, ["reto-irk", "token"]);
+  assert.equal(repeats.length, 0);
+  sockets[0].open();
+  assert.equal(repeats[0].delay, 30000);
+  repeats[0].callback();
+  sockets[0].onmessage({ data: "pong" });
+  assert.deepEqual([sockets[0].sent, log], [["ping"], ["open"]]);
+  sockets[0].onclose();
+  assert.equal(repeats.length, 0);
+  live.close();
 });

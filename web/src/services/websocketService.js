@@ -1,15 +1,16 @@
+import { getStoredToken } from "./authService";
 import { createLiveSocket } from "./liveSocket.js";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const WS_BASE_URL =
-  import.meta.env.VITE_WS_URL ||
-  API_BASE_URL?.replace(/^http/i, (protocol) =>
-    protocol.toLowerCase() === "https" ? "wss" : "ws"
-  );
+const EDITOR_PROTOCOL = "reto-irk";
 
-export function openSocket(path, handlers) {
-  if (!WS_BASE_URL) {
-    return { close: () => {} };
-  }
-  return createLiveSocket(`${WS_BASE_URL}${path}`, handlers);
+function readEditorProtocols() {
+  return [EDITOR_PROTOCOL, getStoredToken()].filter(Boolean);
+}
+
+export function openSocket(path, { isPrivate = false, ...handlers }) {
+  const origin = window.location.origin.replace(/^http/, "ws");
+  return createLiveSocket(`${origin}/api${path}`, {
+    ...handlers,
+    protocols: isPrivate ? readEditorProtocols : undefined,
+  });
 }
