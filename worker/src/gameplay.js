@@ -1,11 +1,10 @@
-import { requireOpen, ROULETTE_CLOSED } from "./assignments.js";
 import { requireDino } from "./catalog.js";
 import { insertEvent, requireChallenge, saveChallenge, updateChallengeRow } from "./challenges.js";
-import { selectPage, withFlag } from "./database.js";
+import { selectPage } from "./database.js";
 import { integer, nullable, oneOf, readBody, readQuery, required, text } from "./fields.js";
 import { ApiError } from "./http.js";
 import { requireParticipant } from "./roster.js";
-import { EVENT_TYPES, isDinoInGame } from "./rules.js";
+import { EVENT_TYPES } from "./rules.js";
 
 const LIVES_CHANGE = {
   player_id: nullable(integer()),
@@ -18,15 +17,6 @@ const EVENT_FILTERS = {
   player_id: required(integer()),
   dino_id: required(integer()),
 };
-
-const ROULETTE_DINOS = `
-  SELECT d.* FROM dino_maps dm
-  JOIN dinos d ON d.id = dm.dino_id
-  WHERE dm.map_id = ? AND dm.is_active = 1 AND d.is_active = 1
-    AND NOT EXISTS (
-      SELECT 1 FROM challenge_dino_assignments a WHERE a.challenge_id = ? AND a.dino_id = d.id
-    )
-  ORDER BY d.name COLLATE NOCASE, d.id`;
 
 async function changeLives({ db, live, request, params: [challengeId] }, { type, change, message }) {
   const fields = await readBody(request, LIVES_CHANGE);
@@ -77,23 +67,4 @@ export async function listEvents({ db, query, params: [challengeId] }) {
     page,
   }).all();
   return results;
-}
-
-async function readRouletteDinos(db, challenge) {
-  const { results } = await db.prepare(ROULETTE_DINOS).bind(challenge.map_id, challenge.id).all();
-  return results.filter((dino) => isDinoInGame(challenge.game, dino.game)).map(withFlag);
-}
-
-export async function listRouletteDinos({ db, params: [challengeId] }) {
-  return readRouletteDinos(db, await requireChallenge(db, challengeId));
-}
-
-export async function rollRoulette({ db, params: [challengeId] }) {
-  const challenge = await requireChallenge(db, challengeId);
-  requireOpen(challenge, ROULETTE_CLOSED);
-  const dinos = await readRouletteDinos(db, challenge);
-  if (!dinos.length) {
-    throw new ApiError(404, "No hay dinos disponibles para la ruleta");
-  }
-  return { dino: dinos[Math.floor(Math.random() * dinos.length)] };
 }

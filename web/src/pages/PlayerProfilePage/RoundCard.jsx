@@ -13,7 +13,7 @@ export default function RoundCard({ challenge, map, objectives, pendingOnly }) {
   const { tamed, total } = progressOf(objectives);
 
   return (
-    <article className="round">
+    <article className={`round ${status}`}>
       <div className="roundCover">
         <MapPicture map={map} className="terrain" />
         <h3>

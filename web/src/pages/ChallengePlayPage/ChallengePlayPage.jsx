@@ -11,7 +11,8 @@ import RunHeading from "../../components/Expedition/RunHeading.jsx";
 import Squad from "../../components/Expedition/Squad.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useNotifications } from "../../components/Notifications";
-import { useChallengeSocket } from "../../hooks/useChallengeSocket";
+import { useWatchedRoulette } from "../../components/Roulette/useWatchedRoulette.js";
+import WatchedRoulette from "../../components/Roulette/WatchedRoulette.jsx";
 import { useLatestLoad } from "../../hooks/useLatestLoad";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
@@ -99,7 +100,7 @@ export default function ChallengePlayPage() {
     load();
   }, [load]);
 
-  useChallengeSocket(challengeId, load);
+  const { watched, dismiss } = useWatchedRoulette(challengeId, load);
 
   const dinosById = useMemo(
     () =>
@@ -291,6 +292,16 @@ export default function ChallengePlayPage() {
             dinosById={dinosById}
             onClose={() => setHistoryOpen(false)}
           />
+          {active && watched ? (
+            <WatchedRoulette
+              key={watched.id}
+              roulette={watched}
+              participants={record.participants}
+              map={record.map}
+              game={challenge.game}
+              onClose={dismiss}
+            />
+          ) : null}
           {active && ending ? (
             <EndRunDialog
               challenge={challenge}
