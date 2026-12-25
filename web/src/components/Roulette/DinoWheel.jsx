@@ -7,6 +7,7 @@ import {
   mixHalf,
   placeWinner,
   prefersCalm,
+  refreshOrder,
   shuffle,
   visibleTiles,
 } from "./wheel.js";
@@ -55,7 +56,11 @@ export default function DinoWheel({ pool, mapImage, spin, onLanded }) {
 
     const from = viewRef.current.position;
     const target = Math.ceil(from) + size * 2 + Math.floor(Math.random() * size);
-    const order = placeWinner(viewRef.current.order, target, spin.dino.id);
+    const order = placeWinner(
+      refreshOrder(viewRef.current.order, spin.pool),
+      target,
+      spin.item.id
+    );
     const duration = prefersCalm() || size === 1 ? 0 : SPIN_MS;
     let startedAt = null;
     let frame = window.requestAnimationFrame(function advance(now) {
@@ -67,7 +72,7 @@ export default function DinoWheel({ pool, mapImage, spin, onLanded }) {
         frame = window.requestAnimationFrame(advance);
         return;
       }
-      onLandedRef.current(spin.dino);
+      onLandedRef.current(spin.item);
     });
 
     return () => window.cancelAnimationFrame(frame);

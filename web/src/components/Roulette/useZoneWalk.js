@@ -18,13 +18,13 @@ export function useZoneWalk(pool, spin, onLanded) {
     }
 
     const calm = prefersCalm();
-    const target = pool.findIndex((zone) => zone.id === spin.zone.id);
+    const target = pool.findIndex((zone) => zone.id === spin.item.id);
     const path = calm ? [] : zonePath(pool.length, target, walkLength(pool.length));
     let timer = window.setTimeout(
       function move(step) {
         if (step === path.length) {
           setHop(null);
-          onLandedRef.current(spin.zone);
+          onLandedRef.current(spin.item);
           return;
         }
         setHop({ id: pool[path[step]].id, previousId: pool[path[step - 1]]?.id ?? null });

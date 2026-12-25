@@ -84,6 +84,18 @@ test("no acepta campos protegidos y guarda el motivo al cancelar", async () => {
   assert.equal((await call("GET", `${path}/events`)).body[0].message, "Nos fuimos");
 });
 
+test("cambiar el nombre avisa a las demás pantallas solo si se guardó algo", async () => {
+  const { call, sockets, challenge, path } = await startGame();
+  const socket = new FakeSocket();
+  sockets.join(`challenge:${challenge.id}`, socket);
+  socket.received = [];
+  assert.equal((await call("PATCH", path, {})).status, 200);
+  assert.equal((await call("PATCH", path, { player_count: 2 })).status, 400);
+  assert.deepEqual(socket.received, []);
+  assert.equal((await call("PATCH", path, { name: "Otro nombre" })).body.name, "Otro nombre");
+  assert.deepEqual(socket.received, [{ type: "challenge_updated", challenge_id: challenge.id }]);
+});
+
 test("quitar un jugador o el reto borra lo suyo", async () => {
   const { call, env, path, participants } = await createGame({ players: 2 });
   assert.equal((await call("DELETE", `${path}/players/${participants[0].id}`)).status, 204);

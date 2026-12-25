@@ -48,6 +48,12 @@ export function placeWinner(order, target, winnerId) {
   return next;
 }
 
+export function refreshOrder(order, pool) {
+  const missing = new Map(pool.map((dino) => [dino.id, dino]));
+  const kept = order.filter(({ id }) => missing.delete(id));
+  return [...kept, ...missing.values()];
+}
+
 export function mixHalf(order, size, turn, random = Math.random) {
   const next = [...order];
   const shown = Array.from({ length: size }, (_, index) =>

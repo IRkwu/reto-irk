@@ -5,8 +5,6 @@ import { ownersOf } from "../../utils/zones.js";
 import SpawnMap from "../Expedition/SpawnMap.jsx";
 import SpotList from "../Expedition/SpotList.jsx";
 import ZoneScene from "../Expedition/ZoneScene.jsx";
-import SpinActions from "./SpinActions.jsx";
-import { useRoulette } from "./useRoulette.js";
 import { useZoneWalk } from "./useZoneWalk.js";
 
 export default function ZoneRoulette({
@@ -17,15 +15,17 @@ export default function ZoneRoulette({
   game,
   zones,
   pool,
-  onRoll,
-  onAssign,
-  onBusyChange,
+  spin,
+  phase,
+  result,
+  error,
+  busy,
+  actions,
+  onLanded,
   onClose,
 }) {
   const { t } = useI18n();
-  const { spin, phase, result, error, isWorking, assignButtonRef, spinButtonRef, roll, land, assign } =
-    useRoulette({ kind: "zone", onRoll, onAssign, onBusyChange });
-  const hop = useZoneWalk(pool, spin, land);
+  const hop = useZoneWalk(pool, spin, onLanded);
   const spots = useMemo(() => buildSpots(map, zones, game), [map, zones, game]);
   const poolSpots = useMemo(() => buildSpots(map, pool, game), [map, pool, game]);
   const owners = useMemo(
@@ -44,7 +44,7 @@ export default function ZoneRoulette({
       spot={poolSpots.find((spot) => spot.id === resultId)}
       emptyText={t("zones.undecided")}
       phase={result ? "landed" : phase === "rolling" ? "spinning" : ""}
-      busy={isWorking}
+      busy={busy}
       picture={
         <SpawnMap
           map={map}
@@ -65,16 +65,7 @@ export default function ZoneRoulette({
           ) : (
             <small>{t(countKey, { count: pool.length })}</small>
           )}
-          <SpinActions
-            phase={phase}
-            hasResult={Boolean(result)}
-            isWorking={isWorking}
-            assignLabel={t("roulette.assignZone")}
-            spinButtonRef={spinButtonRef}
-            assignButtonRef={assignButtonRef}
-            onRoll={roll}
-            onAssign={assign}
-          />
+          {actions}
         </>
       }
       onClose={onClose}
