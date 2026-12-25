@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { resolveAssetUrl } from "../../services/apiClient";
 
 function ImageAttempt({ candidates, fallback, ariaHidden, ...imageProps }) {
   const [index, setIndex] = useState(0);
@@ -19,9 +18,7 @@ function ImageAttempt({ candidates, fallback, ariaHidden, ...imageProps }) {
 
 export default function AssetImage({ src, sources = [], fallback = null, ...imageProps }) {
   const candidates = [...new Set([src, ...sources]
-    .filter((source) => typeof source === "string" && source.trim())
-    .map(resolveAssetUrl)
-    .filter(Boolean))];
+    .filter((source) => typeof source === "string" && source.trim()))];
 
   return <ImageAttempt key={JSON.stringify(candidates)} candidates={candidates} fallback={fallback} {...imageProps} />;
 }

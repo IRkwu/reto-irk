@@ -2,7 +2,8 @@
 
 Aplicación web para organizar y transmitir desafíos de ARK: administra
 jugadores, dinos, mapas y zonas de spawn, sortea asignaciones con ruletas y
-muestra el progreso en un overlay para OBS que se actualiza en tiempo real.
+muestra el progreso de cada jugador en su propio overlay para OBS, actualizado
+en tiempo real.
 
 > **Aviso:** proyecto de fans sin fines comerciales. No está afiliado,
 > patrocinado ni aprobado por Studio Wildcard. ARK: Survival Evolved y
@@ -10,25 +11,34 @@ muestra el progreso en un overlay para OBS que se actualiza en tiempo real.
 
 ## Stack
 
-- **API:** Python, FastAPI, SQLAlchemy 2, PostgreSQL, JWT y WebSocket.
+- **API:** JavaScript en Cloudflare Workers, con D1, Durable Objects, JWT y
+  WebSocket.
 - **Web:** React 19, Vite, React Router y Tailwind CSS, con pnpm.
 
 ## Estructura
 
 ```text
 reto-irk/
-├── api/   # backend FastAPI (ver api/readme.md)
-└── web/   # frontend React (ver web/README.md)
+├── web/     # frontend React (ver web/README.md)
+└── worker/  # API publicada en Cloudflare (ver worker/README.md)
 ```
+
+Los CSV del catálogo están en `worker/catalog/`.
+
+La versión anterior de la API, en Python, quedó en la rama `api-python`.
 
 ## Inicio rápido
 
-1. Configura y levanta la API siguiendo [api/readme.md](api/readme.md).
-   Necesitas PostgreSQL y un archivo `.env` creado a partir de `.env.example`.
-2. Importa el catálogo de mapas, dinos y zonas de spawn (sección
-   "Importar el catálogo ARK" del mismo README).
-3. Levanta el frontend siguiendo [web/README.md](web/README.md).
-4. Opcional: agrega las imágenes (siguiente sección).
+1. Opcional: agrega las imágenes (siguiente sección). Van antes de compilar o
+   publicar; si las añades después, repite la compilación o `pnpm release`.
+2. Levanta la API y la web en local siguiendo "Desarrollo local" en
+   [worker/README.md](worker/README.md). Incluye importar el catálogo de mapas,
+   dinos y zonas de spawn.
+3. Para editar la web, sigue [web/README.md](web/README.md).
+4. Para publicarla, sigue "Primera publicación" en
+   [worker/README.md](worker/README.md).
+
+La web usa `/api` en su misma dirección, sin variables de entorno.
 
 ## Imágenes
 

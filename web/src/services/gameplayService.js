@@ -17,10 +17,4 @@ export const gameplayService = {
     apiRequest(`/challenges/${challengeId}/events`, {
       query,
     }),
-
-  createEvent: (challengeId, data) =>
-    apiRequest(`/challenges/${challengeId}/events`, {
-      method: "POST",
-      body: data,
-    }),
 };

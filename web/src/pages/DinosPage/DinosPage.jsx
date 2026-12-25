@@ -1,427 +1,355 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Icon } from "../../components/AppIcon/AppIcon.jsx";
-import AssetImage from "../../components/AssetImage/AssetImage.jsx";
-import AdminEditBanner from "../../components/AdminEditBanner/AdminEditBanner.jsx";
-import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog.jsx";
-import DashboardWidgets from "../../components/DashboardWidgets/DashboardWidgets.jsx";
-import DinoImage from "../../components/DinoImage/DinoImage.jsx";
-import EmptyState from "../../components/EmptyState/EmptyState.jsx";
-import GameBadge from "../../components/GameBadge/GameBadge.jsx";
-import Layout from "../../components/Layout/Layout.jsx";
-import { useNotifications } from "../../components/Notifications";
-import SearchFilterBar from "../../components/SearchFilterBar/SearchFilterBar.jsx";
-import Skeleton from "../../components/Skeleton/Skeleton.jsx";
-import { useModalAccessibility } from "../../hooks/useModalAccessibility";
-import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import DinoName from "../../components/Expedition/DinoName.jsx";
+import EditButton from "../../components/Expedition/EditButton.jsx";
+import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
+import GameFilter from "../../components/Expedition/GameFilter.jsx";
+import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
+import Picture from "../../components/Expedition/Picture.jsx";
+import StateNotice from "../../components/Expedition/StateNotice.jsx";
+import Toolbar from "../../components/Expedition/Toolbar.jsx";
+import { useLatestLoad } from "../../hooks/useLatestLoad.js";
 import { useI18n } from "../../i18n";
+import { loadAllMapRelations } from "../../services/catalogRelations.js";
 import { dinoService } from "../../services/dinoService";
-import { getDinoImageUrl } from "../../utils/dinoIcons";
-import { shouldConfirmDangerousActions } from "../../utils/settings";
+import { mapService } from "../../services/mapService";
+import { countLabel } from "../../utils/countLabel.js";
+import { byName, listAll, matchesText } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
-import "./DinosPage.css";
+import { isAvailableInGame } from "../../utils/records.js";
+import DinoDialog from "./DinoDialog.jsx";
+import DinoDossier, { Editions, Habitats } from "./DinoDossier.jsx";
 
-const gameOptions = [
-  {
-    value: "ark_survival_evolved",
-    label: "Ark Survival Evolved",
-    mobileLabel: "Evolved",
-    icon_url: "/assets/icons/evolved.webp",
-  },
-  {
-    value: "ark_survival_ascended",
-    label: "Ark Survival Ascended",
-    mobileLabel: "Ascended",
-    icon_url: "/assets/icons/ascended.webp",
-  },
-];
+const INLINE_MAPS_QUERY = "(max-width: 900px)";
 
-const emptyForm = {
-  name: "",
-  image_url: "",
-  game: "ark_survival_evolved",
-};
+const fetchDinos = async () => (await listAll(dinoService.list)).sort(byName);
+
+async function fetchHabitats() {
+  const maps = (await listAll(mapService.list)).sort(byName);
+  const relations = await loadAllMapRelations(maps);
+  const mapsByDino = new Map();
+
+  for (const map of maps) {
+    for (const dino of relations.get(map.id)?.dinos ?? []) {
+      mapsByDino.set(dino.id, [...(mapsByDino.get(dino.id) || []), map]);
+    }
+  }
+
+  return { mapsByDino, failed: maps.some((map) => !relations.get(map.id)) };
+}
 
 export default function DinosPage() {
   const { t } = useI18n();
-  const { success } = useNotifications();
-  const gameFilters = [
-    {
-      value: "",
-      label: t("filters.games.all"),
-    },
-    ...gameOptions.map((option) => ({
-      ...option,
-      mobileLabel: option.value === "ark_survival_evolved"
-        ? t("filters.games.evolvedMobile")
-        : t("filters.games.ascendedMobile"),
-    })),
-  ];
-  const rememberedFilters = getStoredPageFilters("dinos", {
-    search: "",
-    gameFilter: "",
-  });
-  const [dinos, setDinos] = useState([]);
-  const [form, setForm] = useState(emptyForm);
-  const [editingId, setEditingId] = useState(null);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState("");
-  const [actionError, setActionError] = useState("");
-  const [editMode, setEditMode] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [search, setSearch] = useState(rememberedFilters.search);
-  const [searchPending, setSearchPending] = useState(false);
-  const [gameFilter, setGameFilter] = useState(rememberedFilters.gameFilter);
-  const [dinoToRemove, setDinoToRemove] = useState(null);
-  const { nextRequestId, isCurrentRequest } = useStaleRequestGuard();
-  const dinoModalRef = useModalAccessibility(modalOpen, closeModal);
-  const filteredDinos = useMemo(
-    () => dinos.filter((dino) => !gameFilter || dino.game === gameFilter),
-    [dinos, gameFilter]
+  const [storedFilters] = useState(() =>
+    getStoredPageFilters("dinos", { search: "", gameFilter: "" })
   );
-  const dinoWidgets = useMemo(
-    () => [
-      {
-        label: t("common.total"),
-        value: dinos.length,
-      },
-      {
-        label: "Evolved",
-        value: dinos.filter((dino) => dino.game === "ark_survival_evolved").length,
-      },
-      {
-        label: "Ascended",
-        value: dinos.filter((dino) => dino.game === "ark_survival_ascended").length,
-      },
-    ],
-    [dinos, t]
+  const [search, setSearch] = useState(storedFilters.search);
+  const [gameFilter, setGameFilter] = useState(storedFilters.gameFilter);
+  const [dinos, setDinos] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [habitats, setHabitats] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const [rowEnd, setRowEnd] = useState(-1);
+  const [form, setForm] = useState(null);
+  const gridRef = useRef(null);
+  const inlineMapsRef = useRef(null);
+  const savedIdRef = useRef(null);
+
+  const visible = useMemo(
+    () =>
+      (dinos || []).filter(
+        (dino) =>
+          matchesText(dino.name, search) &&
+          (!gameFilter || isAvailableInGame(gameFilter, dino.game))
+      ),
+    [dinos, search, gameFilter]
   );
+  const selected = visible.find((dino) => dino.id === selectedId) || visible[0];
+  const openIndex = visible.findIndex((dino) => dino.id === openId);
 
-  const load = useCallback(async (searchValue = search) => {
-    const requestId = nextRequestId();
+  const showDinos = useCallback((data) => {
+    setDinos(data);
+    setLoadError(null);
+  }, []);
+  const showLoadError = useCallback((err) => setLoadError(err.message || ""), []);
+  const loadDinos = useLatestLoad(fetchDinos, showDinos, showLoadError);
 
-    setBusy(true);
-    setError("");
-
-    try {
-      const nextDinos = await dinoService.list({
-        limit: 200,
-        search: searchValue.trim() || undefined,
-      });
-
-      if (isCurrentRequest(requestId)) {
-        setDinos(nextDinos);
-      }
-    } catch (err) {
-      if (isCurrentRequest(requestId)) {
-        setError(err.message || t("dinosPage.loadError"));
-      }
-    } finally {
-      if (isCurrentRequest(requestId)) {
-        setBusy(false);
-        setSearchPending(false);
-      }
-    }
-  }, [isCurrentRequest, nextRequestId, search, t]);
+  const showHabitatsError = useCallback(
+    () => setHabitats({ mapsByDino: new Map(), failed: true }),
+    []
+  );
+  const loadHabitats = useLatestLoad(fetchHabitats, setHabitats, showHabitatsError);
 
   useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      load(search);
-    }, 250);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [load, search]);
+    loadDinos();
+    loadHabitats();
+  }, [loadDinos, loadHabitats]);
 
   useEffect(() => {
     savePageFilters("dinos", { search, gameFilter });
-  }, [gameFilter, search]);
+  }, [search, gameFilter]);
 
-  function updateField(field, value) {
-    setForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  }
+  useEffect(() => {
+    const narrow = window.matchMedia(INLINE_MAPS_QUERY);
+    const closeMaps = () => setOpenId(null);
 
-  function updateSearch(value) {
-    setSearchPending(true);
-    setSearch(value);
-  }
+    narrow.addEventListener("change", closeMaps);
+    return () => narrow.removeEventListener("change", closeMaps);
+  }, []);
 
-  function updateGameFilter(value) {
-    setGameFilter(value);
-  }
+  useLayoutEffect(() => {
+    if (openIndex < 0 || !gridRef.current) {
+      return undefined;
+    }
 
-  async function save(event) {
-    event.preventDefault();
-    const payload = {
-      ...form,
-      image_url: form.image_url || null,
-    };
+    const grid = gridRef.current;
+    let width = grid.clientWidth;
 
-    try {
-      if (editingId) {
-        await dinoService.update(editingId, payload);
-      } else {
-        await dinoService.create(payload);
+    function placeMaps() {
+      const panel = inlineMapsRef.current;
+      if (panel) {
+        panel.style.display = "none";
       }
-      setForm(emptyForm);
-      setEditingId(null);
-      setModalOpen(false);
-      success(editingId ? t("dinosPage.savedEdit") : t("dinosPage.savedCreate"));
-      await load();
-    } catch (err) {
-      setError(err.message || t("dinosPage.saveError"));
+
+      const cards = grid.querySelectorAll(":scope > .creature");
+      let last = openIndex;
+      while (cards[last + 1]?.offsetTop === cards[openIndex].offsetTop) {
+        last += 1;
+      }
+
+      if (panel) {
+        panel.style.display = "";
+      }
+      setRowEnd(last);
     }
-  }
 
-  function openCreateModal() {
-    setError("");
-    setEditingId(null);
-    setForm(emptyForm);
-    setModalOpen(true);
-  }
-
-  function edit(dino) {
-    setEditingId(dino.id);
-    setForm({
-      name: dino.name,
-      image_url: dino.image_url || "",
-      game: dino.game,
+    placeMaps();
+    const observer = new ResizeObserver(() => {
+      if (grid.clientWidth !== width) {
+        width = grid.clientWidth;
+        placeMaps();
+      }
     });
-    setModalOpen(true);
-  }
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [openIndex, visible.length, loadError]);
 
-  function closeModal() {
-    setEditingId(null);
-    setForm(emptyForm);
-    setModalOpen(false);
-  }
+  useEffect(() => {
+    if (openId === null) {
+      return undefined;
+    }
 
-  function requestRemove(dino) {
-    if (shouldConfirmDangerousActions()) {
-      setDinoToRemove(dino);
+    const frame = requestAnimationFrame(() =>
+      inlineMapsRef.current?.scrollIntoView({ block: "nearest" })
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [openId]);
+
+  useEffect(() => {
+    const index = visible.findIndex((dino) => dino.id === savedIdRef.current);
+    if (index < 0 || !gridRef.current) {
       return;
     }
 
-    remove(dino);
+    savedIdRef.current = null;
+    const editButton = gridRef.current.querySelectorAll(".creature > .edit")[index];
+    editButton.focus({ preventScroll: true });
+    editButton.closest("article").scrollIntoView({ block: "nearest" });
+  }, [visible]);
+
+  function changeSearch(value) {
+    setSearch(value);
+    setOpenId(null);
   }
 
-  async function remove(targetDino = dinoToRemove) {
-    if (!targetDino) {
-      return;
+  function changeGame(game) {
+    setGameFilter(game);
+    setOpenId(null);
+  }
+
+  function clearFilters() {
+    changeSearch("");
+    changeGame("");
+  }
+
+  function selectDino(id) {
+    setSelectedId(id);
+    setOpenId((current) =>
+      window.matchMedia(INLINE_MAPS_QUERY).matches && current !== id ? id : null
+    );
+  }
+
+  function retryDinos() {
+    setLoadError(null);
+    loadDinos();
+  }
+
+  function retryHabitats() {
+    setHabitats(null);
+    loadHabitats();
+  }
+
+  function editDino(dino) {
+    setForm({ dino });
+  }
+
+  function showSaved(saved) {
+    setForm(null);
+    setDinos((current) => [...current.filter((dino) => dino.id !== saved.id), saved].sort(byName));
+    if (!matchesText(saved.name, search)) {
+      setSearch("");
+    }
+    if (gameFilter && !isAvailableInGame(gameFilter, saved.game)) {
+      setGameFilter("");
+    }
+    setSelectedId(saved.id);
+    setOpenId(null);
+    savedIdRef.current = saved.id;
+    retryDinos();
+  }
+
+  function removeDeleted() {
+    const deletedId = form.dino.id;
+    setForm(null);
+    setDinos((current) => current.filter((dino) => dino.id !== deletedId));
+    setOpenId(null);
+    retryDinos();
+  }
+
+  function habitatsOf(dino) {
+    return {
+      maps: habitats ? habitats.mapsByDino.get(dino.id) || [] : null,
+      failed: Boolean(habitats?.failed),
+      onRetry: retryHabitats,
+    };
+  }
+
+  function renderFilters() {
+    return (
+      <>
+        <GameFilter value={gameFilter} onChange={changeGame} />
+        {dinos ? (
+          <small className="resultCount">
+            {countLabel(t, visible.length, "dinosPage.oneSpecies", "dinosPage.manySpecies")}
+          </small>
+        ) : null}
+      </>
+    );
+  }
+
+  function renderCard(dino) {
+    const chosen = dino.id === selected.id;
+
+    return (
+      <article key={dino.id} className={chosen ? "creature chosen" : "creature"}>
+        <button
+          type="button"
+          className="portrait"
+          aria-pressed={chosen}
+          onClick={() => selectDino(dino.id)}
+        >
+          <Picture dino={dino} loading="lazy" />
+          <span>
+            <strong>
+              <DinoName name={dino.name} />
+            </strong>
+            <Editions dino={dino} compact />
+          </span>
+        </button>
+        <EditButton
+          label={t("dinosPage.editItem", { name: dino.name })}
+          onClick={() => editDino(dino)}
+        />
+      </article>
+    );
+  }
+
+  function renderInlineMaps(dino) {
+    return (
+      <section
+        key="maps"
+        ref={inlineMapsRef}
+        className="inlineMaps"
+        aria-label={t("dinosPage.mapsOf", { name: dino.name })}
+      >
+        <InactiveTag entity={dino} />
+        <Habitats {...habitatsOf(dino)} />
+      </section>
+    );
+  }
+
+  function renderResults() {
+    if (loadError !== null) {
+      return (
+        <StateNotice
+          kind="error"
+          message={loadError || t("dinosPage.loadError")}
+          actionLabel={t("common.retry")}
+          onAction={retryDinos}
+        />
+      );
     }
 
-    try {
-      await dinoService.remove(targetDino.id);
-      setDinoToRemove(null);
-      success(t("dinosPage.removed"));
-      await load();
-    } catch (err) {
-      setDinoToRemove(null);
-      setActionError(err.message || t("dinosPage.removeError"));
+    if (!dinos) {
+      return <StateNotice kind="loading" />;
     }
+
+    if (!dinos.length) {
+      return (
+        <StateNotice
+          kind="empty"
+          message={t("dinosPage.empty")}
+          actionLabel={t("dinosPage.newDino")}
+          onAction={() => editDino(null)}
+        />
+      );
+    }
+
+    if (!visible.length) {
+      return (
+        <StateNotice
+          kind="empty"
+          message={t("common.noMatches")}
+          actionLabel={t("common.clearFilters")}
+          onAction={clearFilters}
+        />
+      );
+    }
+
+    return (
+      <div className="bestiary">
+        <div className="grid" ref={gridRef}>
+          {visible.flatMap((dino, index) =>
+            openIndex >= 0 && index === rowEnd
+              ? [renderCard(dino), renderInlineMaps(visible[openIndex])]
+              : [renderCard(dino)]
+          )}
+        </div>
+        <DinoDossier dino={selected} onEdit={editDino} {...habitatsOf(selected)} />
+      </div>
+    );
   }
 
   return (
-    <Layout
-      title={t("dinosPage.title")}
-      actions={
-        <div className={`dinos-page-actions ${editMode ? "editing" : ""}`.trim()}>
-          <button
-            className="btn ghost"
-            type="button"
-            onClick={() => setEditMode((next) => !next)}
-            title={editMode ? t("dinosPage.normalViewTitle") : t("dinosPage.editTitle")}
-            aria-label={editMode ? t("dinosPage.normalViewTitle") : t("dinosPage.editTitle")}
-          >
-            <Icon icon={editMode ? "mdi:eye-outline" : "mdi:pencil-outline"} width={18} aria-hidden="true" />
-            {editMode ? t("dinosPage.normalView") : t("dinosPage.edit")}
-          </button>
-          {editMode ? (
-            <button className="btn" onClick={openCreateModal} title={t("dinosPage.newDino")} aria-label={t("dinosPage.newDino")}>
-              <Icon icon="mdi:plus" width={18} aria-hidden="true" />
-              {t("dinosPage.newDino")}
-            </button>
-          ) : null}
-        </div>
-      }
-    >
-      <div className="dinos-admin-shell">
-        <section className="card dinos-admin-hero">
-          <div className="section-head dinos-admin-head">
-            <div>
-              <div className="h1">{t("dinosPage.heroTitle")}</div>
-              <div className="muted">{t("dinosPage.heroText")}</div>
-            </div>
-            <DashboardWidgets items={dinoWidgets} />
-          </div>
-          {error ? <div className="error-box">{error}</div> : null}
-        </section>
-
-        {editMode ? (
-          <AdminEditBanner text={t("dinosPage.editBanner")} />
-        ) : null}
-
-        <SearchFilterBar
-          value={search}
-          onChange={updateSearch}
-          placeholder={t("dinosPage.searchPlaceholder")}
-          filters={gameFilters}
-          selectedFilter={gameFilter}
-          onFilterChange={updateGameFilter}
-        />
-
-        {busy && dinos.length === 0 ? <Skeleton variant="dinos" count={6} /> : null}
-
-        {!busy && !searchPending && dinos.length === 0 && !search.trim() ? (
-          <EmptyState
-            title={t("dinosPage.emptyTitle")}
-            text={t("dinosPage.emptyText")}
-            action={
-              <button
-                className="btn ghost"
-                type="button"
-                onClick={editMode ? openCreateModal : () => setEditMode(true)}
-              >
-                <Icon icon={editMode ? "mdi:plus" : "mdi:pencil-outline"} width={18} aria-hidden="true" />
-                {editMode ? t("dinosPage.createDino") : t("dinosPage.activateEdit")}
-              </button>
-            }
-          />
-        ) : null}
-
-        {!busy && !searchPending && (dinos.length > 0 || search.trim()) && filteredDinos.length === 0 ? (
-          <EmptyState title={t("common.noResults")} text={t("dinosPage.noResultsText")} />
-        ) : null}
-
-        {(!busy || dinos.length > 0) && filteredDinos.length > 0 ? (
-          <div className="dinos-admin-grid">
-            {filteredDinos.map((dino) => {
-              return (
-                <article className="card dino-admin-card" key={dino.id}>
-                  <DinoImage
-                    src={dino?.image_url}
-                    sources={[getDinoImageUrl(dino?.name)]}
-                    className="dino-admin-image"
-                    alt={dino.name}
-                    fallback={(
-                      <div className="dino-admin-image dino-admin-fallback">
-                        <Icon icon="mdi:dinosaur" width={34} aria-hidden="true" />
-                      </div>
-                    )}
-                  />
-                  <div className="dino-admin-body">
-                    <div className="h2">{dino.name}</div>
-                    <div className="dino-admin-meta">
-                      <GameBadge game={dino.game} />
-                    </div>
-                  </div>
-                  <div className={`dino-admin-actions ${editMode ? "" : "hidden"}`.trim()} aria-hidden={!editMode}>
-                    <button className="btn ghost" onClick={() => edit(dino)} aria-label={t("dinosPage.editItem", { name: dino.name })} title={t("dinosPage.editItem", { name: dino.name })} tabIndex={editMode ? 0 : -1}>
-                      <Icon icon="mdi:pencil-outline" width={18} aria-hidden="true" />
-                    </button>
-                    <button className="btn danger" onClick={() => requestRemove(dino)} aria-label={t("dinosPage.deleteItem", { name: dino.name })} title={t("dinosPage.deleteItem", { name: dino.name })} tabIndex={editMode ? 0 : -1}>
-                      <Icon icon="mdi:trash-can-outline" width={18} aria-hidden="true" />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : null}
-      </div>
-
-      {modalOpen ? (
-        <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && closeModal()}>
-          <form
-            className="challenge-modal dino-admin-modal"
-            ref={dinoModalRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dino-modal-title"
-            tabIndex={-1}
-            onSubmit={save}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modal-head">
-              <div>
-                <div className="h1" id="dino-modal-title">{editingId ? t("dinosPage.formTitleEdit") : t("dinosPage.formTitleCreate")}</div>
-                <div className="muted">{t("dinosPage.formDescription")}</div>
-              </div>
-              <button
-                className="btn ghost icon-only"
-                type="button"
-                onClick={closeModal}
-                title={t("dinosPage.closeForm")}
-                aria-label={t("dinosPage.closeForm")}
-              >
-                <Icon icon="mdi:close" width={20} aria-hidden="true" />
-              </button>
-            </div>
-
-            <label className="field-label">
-              <span>{t("dinosPage.name")}</span>
-              <input value={form.name} onChange={(e) => updateField("name", e.target.value)} placeholder="Argentavis" required />
-            </label>
-
-            <label className="field-label">
-              <span>{t("dinosPage.imageUrl")}</span>
-              <input value={form.image_url} onChange={(e) => updateField("image_url", e.target.value)} placeholder="https://..." />
-            </label>
-
-            <div>
-              <div className="modal-step-title">{t("dinosPage.game")}</div>
-              <div className="game-choice-grid" role="radiogroup" aria-label={t("dinosPage.game")}>
-                {gameOptions.map((game) => (
-                  <button
-                    className={`game-choice-card ${form.game === game.value ? "selected" : ""}`}
-                    key={game.value}
-                    type="button"
-                    onClick={() => updateField("game", game.value)}
-                    title={t("dinosPage.selectGame", { name: game.label })}
-                    aria-label={t("dinosPage.selectGame", { name: game.label })}
-                    role="radio"
-                    aria-checked={form.game === game.value}
-                  >
-                    <AssetImage src={game.icon_url} alt="" ariaHidden="true" fallback={null} />
-                    <span>{game.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="modal-actions">
-              <button className="btn ghost" type="button" onClick={closeModal} title={t("common.cancel")} aria-label={t("dinosPage.cancelEdit")}>
-                {t("common.cancel")}
-              </button>
-              <button className="btn" type="submit" title={editingId ? t("dinosPage.saveTitle") : t("dinosPage.createTitle")} aria-label={editingId ? t("dinosPage.saveTitle") : t("dinosPage.createTitle")}>
-                <Icon icon={editingId ? "mdi:content-save-outline" : "mdi:plus"} width={18} aria-hidden="true" />
-                {editingId ? t("common.save") : t("common.create")}
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : null}
-
-      <ConfirmDialog
-        open={Boolean(dinoToRemove)}
-        variant="danger"
-        title={t("dinosPage.deleteTitle")}
-        message={dinoToRemove ? t("dinosPage.deleteMessage", { name: dinoToRemove.name }) : ""}
-        confirmLabel={t("common.delete")}
-        cancelLabel={t("common.cancel")}
-        onConfirm={remove}
-        onCancel={() => setDinoToRemove(null)}
+    <ExpeditionLayout>
+      <Toolbar
+        title={t("dinosPage.title")}
+        filters={renderFilters()}
+        search={search}
+        searchLabel={t("dinosPage.searchLabel")}
+        onSearch={changeSearch}
+        createLabel={t("dinosPage.newDino")}
+        createDisabled={!dinos}
+        onCreate={() => editDino(null)}
       />
-      <ConfirmDialog
-        open={Boolean(actionError)}
-        title={t("common.confirmAction")}
-        message={actionError}
-        confirmLabel={t("common.accept")}
-        cancelLabel={null}
-        onConfirm={() => setActionError("")}
-        onCancel={() => setActionError("")}
+      <section id="results">{renderResults()}</section>
+      <DinoDialog
+        open={Boolean(form)}
+        dino={form?.dino}
+        onSaved={showSaved}
+        onDeleted={removeDeleted}
+        onClose={() => setForm(null)}
       />
-    </Layout>
+    </ExpeditionLayout>
   );
 }

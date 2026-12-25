@@ -30,9 +30,10 @@ export const challengeService = {
       method: "POST",
     }),
 
-  cancel: (challengeId) =>
+  cancel: (challengeId, reason) =>
     apiRequest(`/challenges/${challengeId}/cancel`, {
       method: "POST",
+      body: reason ? { reason } : undefined,
     }),
 
   remove: (challengeId) =>

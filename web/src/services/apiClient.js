@@ -1,8 +1,6 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const API_CONFIG_ERROR = "Falta configurar VITE_API_BASE_URL para conectar con la API.";
-
 export const TOKEN_STORAGE_KEY = "reto_irk_token";
 export const USER_STORAGE_KEY = "reto_irk_user";
+export const SESSION_EXPIRED_EVENT = "reto-irk:session-expired";
 
 function getToken() {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -17,11 +15,7 @@ function isUrlEncoded(body) {
 }
 
 function buildUrl(endpoint, query) {
-  if (!API_BASE_URL) {
-    throw new Error(API_CONFIG_ERROR);
-  }
-
-  const url = new URL(`${API_BASE_URL}${endpoint}`);
+  const url = new URL(`/api${endpoint}`, window.location.origin);
 
   Object.entries(query || {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {
@@ -30,43 +24,6 @@ function buildUrl(endpoint, query) {
   });
 
   return url.toString();
-}
-
-export function resolveAssetUrl(url) {
-  if (!url || typeof url !== "string") {
-    return url;
-  }
-
-  if (/^(https?:|data:|blob:)/i.test(url)) {
-    return url;
-  }
-
-  if (url.startsWith("/assets/")) {
-    return url;
-  }
-
-  if (url.startsWith("/static/")) {
-    return `${API_BASE_URL}${url}`;
-  }
-
-  return url;
-}
-
-function normalizeApiData(data) {
-  if (Array.isArray(data)) {
-    return data.map(normalizeApiData);
-  }
-
-  if (!data || typeof data !== "object") {
-    return data;
-  }
-
-  return Object.fromEntries(
-    Object.entries(data).map(([key, value]) => [
-      key,
-      key === "image_url" ? resolveAssetUrl(value) : normalizeApiData(value),
-    ])
-  );
 }
 
 async function parseResponse(response) {
@@ -144,10 +101,13 @@ export async function apiRequest(endpoint, options = {}) {
   const data = await parseResponse(response);
 
   if (!response.ok) {
-    throw new Error(getErrorMessage(data));
+    if (response.status === 401 && !skipAuth && token === getToken()) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
+    const error = new Error(getErrorMessage(data));
+    error.status = response.status;
+    throw error;
   }
 
-  return normalizeApiData(data);
+  return data;
 }
-
-export { API_BASE_URL };

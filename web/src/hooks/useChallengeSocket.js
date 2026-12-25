@@ -1,28 +1,19 @@
-import { useEffect, useRef } from "react";
-import { createChallengeSocket } from "../services/websocketService";
+import { useCallback } from "react";
+import { useLiveSocket } from "./useLiveSocket";
 
-export function useChallengeSocket(challengeId, onMessage) {
-  const onMessageRef = useRef(onMessage);
+export function useChallengeSocket(challengeId, onChange) {
+  const handleMessage = useCallback(
+    (message) => {
+      if (message?.type !== "connected") {
+        onChange(message);
+      }
+    },
+    [onChange]
+  );
+  const handleReconnect = useCallback(() => onChange({ type: "reconnected" }), [onChange]);
 
-  useEffect(() => {
-    onMessageRef.current = onMessage;
-  }, [onMessage]);
-
-  useEffect(() => {
-    if (!challengeId) {
-      return undefined;
-    }
-
-    const socket = createChallengeSocket(challengeId, {
-      onMessage: (message) => {
-        if (message?.type === "connected") {
-          return;
-        }
-
-        onMessageRef.current?.(message);
-      },
-    });
-
-    return () => socket.close();
-  }, [challengeId]);
+  return useLiveSocket(challengeId ? `/ws/challenges/${challengeId}` : null, {
+    onMessage: handleMessage,
+    onReconnect: handleReconnect,
+  });
 }

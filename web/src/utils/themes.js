@@ -1,9 +1,12 @@
 export const THEME_STORAGE_KEY = "reto-irk-theme";
 export const MODE_STORAGE_KEY = "reto-irk-mode";
+export const EXPEDITION_ADOPTED_STORAGE_KEY = "reto-irk-expedition-adopted";
 export const DEFAULT_THEME_ID = "graphite";
+export const APP_THEME_ID = "expedition";
 export const DEFAULT_MODE_ID = "system";
 
 export const themePresets = [
+  { id: "expedition", name: "Expedición" },
   { id: "graphite", name: "Graphite" },
   { id: "kodama-grove", name: "Kodama Grove" },
   { id: "cosmic-night", name: "Cosmic Night" },
@@ -42,17 +45,31 @@ function getSystemModeId() {
   return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
+export function adoptExpeditionTheme() {
+  try {
+    if (window.localStorage.getItem(EXPEDITION_ADOPTED_STORAGE_KEY)) {
+      return;
+    }
+    if (window.localStorage.getItem(THEME_STORAGE_KEY) === DEFAULT_THEME_ID) {
+      window.localStorage.setItem(THEME_STORAGE_KEY, APP_THEME_ID);
+    }
+    window.localStorage.setItem(EXPEDITION_ADOPTED_STORAGE_KEY, "true");
+  } catch {
+    return;
+  }
+}
+
 export function getStoredThemeId() {
   try {
     const storedThemeId = window.localStorage.getItem(THEME_STORAGE_KEY);
 
-    if (getLegacyMode(storedThemeId)) {
-      return DEFAULT_THEME_ID;
+    if (!storedThemeId || getLegacyMode(storedThemeId)) {
+      return APP_THEME_ID;
     }
 
     return getTheme(storedThemeId).id;
   } catch {
-    return DEFAULT_THEME_ID;
+    return APP_THEME_ID;
   }
 }
 
