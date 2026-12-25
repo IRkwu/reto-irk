@@ -1,462 +1,230 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Icon } from "../../components/AppIcon/AppIcon.jsx";
-import AssetImage from "../../components/AssetImage/AssetImage.jsx";
-import ChallengeCard from "../../components/ChallengeCard/ChallengeCard.jsx";
-import DashboardWidgets from "../../components/DashboardWidgets/DashboardWidgets.jsx";
-import EmptyState from "../../components/EmptyState/EmptyState.jsx";
-import GameBadge from "../../components/GameBadge/GameBadge.jsx";
-import Layout from "../../components/Layout/Layout.jsx";
-import PlayerAvatar from "../../components/PlayerAvatar/PlayerAvatar.jsx";
-import SearchFilterBar from "../../components/SearchFilterBar/SearchFilterBar.jsx";
-import Skeleton from "../../components/Skeleton/Skeleton.jsx";
-import { useModalAccessibility } from "../../hooks/useModalAccessibility";
+import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
+import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
+import StateNotice from "../../components/Expedition/StateNotice.jsx";
+import Toolbar from "../../components/Expedition/Toolbar.jsx";
+import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
+import { assignmentService } from "../../services/assignmentService";
 import {
   challengePlayerService,
   challengeService,
 } from "../../services/challengeService";
 import { mapService } from "../../services/mapService";
-import { playerService } from "../../services/playerService";
 import { indexById } from "../../utils/formatters";
-import { getMapImageUrl } from "../../utils/mapImages";
+import { listAll, mapWithLimit, matchesText, newestFirst } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
-import "./ChallengesPage.css";
+import { latestTame } from "../../utils/records.js";
+import { ExpeditionCard, FeaturedChallenge } from "./ChallengeCards.jsx";
+import NewChallengeDialog from "./NewChallengeDialog.jsx";
+
+const STATUS_FILTERS = ["all", "active", "draft", "completed"];
+
+function byStatus(items, status) {
+  return status === "all" ? items : items.filter((challenge) => challenge.status === status);
+}
 
 export default function ChallengesPage() {
-  const navigate = useNavigate();
   const { t } = useI18n();
   const rememberedFilters = getStoredPageFilters("challenges", {
     searchTerm: "",
     statusFilter: "all",
   });
-  const statusFilters = [
-    { value: "all", label: t("challenges.filters.all") },
-    { value: "active", label: t("challenges.filters.active") },
-    { value: "draft", label: t("challenges.filters.draft") },
-    { value: "completed", label: t("challenges.filters.completed") },
-    { value: "cancelled", label: t("challenges.filters.cancelled") },
-  ];
-  const gameOptions = [
-    {
-      value: "ark_survival_evolved",
-      label: t("filters.games.evolvedMobile"),
-      icon: "/assets/icons/evolved.webp",
-    },
-    {
-      value: "ark_survival_ascended",
-      label: t("filters.games.ascendedMobile"),
-      icon: "/assets/icons/ascended.webp",
-    },
-  ];
-  const [challenges, setChallenges] = useState([]);
-  const [maps, setMaps] = useState([]);
-  const [players, setPlayers] = useState([]);
+  const [records, setRecords] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [lastDinos, setLastDinos] = useState(() => new Map());
+  const [roster, setRoster] = useState({ challengeId: null, participants: [] });
   const [searchTerm, setSearchTerm] = useState(rememberedFilters.searchTerm);
   const [statusFilter, setStatusFilter] = useState(rememberedFilters.statusFilter);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [draft, setDraft] = useState({
-    name: "",
-    game: "ark_survival_evolved",
-    mapId: "",
-    playerIds: [],
-  });
+  const [createOpen, setCreateOpen] = useState(false);
+  const pageGuard = useStaleRequestGuard();
+  const rosterGuard = useStaleRequestGuard();
 
-  const mapsById = useMemo(() => indexById(maps), [maps]);
-  const availableMaps = useMemo(
-    () =>
-      draft.game === "ark_survival_evolved"
-        ? maps.filter((map) => map.game === "ark_survival_evolved")
-        : maps,
-    [draft.game, maps]
+  const challenges = records?.challenges || [];
+  const mapsById = useMemo(() => indexById(records?.maps), [records]);
+  const matching = challenges.filter(
+    (challenge) =>
+      matchesText(challenge.name, searchTerm) ||
+      matchesText(mapsById.get(challenge.map_id)?.name, searchTerm)
   );
-  const visibleChallenges = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLowerCase();
+  const hasCancelled = challenges.some((challenge) => challenge.status === "cancelled");
+  const filter = records && statusFilter === "cancelled" && !hasCancelled ? "all" : statusFilter;
+  const visible = byStatus(matching, filter);
+  const featured =
+    visible.find((challenge) => challenge.status === "active") ||
+    visible.find((challenge) => challenge.status === "completed");
+  const others = visible.filter((challenge) => challenge !== featured);
+  const featuredId = featured?.id;
 
-    return challenges.filter((challenge) => {
-      const matchesSearch = challenge.name.toLowerCase().includes(normalizedSearch);
-      const matchesStatus = statusFilter === "all" || challenge.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [challenges, searchTerm, statusFilter]);
-  const selectedPlayerCount = draft.playerIds.length;
-  const closeCreateModal = useCallback(() => {
-    if (!creating) {
-      setModalOpen(false);
-    }
-  }, [creating]);
-  const createModalRef = useModalAccessibility(modalOpen, closeCreateModal);
-  const activePlayers = useMemo(
-    () => players.filter((player) => player.is_active),
-    [players]
-  );
-  const challengeWidgets = useMemo(
-    () => [
-      {
-        label: t("challenges.stats.total"),
-        value: challenges.length,
-      },
-      {
-        label: t("challenges.stats.active"),
-        value: challenges.filter((challenge) => challenge.status === "active").length,
-      },
-      {
-        label: t("challenges.stats.completed"),
-        value: challenges.filter((challenge) => challenge.status === "completed").length,
-      },
-    ],
-    [challenges, t]
-  );
-
-  async function load() {
-    setBusy(true);
-    setError("");
+  const load = useCallback(async () => {
+    const requestId = pageGuard.nextRequestId();
+    setRecords(null);
+    setLoadError(null);
 
     try {
-      const [challengeData, mapData, playerData] = await Promise.all([
-        challengeService.list({ limit: 200 }),
-        mapService.list({ limit: 200 }),
-        playerService.list({ limit: 200, is_active: true }),
+      const [challengeData, mapData] = await Promise.all([
+        listAll(challengeService.list),
+        listAll(mapService.list),
       ]);
-      setChallenges(challengeData);
-      setMaps(mapData);
-      setPlayers(playerData);
-      setDraft((prev) => ({
-        ...prev,
-        mapId:
-          prev.mapId ||
-          mapData.find((map) => map.game === "ark_survival_evolved")?.id ||
-          mapData[0]?.id ||
-          "",
-      }));
+      if (!pageGuard.isCurrentRequest(requestId)) {
+        return;
+      }
+      setRecords({ challenges: newestFirst(challengeData), maps: mapData });
+
+      const tamedChallenges = challengeData.filter(
+        (challenge) => challenge.status !== "draft" && challenge.completed_dinos_count > 0
+      );
+      await mapWithLimit(tamedChallenges, 4, async (challenge) => {
+        const tame = latestTame(await assignmentService.list(challenge.id).catch(() => []));
+        if (tame && pageGuard.isCurrentRequest(requestId)) {
+          setLastDinos((current) => new Map(current).set(challenge.id, tame.dino));
+        }
+      });
     } catch (err) {
-      setError(err.message || "Error al cargar retos");
-    } finally {
-      setBusy(false);
+      if (pageGuard.isCurrentRequest(requestId)) {
+        setLoadError(err.message || "");
+      }
     }
-  }
+  }, [pageGuard]);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   useEffect(() => {
-    savePageFilters("challenges", { searchTerm, statusFilter });
-  }, [searchTerm, statusFilter]);
-
-  function openCreateModal() {
-    setError("");
-    setDraft((prev) => ({
-      ...prev,
-      name: prev.name || `Reto ${challenges.length + 1}`,
-      mapId:
-        prev.mapId ||
-        maps.find((map) => map.game === "ark_survival_evolved")?.id ||
-        maps[0]?.id ||
-        "",
-      playerIds: prev.playerIds.slice(0, 4),
-    }));
-    setModalOpen(true);
-  }
-
-  function selectGame(game) {
-    setDraft((prev) => {
-      const selectedMap = maps.find((map) => map.id === Number(prev.mapId));
-      const mapIsAvailable = game === "ark_survival_ascended" || selectedMap?.game === "ark_survival_evolved";
-
-      return {
-        ...prev,
-        game,
-        mapId: mapIsAvailable
-          ? prev.mapId
-          : maps.find((map) => map.game === "ark_survival_evolved")?.id || "",
-      };
-    });
-  }
-
-  function togglePlayer(playerId) {
-    setDraft((prev) => {
-      const exists = prev.playerIds.includes(playerId);
-
-      if (exists) {
-        return {
-          ...prev,
-          playerIds: prev.playerIds.filter((id) => id !== playerId),
-        };
-      }
-
-      if (prev.playerIds.length >= 4) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        playerIds: [...prev.playerIds, playerId],
-      };
-    });
-  }
-
-  async function createChallenge() {
-    const mapId = Number(draft.mapId);
-
-    if (!mapId) {
-      setError(t("challenges.modal.noMapError"));
+    if (!featuredId) {
       return;
     }
 
-    if (draft.playerIds.length < 1 || draft.playerIds.length > 4) {
-      setError(t("challenges.modal.playerCountError"));
-      return;
-    }
+    const requestId = rosterGuard.nextRequestId();
+    challengePlayerService
+      .list(featuredId)
+      .then((participants) => {
+        if (rosterGuard.isCurrentRequest(requestId)) {
+          setRoster({
+            challengeId: featuredId,
+            participants: participants.sort((a, b) => a.position - b.position),
+          });
+        }
+      })
+      .catch(() => {});
+  }, [featuredId, rosterGuard]);
 
-    setCreating(true);
+  useEffect(() => {
+    savePageFilters("challenges", { searchTerm, statusFilter: filter });
+  }, [searchTerm, filter]);
 
-    try {
-      const challenge = await challengeService.create({
-        name: draft.name,
-        map_id: mapId,
-        game: draft.game,
-        player_count: draft.playerIds.length,
-      });
+  const filterOptions = [...STATUS_FILTERS, ...(hasCancelled ? ["cancelled"] : [])].map((id) => ({
+    id,
+    content: (
+      <>
+        {t(`challenges.filters.${id}`)}
+        {records ? (
+          <>
+            {" "}
+            <span>{byStatus(matching, id).length}</span>
+          </>
+        ) : null}
+      </>
+    ),
+    ...(id === "cancelled" ? { "data-filter": "Cancelado" } : {}),
+  }));
 
-      await Promise.all(
-        draft.playerIds.map((playerId, index) =>
-          challengePlayerService.create(challenge.id, {
-            player_id: playerId,
-            position: index + 1,
-            is_active: true,
-          })
-        )
-      );
-
-      navigate(`/challenges/${challenge.id}/edit`);
-    } catch (err) {
-      setError(err.message || t("challenges.modal.createError"));
-    } finally {
-      setCreating(false);
-    }
+  function clearFilters() {
+    setSearchTerm("");
+    setStatusFilter("all");
   }
 
-  return (
-    <Layout
-      title={t("challenges.title")}
-      actions={
-        <div className="challenge-page-actions">
-          <button
-            className="btn"
-            onClick={openCreateModal}
-            title={t("challenges.newChallenge")}
-            aria-label={t("challenges.newChallenge")}
-          >
-            <Icon icon="mdi:plus" width={18} aria-hidden="true" />
-            {t("challenges.newChallenge")}
-          </button>
-        </div>
-      }
-    >
-      <div className="challenges-shell">
-        <section className="card challenge-page-hero">
-          <div className="section-head challenge-page-head">
-            <div>
-              <div className="h1">{t("challenges.heroTitle")}</div>
-              <div className="muted">{t("challenges.heroText")}</div>
-            </div>
-            <DashboardWidgets items={challengeWidgets} />
-          </div>
-
-          {error ? <div className="error-box">{error}</div> : null}
-        </section>
-
-        <SearchFilterBar
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder={t("challenges.searchPlaceholder")}
-          filters={statusFilters}
-          selectedFilter={statusFilter}
-          onFilterChange={setStatusFilter}
+  function renderResults() {
+    if (loadError !== null) {
+      return (
+        <StateNotice
+          kind="error"
+          message={loadError || t("challenges.loadError")}
+          actionLabel={t("common.retry")}
+          onAction={load}
         />
+      );
+    }
 
-        {busy && challenges.length === 0 ? <Skeleton variant="cards" count={6} /> : null}
+    if (!records) {
+      return <StateNotice kind="loading" />;
+    }
 
-        {!busy && challenges.length === 0 ? (
-          <EmptyState
-            title={t("challenges.emptyTitle")}
-            text={t("challenges.emptyText")}
-            action={
-              <button className="btn ghost" type="button" onClick={openCreateModal}>
-                <Icon icon="mdi:plus" width={18} aria-hidden="true" />
-                {t("challenges.createChallenge")}
-              </button>
-            }
+    if (!challenges.length) {
+      return (
+        <StateNotice
+          kind="empty"
+          message={t("challenges.empty")}
+          actionLabel={t("challenges.newChallenge")}
+          onAction={() => setCreateOpen(true)}
+        />
+      );
+    }
+
+    if (!visible.length) {
+      return (
+        <StateNotice
+          kind="empty"
+          message={t("common.noMatches")}
+          actionLabel={t("common.clearFilters")}
+          onAction={clearFilters}
+        />
+      );
+    }
+
+    return (
+      <>
+        {featured ? (
+          <FeaturedChallenge
+            challenge={featured}
+            map={mapsById.get(featured.map_id)}
+            lastDino={lastDinos.get(featured.id)}
+            participants={roster.challengeId === featured.id ? roster.participants : []}
           />
         ) : null}
-
-        {!busy && challenges.length > 0 && visibleChallenges.length === 0 ? (
-          <EmptyState title={t("common.noResults")} text={t("challenges.noResultsText")} />
-        ) : null}
-
-        {!busy || challenges.length > 0 ? (
-          <div className="challenge-card-grid">
-            {visibleChallenges.map((challenge) => (
-              <ChallengeCard
+        {others.length ? (
+          <div className="expeditions">
+            {others.map((challenge) => (
+              <ExpeditionCard
                 key={challenge.id}
                 challenge={challenge}
-                mapName={mapsById.get(challenge.map_id)?.name}
+                map={mapsById.get(challenge.map_id)}
+                lastDino={lastDinos.get(challenge.id)}
               />
             ))}
           </div>
         ) : null}
-      </div>
+      </>
+    );
+  }
 
-      {modalOpen ? (
-        <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && closeCreateModal()}>
-          <div
-            className="challenge-modal"
-            ref={createModalRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-challenge-title"
-            aria-describedby="create-challenge-description"
-            tabIndex={-1}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modal-head">
-              <div>
-                <div className="h1" id="create-challenge-title">{t("challenges.modal.title")}</div>
-                <div className="muted" id="create-challenge-description">{t("challenges.modal.description")}</div>
-              </div>
-              <button className="btn ghost icon-only" onClick={() => setModalOpen(false)} disabled={creating} title={t("common.cancel")} aria-label={t("challenges.modal.close")}>
-                <Icon icon="mdi:close" width={20} aria-hidden="true" />
-              </button>
-            </div>
-
-            <section className="challenge-modal-section">
-            <label className="field-label">
-              <span>{t("challenges.modal.name")}</span>
-              <input
-                value={draft.name}
-                onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
-                placeholder={t("challenges.modal.namePlaceholder")}
-              />
-            </label>
-            </section>
-
-            <div className="challenge-modal-layout">
-              <section className="challenge-modal-section challenge-modal-map-panel">
-                <div className="modal-step-title">{t("challenges.modal.map")}</div>
-                <div className="map-card-grid" role="radiogroup" aria-label={t("challenges.modal.map")}>
-                    {availableMaps.map((map) => (
-                    <button
-                      className={`map-choice-card ${Number(draft.mapId) === map.id ? "selected" : ""}`}
-                      key={map.id}
-                      type="button"
-                      onClick={() => setDraft((prev) => ({ ...prev, mapId: map.id }))}
-                      title={t("challenges.modal.selectMap", { name: map.name })}
-                      aria-label={t("challenges.modal.selectMap", { name: map.name })}
-                      role="radio"
-                      aria-checked={Number(draft.mapId) === map.id}
-                    >
-                      <AssetImage
-                        src={map.image_url}
-                        sources={[getMapImageUrl(map.name)]}
-                        alt={map.name}
-                        fallback={(
-                          <div className="map-card-fallback">
-                            <Icon icon="mdi:map" width={34} aria-hidden="true" />
-                          </div>
-                        )}
-                      />
-                      <div className="map-choice-meta">
-                        <span>{map.name}</span>
-                        <GameBadge game={map.game} className="map-choice-game" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              <div className="challenge-modal-side-panel">
-                <section className="challenge-modal-section">
-                  <div>
-                    <div className="modal-step-title">{t("challenges.modal.game")}</div>
-                  </div>
-                  <div className="game-choice-grid" role="radiogroup" aria-label={t("challenges.modal.game")}>
-                    {gameOptions.map((game) => {
-                      const selected = draft.game === game.value;
-
-                      return (
-                        <button
-                          className={`game-choice-card ${selected ? "selected" : ""}`}
-                          key={game.value}
-                          type="button"
-                          onClick={() => selectGame(game.value)}
-                          title={t("challenges.modal.selectGame", { name: game.label })}
-                          aria-label={t("challenges.modal.selectGame", { name: game.label })}
-                          role="radio"
-                          aria-checked={selected}
-                        >
-                          <AssetImage src={game.icon} alt="" ariaHidden="true" fallback={null} />
-                          <span>{game.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                <section className="challenge-modal-section player-count-card">
-                  <div>
-                    <div className="modal-step-title">{t("challenges.modal.players")}</div>
-                    <div className="muted">{t("challenges.modal.playerHelp", { count: selectedPlayerCount || 0 })}</div>
-                  </div>
-                  <div className="player-count-pill">{selectedPlayerCount}/4</div>
-                </section>
-
-                <section className="challenge-modal-section">
-                  <div className="modal-step-title">{t("challenges.modal.selectedPlayers")}</div>
-                  <div className="player-choice-grid" role="group" aria-label={t("challenges.modal.selectedPlayers")}>
-                    {activePlayers.map((player) => {
-                      const selected = draft.playerIds.includes(player.id);
-                      const disabled = !selected && draft.playerIds.length >= 4;
-                      const playerLabel = selected
-                        ? t("challenges.modal.removePlayer", { name: player.name })
-                        : t("challenges.modal.selectPlayer", { name: player.name });
-
-                      return (
-                        <button
-                          className={`player-choice-card ${selected ? "selected" : ""}`}
-                          key={player.id}
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => togglePlayer(player.id)}
-                          title={playerLabel}
-                          aria-label={playerLabel}
-                          aria-pressed={selected}
-                        >
-                          <PlayerAvatar player={player} className="player-choice-avatar" />
-                          <b>{player.name}</b>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              </div>
-            </div>
-
-            <div className="modal-actions">
-              <button className="btn ghost" onClick={() => setModalOpen(false)} disabled={creating} title={t("common.cancel")} aria-label={t("challenges.modal.close")}>
-                {t("common.cancel")}
-              </button>
-              <button className="btn" onClick={createChallenge} disabled={creating || selectedPlayerCount < 1} title={t("challenges.createChallenge")} aria-label={t("challenges.createChallenge")}>
-                {creating ? t("challenges.modal.creating") : t("challenges.createChallenge")}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </Layout>
+  return (
+    <ExpeditionLayout>
+      <Toolbar
+        title={t("challenges.title")}
+        filters={
+          <OptionGroup
+            className="tabs states"
+            options={filterOptions}
+            value={filter}
+            onChange={setStatusFilter}
+          />
+        }
+        search={searchTerm}
+        searchLabel={t("challenges.searchLabel")}
+        onSearch={setSearchTerm}
+        createLabel={t("challenges.newChallenge")}
+        createDisabled={!records}
+        onCreate={() => setCreateOpen(true)}
+      />
+      <section id="results">{renderResults()}</section>
+      <NewChallengeDialog
+        open={createOpen}
+        maps={records?.maps || []}
+        defaultName={t("challenges.modal.defaultName", { number: challenges.length + 1 })}
+        onClose={() => setCreateOpen(false)}
+      />
+    </ExpeditionLayout>
   );
 }

@@ -8,8 +8,6 @@ export const playerService = {
 
   get: (playerId) => apiRequest(`/players/${playerId}`),
 
-  getStats: (playerId) => apiRequest(`/players/${playerId}/stats`),
-
   create: (data) =>
     apiRequest("/players", {
       method: "POST",

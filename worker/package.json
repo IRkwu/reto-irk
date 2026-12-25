@@ -1,0 +1,15 @@
+{
+  "name": "reto-irk-worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test tests/*.test.mjs",
+    "import-catalog": "node scripts/importCatalog.mjs",
+    "release": "pnpm --dir ../web build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

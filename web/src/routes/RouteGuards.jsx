@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Icon } from "../components/AppIcon/AppIcon.jsx";
 import { useAuth } from "../hooks/useAuth";
+import { useReturnTarget } from "../hooks/useReturnTarget";
 import { useI18n } from "../i18n";
 import "../components/LoadingState/LoadingState.css";
 
@@ -27,13 +28,14 @@ export function RequireAuth() {
 
 export function GuestOnlyRoute() {
   const { isAuthenticated, loading } = useAuth();
+  const returnTarget = useReturnTarget();
 
   if (loading) {
     return null;
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={returnTarget} replace />;
   }
 
   return <Outlet />;
