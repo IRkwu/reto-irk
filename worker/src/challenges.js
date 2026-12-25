@@ -166,7 +166,7 @@ export async function createChallenge({ db, request }) {
   return requireChallenge(db, id);
 }
 
-export async function updateChallenge({ db, request, params: [id] }) {
+export async function updateChallenge({ db, live, request, params: [id] }) {
   const fields = await readBody(request, CHALLENGE_CHANGES, { isPatch: true, isStrict: true });
   const challenge = await requireChallenge(db, id);
   if (challenge.status === "completed" || challenge.status === "cancelled") {
@@ -183,7 +183,11 @@ export async function updateChallenge({ db, request, params: [id] }) {
   if (isStructural) {
     await readRoster(db, challenge, next.map_id, next.player_count);
   }
-  return saveChallenge(db, id, [updateChallengeRow(db, id, fields)]);
+  const updated = await saveChallenge(db, id, [updateChallengeRow(db, id, fields)]);
+  if (Object.keys(fields).length) {
+    live.notifyChallenge(id, "challenge_updated");
+  }
+  return updated;
 }
 
 export async function startChallenge({ db, live, params: [id] }) {
