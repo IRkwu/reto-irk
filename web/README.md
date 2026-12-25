@@ -16,27 +16,14 @@ dinos, mapas y zonas de spawn, además de configurar y visualizar el overlay pú
 
 - Node.js compatible con Vite 7
 - pnpm
-- API de Reto IRk ejecutándose localmente o en una URL accesible
+- La API de [`worker/`](../worker/README.md) ejecutándose en local
 
 ## Instalación
 
 ```powershell
 cd web
 pnpm install
-Copy-Item .env.example .env
 ```
-
-Configura `.env`:
-
-```env
-VITE_API_BASE_URL=http://localhost:8000
-VITE_WS_URL=ws://localhost:8000
-VITE_OVERLAY_REFRESH_MS=3000
-```
-
-`VITE_WS_URL` puede omitirse si el WebSocket usa el mismo host de la API.
-`VITE_OVERLAY_REFRESH_MS` es la frecuencia de respaldo, en milisegundos, con la
-que el overlay se actualiza cuando no hay WebSocket.
 
 ## Desarrollo
 
@@ -46,7 +33,8 @@ pnpm dev
 ```
 
 La aplicación queda disponible normalmente en `http://localhost:5173`.
-Para probar el frontend completo, inicia también la API en `http://localhost:8000`.
+Las peticiones a `/api` se redirigen al Worker en el puerto 8787, así que
+inícialo también como indica [worker/README.md](../worker/README.md).
 
 ## Scripts
 
@@ -124,6 +112,10 @@ Los sonidos de `sounds/` solo se ofrecen si se declaran en `OVERLAY_SOUNDS`,
 en `src/utils/overlaySounds.js`.
 
 ## Autenticación e integración
+
+La web usa `/api` en su misma dirección, sin variables de entorno. El overlay
+recibe los avisos en vivo y además se actualiza cada 30 segundos (cada 10 si se
+corta la conexión).
 
 El token JWT se guarda en `localStorage` y se añade automáticamente a las
 peticiones protegidas mediante `src/services/apiClient.js`. Las rutas públicas
