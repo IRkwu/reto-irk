@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthContext } from "./AuthContextValue";
+import { SESSION_EXPIRED_EVENT } from "../services/apiClient";
 import { getStoredSession, loginRequest, logoutRequest, refreshCurrentUser } from "../services/authService";
 
 export function AuthProvider({ children }) {
@@ -30,6 +31,16 @@ export function AuthProvider({ children }) {
     refreshSession();
   }, [refreshSession]);
 
+  const logout = useCallback(() => {
+    logoutRequest();
+    setSession({ token: null, user: null });
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(SESSION_EXPIRED_EVENT, logout);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, logout);
+  }, [logout]);
+
   const value = useMemo(
     () => ({
       loading,
@@ -41,13 +52,10 @@ export function AuthProvider({ children }) {
         setSession(nextSession);
         return nextSession;
       },
-      logout: () => {
-        logoutRequest();
-        setSession({ token: null, user: null });
-      },
+      logout,
       refreshSession,
     }),
-    [loading, refreshSession, session]
+    [loading, logout, refreshSession, session]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { refreshCurrentUser } from "../services/authService";
 import { openSocket } from "../services/websocketService";
 
-export function useLiveSocket(path, { onMessage, onReconnect } = {}) {
+export function useLiveSocket(path, { onMessage, onReconnect, isPrivate = false } = {}) {
   const handlersRef = useRef({ onMessage, onReconnect });
   const [openPath, setOpenPath] = useState(null);
 
@@ -14,19 +15,28 @@ export function useLiveSocket(path, { onMessage, onReconnect } = {}) {
       return undefined;
     }
 
+    let isOpen = false;
     const socket = openSocket(path, {
+      isPrivate,
       onOpen: ({ again }) => {
+        isOpen = true;
         setOpenPath(path);
         if (again) {
           handlersRef.current.onReconnect?.();
         }
       },
-      onClose: () => setOpenPath(null),
+      onClose: () => {
+        if (isPrivate && !isOpen) {
+          refreshCurrentUser().catch(() => {});
+        }
+        isOpen = false;
+        setOpenPath(null);
+      },
       onMessage: (message) => handlersRef.current.onMessage?.(message),
     });
 
     return () => socket.close();
-  }, [path]);
+  }, [path, isPrivate]);
 
   return Boolean(path) && openPath === path;
 }

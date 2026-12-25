@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { overlayService } from "../services/overlayService";
 import { readNewEvents } from "../utils/overlayFeed.js";
 import { normalizeLayout } from "../utils/overlayLayout.js";
+import { useAuth } from "./useAuth";
 import { useChallengeSocket } from "./useChallengeSocket";
 import { useLiveSocket } from "./useLiveSocket";
 import { useStaleRequestGuard } from "./useStaleRequestGuard";
 
-const OFFLINE_REFRESH_MS = Number(import.meta.env.VITE_OVERLAY_REFRESH_MS || 3000);
+const OFFLINE_REFRESH_MS = 10000;
 const LIVE_REFRESH_MS = 30000;
 
 export function useOverlayFeed({ challengeId, playerId, asEditor = false, onEvents, onTest }) {
@@ -16,6 +17,8 @@ export function useOverlayFeed({ challengeId, playerId, asEditor = false, onEven
   const handlersRef = useRef({ onEvents, onTest });
   const overlayGuard = useStaleRequestGuard();
   const layoutGuard = useStaleRequestGuard();
+  const { isAuthenticated } = useAuth();
+  const canEdit = asEditor && isAuthenticated;
 
   useEffect(() => {
     handlersRef.current = { onEvents, onTest };
@@ -84,11 +87,12 @@ export function useOverlayFeed({ challengeId, playerId, asEditor = false, onEven
     [playerId, receiveLayout]
   );
 
-  const layoutPath = asEditor ? "/ws/overlay-layouts" : `/ws/overlay-layouts/${playerId}`;
+  const layoutPath = canEdit ? "/ws/overlay-layouts" : `/ws/overlay-layouts/${playerId}`;
   const hasChallengeSocket = useChallengeSocket(challengeId, loadOverlay);
   const hasLayoutSocket = useLiveSocket(playerId ? layoutPath : null, {
     onMessage: handleLayoutMessage,
     onReconnect: loadLayout,
+    isPrivate: canEdit,
   });
   const isLive = hasChallengeSocket && (hasLayoutSocket || !playerId);
 

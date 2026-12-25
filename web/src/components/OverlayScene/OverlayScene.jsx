@@ -1,5 +1,4 @@
 import { mapImageOf } from "../../utils/mapImages";
-import { resolveAssetUrl } from "../../services/apiClient";
 import { BLOCKS, FORMATS, STAGE_WIDTH, blockClassName, blockStyle } from "../../utils/overlayLayout.js";
 import { sceneClassName, sceneColors } from "../../utils/overlayLook.js";
 import OverlayBlock from "./OverlayBlocks.jsx";
@@ -21,7 +20,7 @@ export default function OverlayScene({
       ref={sceneRef}
       className={sceneClassName(layout.style)}
       style={{
-        ...sceneColors(layout.theme, resolveAssetUrl(mapImageOf(overlay.map))),
+        ...sceneColors(layout.theme, mapImageOf(overlay.map)),
         width: STAGE_WIDTH,
         height: FORMATS[layout.format],
         ...style,
