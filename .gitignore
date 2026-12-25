@@ -8,3 +8,5 @@ node_modules/
 dist/
 .playwright-mcp
 .pnpm-store/
+.wrangler/
+.dev.vars
