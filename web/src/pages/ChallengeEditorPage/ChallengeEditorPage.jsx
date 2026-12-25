@@ -13,6 +13,9 @@ import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import ZoneChooser from "../../components/Expedition/ZoneChooser.jsx";
 import { useNotifications } from "../../components/Notifications";
 import RouletteDialog from "../../components/Roulette/RouletteDialog.jsx";
+import { useWatchedRoulette } from "../../components/Roulette/useWatchedRoulette.js";
+import WatchedRoulette from "../../components/Roulette/WatchedRoulette.jsx";
+import { createRouletteId } from "../../components/Roulette/watchRoulette.js";
 import { useLatestLoad } from "../../hooks/useLatestLoad";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
@@ -39,6 +42,7 @@ import AssignmentTools from "./AssignmentTools.jsx";
 import RenameDialog from "./RenameDialog.jsx";
 
 const EDITABLE_STATUSES = ["draft", "active"];
+const LIVE_LOAD_DELAY_MS = 250;
 
 function withItem(set, item) {
   return new Set(set).add(item);
@@ -66,8 +70,9 @@ export default function ChallengeEditorPage() {
   const [leaving, setLeaving] = useState(false);
   const [ending, setEnding] = useState(false);
   const [roulette, setRoulette] = useState(null);
-  const [rollingIds, setRollingIds] = useState(() => new Set());
+  const [opening, setOpening] = useState(null);
   const returnFocusRef = useRef(null);
+  const liveLoadRef = useRef(null);
   const { nextRequestId, isCurrentRequest } = useStaleRequestGuard();
 
   const fetchRecord = useCallback(async () => {
@@ -102,6 +107,26 @@ export default function ChallengeEditorPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const loadSoon = useCallback(() => {
+    window.clearTimeout(liveLoadRef.current);
+    liveLoadRef.current = window.setTimeout(load, LIVE_LOAD_DELAY_MS);
+  }, [load]);
+  const { watched, dismiss } = useWatchedRoulette(leaving ? null : challengeId, loadSoon);
+
+  useEffect(() => () => window.clearTimeout(liveLoadRef.current), [loadSoon]);
+
+  const rouletteId = roulette?.id;
+
+  useEffect(
+    () =>
+      rouletteId
+        ? () => {
+            rouletteService.close(challengeId, rouletteId).catch(() => {});
+          }
+        : undefined,
+    [challengeId, rouletteId]
+  );
 
   useEffect(() => {
     nextRequestId();
@@ -150,6 +175,10 @@ export default function ChallengeEditorPage() {
   const chosen = record?.participants.find(
     (participant) => participant.id === chooser?.participantId
   );
+
+  function isOpening(kind, participant) {
+    return opening?.kind === kind && opening.participantId === participant.id;
+  }
 
   function openChooser(kind, participant) {
     setChooser({ kind, participantId: participant.id, trigger: document.activeElement });
@@ -240,13 +269,18 @@ export default function ChallengeEditorPage() {
     }
   }
 
-  async function loadDinoPool(participant, trigger) {
-    setRollingIds((current) => withItem(current, participant.id));
+  async function requestRoulette(kind, participant, trigger) {
+    const mine = { kind, participantId: participant.id };
+    setOpening(mine);
 
     try {
-      return await rouletteService.listDinos(challengeId);
+      return await rouletteService.open(challengeId, {
+        id: createRouletteId(),
+        kind,
+        player_id: participant.id,
+      });
     } finally {
-      flushSync(() => setRollingIds((current) => withoutItem(current, participant.id)));
+      flushSync(() => setOpening((current) => (current === mine ? null : current)));
       restoreFocus(trigger);
     }
   }
@@ -256,43 +290,27 @@ export default function ChallengeEditorPage() {
     const trigger = document.activeElement;
 
     try {
-      const pool =
-        kind === "zone"
-          ? freeZones(activeZones, record.participants, participant.id)
-          : await loadDinoPool(participant, trigger);
+      const opened = await requestRoulette(kind, participant, trigger);
 
-      if (!isCurrentRequest(requestId)) {
-        return;
-      }
-      if (pool.length) {
-        setRoulette({ kind, participant, pool, trigger });
+      if (isCurrentRequest(requestId)) {
+        setRoulette({ ...opened, participant, trigger });
       } else {
-        notifyError(t("editor.noDinosAvailable"));
-        returnFocusRef.current = trigger;
-        await load();
+        rouletteService.close(challengeId, opened.id).catch(() => {});
       }
     } catch (err) {
       if (isCurrentRequest(requestId)) {
         notifyError(err.message || t("roulette.openError"));
+        returnFocusRef.current = trigger;
         await load();
       }
     }
   }
 
   async function rollRoulette() {
-    const { kind, pool } = roulette;
-
-    if (kind === "zone") {
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
+    const { id, kind, participant } = roulette;
 
     try {
-      const { dino } = await rouletteService.roll(challengeId);
-
-      if (!pool.some((item) => item.id === dino.id)) {
-        throw new Error(t("roulette.listChanged"));
-      }
-      return dino;
+      return await rouletteService.roll(challengeId, { id, kind, player_id: participant.id });
     } catch (err) {
       await load();
       throw err;
@@ -477,7 +495,8 @@ export default function ChallengeEditorPage() {
                 allTamed={allTamed}
                 zoneBusy={leaving || savingZoneIds.has(participant.id)}
                 dinoBusy={leaving || pendingDinos.has(participant.id)}
-                dinoRolling={rollingIds.has(participant.id)}
+                zoneRolling={isOpening("zone", participant)}
+                dinoRolling={isOpening("dino", participant)}
                 onChooseZone={() => openChooser("zone", participant)}
                 onAssignDinos={() => openChooser("dinos", participant)}
                 onRollZone={() => openRoulette("zone", participant)}
@@ -489,18 +508,27 @@ export default function ChallengeEditorPage() {
       ) : null}
       {roulette ? (
         <RouletteDialog
-          open
           kind={roulette.kind}
           player={roulette.participant.player}
           map={record.map}
           pool={roulette.pool}
           game={challenge.game}
-          zones={activeZones}
+          zones={roulette.zones}
           participants={record.participants}
           participantId={roulette.participant.id}
           onRoll={rollRoulette}
           onAssign={assignFromRoulette}
           onClose={closeRoulette}
+        />
+      ) : null}
+      {record && watched && !roulette ? (
+        <WatchedRoulette
+          key={watched.id}
+          roulette={watched}
+          participants={record.participants}
+          map={record.map}
+          game={challenge.game}
+          onClose={dismiss}
         />
       ) : null}
       {chosen && chooser.kind === "dinos" ? (

@@ -3,10 +3,10 @@ import { overlayService } from "../services/overlayService";
 import { clearOverlaps, measureBlocks } from "../utils/overlayGeometry.js";
 import { createLayout, normalizeLayout } from "../utils/overlayLayout.js";
 import { createSaveQueue } from "../utils/saveQueue.js";
+import { WINDOW_ID } from "../utils/windowId.js";
 import { useLiveSocket } from "./useLiveSocket";
 
 const HISTORY_LIMIT = 40;
-const WINDOW_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 function layoutBody(layout) {
   return { layout, source: WINDOW_ID };

@@ -9,6 +9,7 @@ export default function AssignmentTools({
   hasAvailableDinos,
   allTamed,
   zoneBusy,
+  zoneRolling,
   dinoBusy,
   dinoRolling,
   onChooseZone,
@@ -55,7 +56,8 @@ export default function AssignmentTools({
             className="square"
             title={allTamedHint ?? t("roulette.zoneTitle")}
             aria-label={t("editor.zoneRouletteOf", names)}
-            disabled={allTamed || !hasFreeZones || zoneBusy}
+            disabled={allTamed || !hasFreeZones || zoneBusy || zoneRolling}
+            aria-busy={zoneRolling}
             onClick={onRollZone}
           >
             <ExpeditionIcon name="dice" />
