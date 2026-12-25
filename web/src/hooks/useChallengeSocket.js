@@ -1,14 +1,16 @@
 import { useCallback } from "react";
 import { useLiveSocket } from "./useLiveSocket";
 
-export function useChallengeSocket(challengeId, onChange) {
+export function useChallengeSocket(challengeId, onChange, onRoulette) {
   const handleMessage = useCallback(
     (message) => {
-      if (message?.type !== "connected") {
+      if (message?.type?.startsWith("roulette_")) {
+        onRoulette?.(message);
+      } else if (message?.type !== "connected") {
         onChange(message);
       }
     },
-    [onChange]
+    [onChange, onRoulette]
   );
   const handleReconnect = useCallback(() => onChange({ type: "reconnected" }), [onChange]);
 

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 
-export function useRoulette({ kind, onRoll, onAssign, onBusyChange }) {
+export function useRoulette({ onRoll, onAssign }) {
   const { t } = useI18n();
   const [spin, setSpin] = useState(null);
+  const [rolledLists, setRolledLists] = useState(null);
   const [phase, setPhase] = useState("ready");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -23,44 +24,42 @@ export function useRoulette({ kind, onRoll, onAssign, onBusyChange }) {
     }
   }, [resetCount]);
 
-  function changePhase(next) {
-    setPhase(next);
-    onBusyChange(["rolling", "assigning"].includes(next));
-  }
-
   async function roll() {
     const again = Boolean(result);
     setError("");
     setResult(null);
-    changePhase("rolling");
+    setPhase("rolling");
     try {
-      setSpin({ [kind]: await onRoll(), again });
+      const { result: item, pool, zones } = await onRoll();
+      setRolledLists({ pool, zones });
+      setSpin({ item, pool, again });
     } catch (err) {
       setError(err.message || t("roulette.rollError"));
       setSpin(null);
       setResetCount((count) => count + 1);
-      changePhase("ready");
+      setPhase("ready");
     }
   }
 
   function land(item) {
     setResult(item);
-    changePhase("landed");
+    setPhase("landed");
   }
 
   async function assign() {
     setError("");
-    changePhase("assigning");
+    setPhase("assigning");
     try {
       await onAssign(result);
     } catch (err) {
       setError(err.message || t("roulette.assignError"));
-      changePhase("landed");
+      setPhase("landed");
     }
   }
 
   return {
     spin,
+    rolledLists,
     phase,
     result,
     error,
