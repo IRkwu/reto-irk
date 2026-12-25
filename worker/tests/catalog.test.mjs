@@ -33,17 +33,18 @@ test("las búsquedas por nombre son parciales, sin distinguir mayúsculas y sin 
 });
 
 test("un dino quitado del mapa queda desactivado y puede volver", async () => {
-  const { call, map, challenge, path } = await createGame();
+  const { call, map, participants, path } = await createGame();
   const { body: dino } = await call("POST", "/dinos", { name: "Yutyrannus" });
-  const names = async () => (await call("GET", `${path}/roulette/dinos`)).body.map(({ name }) => name);
+  const roulette = { id: "prueba", kind: "dino", player_id: participants[0].id };
+  const openRoulette = () => call("POST", `${path}/roulette/open`, roulette);
   const link = `/maps/${map.id}/dinos/${dino.id}`;
   await call("POST", link);
-  assert.deepEqual(await names(), ["Yutyrannus"]);
+  assert.deepEqual((await openRoulette()).body.pool.map(({ name }) => name), ["Yutyrannus"]);
   assert.equal((await call("DELETE", link)).status, 204);
   assert.equal((await call("DELETE", link)).status, 404);
-  assert.deepEqual(await names(), []);
+  assert.equal((await openRoulette()).status, 404);
   await call("POST", link);
-  assert.deepEqual((await call("POST", `/challenges/${challenge.id}/roulette/roll`)).body.dino.name, "Yutyrannus");
+  assert.equal((await call("POST", `${path}/roulette/roll`, roulette)).body.result.name, "Yutyrannus");
 });
 
 test("no se borra lo que usa un reto", async () => {

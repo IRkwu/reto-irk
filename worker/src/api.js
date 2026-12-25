@@ -7,6 +7,7 @@ import * as layouts from "./layouts.js";
 import { getOverlay } from "./overlay.js";
 import * as players from "./players.js";
 import * as roster from "./roster.js";
+import { closeRoulette, openRoulette, rollRoulette } from "./roulette.js";
 import { login, readMe, requireEditor, requireSession } from "./session.js";
 import { findRoom } from "./sockets.js";
 import * as zones from "./zones.js";
@@ -82,8 +83,9 @@ const ROUTES = [
   route("POST", "/challenges/:id/assignments/:id/tame", assignments.tameAssignment),
   route("POST", "/challenges/:id/assignments/:id/untame", assignments.untameAssignment),
 
-  route("GET", "/challenges/:id/roulette/dinos", gameplay.listRouletteDinos),
-  route("POST", "/challenges/:id/roulette/roll", gameplay.rollRoulette),
+  route("POST", "/challenges/:id/roulette/open", openRoulette),
+  route("POST", "/challenges/:id/roulette/roll", rollRoulette),
+  route("POST", "/challenges/:id/roulette/close", closeRoulette),
   route("POST", "/challenges/:id/lives/increase", gameplay.increaseLives),
   route("POST", "/challenges/:id/lives/decrease", gameplay.decreaseLives),
   route("GET", "/challenges/:id/events", gameplay.listEvents),
