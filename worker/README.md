@@ -167,6 +167,7 @@ conservan. Publicar con `pnpm release` la vuelve a encender.
 ## Funcionamiento
 
 - La sesión dura 12 horas.
+- Cambiar `SESSION_KEY` cierra todas las sesiones; cambiar solo la contraseña no.
 - Tras 5 contraseñas incorrectas seguidas, esa conexión espera un minuto.
 - Todo lo que escribe pasa por un Durable Object.
 - OBS recibe los avisos en vivo y además se actualiza cada 30 segundos (cada 10
@@ -182,7 +183,7 @@ Límites diarios del plan gratuito:
 
 ## Catálogo ARK
 
-Los CSV se encuentran en `api/import_data/` y deben estar en UTF-8. Un solo
+Los CSV se encuentran en `worker/catalog/` y deben estar en UTF-8. Un solo
 comando, desde `worker/`, importa y actualiza mapas, dinos, relaciones mapa-dino
 y zonas de spawn:
 
@@ -246,6 +247,7 @@ de un desafío y del OBS de un jugador. El token se obtiene en `/api/auth/token`
 ```text
 worker/
 ├── src/            # API: index.js es la entrada y live.js el Durable Object
+├── catalog/        # CSV de mapas, dinos y zonas de spawn
 ├── scripts/        # importador del catálogo
 ├── tests/          # pruebas con Node
 ├── schema.sql      # tablas de D1
