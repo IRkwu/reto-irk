@@ -6909,15 +6909,21 @@ body:has([data-expedition]) {
 }
 
 :root [data-expedition] .expeditionCard:is(.cancelled,.draft) .landscape,
+:root [data-expedition] .round:is(.cancelled,.draft) .roundCover,
 :root [data-expedition] .runHeading:is(.cancelled,.draft) {
   background: var(--state-scene);
+}
+
+:root [data-expedition] .round:is(.cancelled,.draft) .roundCover .terrain {
+  opacity: .28;
 }
 
 :root [data-expedition] .runHeading:is(.cancelled,.draft) {
   border-color: color-mix(in srgb,var(--state-scene) 78%,#fff);
 }
 
-:root [data-expedition] .expeditionCard:is(.cancelled,.draft) .landscape:after {
+:root [data-expedition] .expeditionCard:is(.cancelled,.draft) .landscape:after,
+:root [data-expedition] .round:is(.cancelled,.draft) .roundCover:after {
   background: linear-gradient(90deg,color-mix(in srgb,var(--state-veil) 96%,transparent),color-mix(in srgb,var(--state-veil) 72%,transparent) 46%,color-mix(in srgb,var(--state-veil) 16%,transparent) 88%),linear-gradient(0deg,color-mix(in srgb,var(--state-veil) 60%,transparent),transparent);
 }
 
