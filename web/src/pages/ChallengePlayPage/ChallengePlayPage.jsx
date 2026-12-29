@@ -335,7 +335,6 @@ export default function ChallengePlayPage() {
               />
             ) : null}
           </div>
-          {active ? <p className="hint">{t("play.tameHint")}</p> : null}
           <HistoryDialog
             open={historyOpen}
             events={activity.events || []}

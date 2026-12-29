@@ -49,7 +49,7 @@ export function parseCsv(content, file) {
   return rows;
 }
 
-export function readRows(folder, { file, columns }) {
+function readRows(folder, { file, columns }) {
   const location = path.join(folder, file);
   if (!existsSync(location)) {
     throw new Error(`Archivo CSV no encontrado: ${location}`);

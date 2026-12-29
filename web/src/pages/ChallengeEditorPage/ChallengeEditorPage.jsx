@@ -479,7 +479,7 @@ export default function ChallengeEditorPage() {
           />
           <div className="runTools">
             <h2>{t("common.players")}</h2>
-            <small>{t(issue ? `editor.issues.${issue}` : "editor.autosave")}</small>
+            {issue ? <small>{t(`editor.issues.${issue}`)}</small> : null}
           </div>
           <Squad
             participants={record.participants}

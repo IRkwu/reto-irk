@@ -54,25 +54,52 @@ formas:
 ## Sonidos
 
 El repositorio **tampoco incluye audios**: ni los rugidos de los dinos ni los
-sonidos de los avisos. Si tienes ARK: Survival Evolved instalado y `ffmpeg` en
-el `PATH`, este comando los saca del juego y los deja como mp3 en
-`web/public/assets/sounds/`. Se ejecuta desde `worker/`:
+sonidos de los avisos. Para usar los tuyos, reúne los mp3 en una carpeta con
+esta forma:
+
+```text
+mis-sonidos/
+├── dino_tameado/
+│   └── Fanfarria.mp3       # sonido de un aviso: el nombre que quieras
+├── reto_completado/
+│   └── Victoria épica.mp3
+└── dinos/
+    ├── dire_bear.mp3       # rugido de un dino: <slug>.mp3
+    └── otros.mp3           # opcional, para los dinos sin rugido
+```
+
+Cada tipo de aviso tiene su carpeta:
+
+| Carpeta | Cuándo suena |
+| --- | --- |
+| `dino_tameado` | Dino tameado |
+| `tameo_deshecho` | Tameo deshecho |
+| `vida_anadida` | Vida añadida |
+| `vida_perdida` | Vida perdida |
+| `reto_completado` | Reto completado |
+| `reto_perdido` | Reto perdido |
+
+En estas carpetas vale cualquier nombre de mp3, y ese nombre es el que se ve en
+la web. En `dinos/`, en cambio, va `<slug>.mp3`: el `<slug>` es el nombre del
+dino en `worker/catalog/dinos.csv`, escrito como el de su imagen (ver "Imágenes"
+en [web/README.md](web/README.md)). Los dinos sin rugido usan `dinos/otros.mp3`
+y, si no existe, no suenan. Los nombres de las carpetas y la extensión `.mp3`
+van en minúsculas.
+
+El comando copia la carpeta a `web/public/assets/sounds/`. Se ejecuta desde
+`worker/`, y una ruta relativa parte de ahí:
 
 | Comando | Qué hace |
 | --- | --- |
-| `pnpm import-sounds --check` | Solo revisa las listas y que existan sus audios |
-| `pnpm import-sounds` | Busca el juego en las bibliotecas de Steam e importa |
-| `pnpm import-sounds "D:\SteamLibrary\steamapps\common\ARK"` | Importa desde esa carpeta |
+| `pnpm import-sounds "D:\mis-sonidos" --check` | Solo revisa la carpeta |
+| `pnpm import-sounds "D:\mis-sonidos"` | Revisa la carpeta y copia sus mp3 |
 
-Las listas son `worker/catalog/dino_sounds.csv` y `alert_sounds.csv`. Para dar
-sonido a un dino, rellena su fila en `dino_sounds.csv` con una ruta dentro de
-`ShooterGame/Content` (con `/` y sin `.uasset`) o con el nombre de un audio
-propio (`.mp3`, `.ogg` o `.wav`) guardado en `worker/catalog/sounds/`, que git
-ignora, y repite la importación. Los dinos sin sonido usan la música de tameo.
-Si vacías la fila de un dino, borra también su mp3 de
-`web/public/assets/sounds/dinos/`: el importador no borra archivos.
+Si hay un archivo o una carpeta que no corresponde, lo nombra y no copia nada. La
+carpeta puede estar incompleta: reemplaza los sonidos que trae y no borra los
+demás. Para quitar un sonido, bórralo de `web/public/assets/sounds/`.
 
-Como las imágenes, los audios van antes de compilar o publicar.
+Como las imágenes, los audios van antes de compilar o publicar: la lista de
+sonidos se arma al compilar.
 
 ## Licencia
 

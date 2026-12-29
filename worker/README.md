@@ -247,7 +247,7 @@ de un desafío y del OBS de un jugador. El token se obtiene en `/api/auth/token`
 ```text
 worker/
 ├── src/            # API: index.js es la entrada y live.js el Durable Object
-├── catalog/        # CSV de mapas, dinos, zonas de spawn y sonidos
+├── catalog/        # CSV de mapas, dinos y zonas de spawn
 ├── scripts/        # importadores del catálogo y de los sonidos
 ├── tests/          # pruebas con Node
 ├── schema.sql      # tablas de D1

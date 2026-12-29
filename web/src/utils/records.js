@@ -127,10 +127,6 @@ export function countShown(rounds, state) {
   return state === "lost" ? new Set(dinoIds).size : dinoIds.length;
 }
 
-export function leftUncounted(challenge, objectives) {
-  return statusOf(challenge) === "cancelled" && objectives.some(({ state }) => state === "void");
-}
-
 export function startIssue(participants, assignments, availableDinoIds) {
   if (participants.some((participant) => !assignmentsOf(assignments, participant.id).length)) {
     return "playersWithoutDinos";

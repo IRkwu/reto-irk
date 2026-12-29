@@ -1,33 +1,41 @@
 import { normalizeDinoName } from "./dinoIcons.js";
 
 export const DINO_ROAR = "roar";
-const ROAR_FALLBACK = "tame_small";
+export const ROAR_FOLDER = "dinos";
+export const SPARE_ROAR = `${ROAR_FOLDER}/otros`;
+const SAMPLE_DINO = "Rex";
 
-export const ALERT_SOUNDS = {
-  dino_tamed: [DINO_ROAR, "tame_small", "tame_mid", "tame_large", "mission_collect", "dodoball_max"],
-  dino_untamed: ["mission_failing", "mission_warning", "war_drum", "menu_error"],
-  life_increased: ["level_up", "attributes", "engram"],
-  life_decreased: ["low_health", "muffled_hit", "life_failing", "life_warning"],
-  challenge_completed: [
-    "objective_completed",
-    "crate_win",
-    "vein_win",
-    "dragon_defeated",
-    "genesis2_completed",
-    "genesis_victory",
-  ],
-  challenge_lost: ["crate_lost", "vein_lost", "genesis2_failed", "genesis_defeat", "dodorex"],
+export const SOUND_FOLDERS = {
+  dino_tamed: "dino_tameado",
+  dino_untamed: "tameo_deshecho",
+  life_increased: "vida_anadida",
+  life_decreased: "vida_perdida",
+  challenge_completed: "reto_completado",
+  challenge_lost: "reto_perdido",
 };
 
-export function soundFilesFor(kind, soundId, dinoName) {
-  if (!ALERT_SOUNDS[kind]?.includes(soundId)) {
-    return [];
-  }
-  if (soundId !== DINO_ROAR) {
-    return [soundId];
-  }
-  const slug = normalizeDinoName(dinoName);
-  return slug ? [`dinos/${slug}`, ROAR_FALLBACK] : [ROAR_FALLBACK];
+function isRoar(file) {
+  return file.startsWith(`${ROAR_FOLDER}/`);
+}
+
+export function soundsOf(kind, files) {
+  const own = files.filter((file) => file.startsWith(`${SOUND_FOLDERS[kind]}/`));
+  return kind === "dino_tamed" && files.some(isRoar) ? [DINO_ROAR, ...own] : own;
+}
+
+export function soundTitle(soundId) {
+  return soundId.slice(soundId.indexOf("/") + 1);
+}
+
+export function soundFileFor(soundId, dinoName, files) {
+  const candidates =
+    soundId === DINO_ROAR ? [`${ROAR_FOLDER}/${normalizeDinoName(dinoName)}`, SPARE_ROAR] : [soundId];
+  return candidates.find((file) => files.includes(file)) ?? null;
+}
+
+export function sampleFileFor(soundId, files) {
+  const file = soundFileFor(soundId, SAMPLE_DINO, files);
+  return file ?? (soundId === DINO_ROAR ? (files.find(isRoar) ?? null) : null);
 }
 
 const loaded = new Map();
@@ -36,7 +44,7 @@ let audio = null;
 function load(file) {
   audio ??= new AudioContext();
   if (!loaded.has(file)) {
-    const request = fetch(`/assets/sounds/${file}.mp3`)
+    const request = fetch(encodeURI(`/assets/sounds/${file}.mp3`).replace(/#/g, "%23"))
       .then((response) => {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
@@ -50,20 +58,15 @@ function load(file) {
   return loaded.get(file);
 }
 
-function loadFirst([file, ...rest]) {
-  return rest.length ? load(file).catch(() => loadFirst(rest)) : load(file);
-}
-
-export function playOverlaySound(kind, soundId, volume, dinoName) {
-  const files = soundFilesFor(kind, soundId, dinoName);
-  if (!files.length) {
+export function playOverlaySound(file, volume) {
+  if (file === null) {
     return () => {};
   }
 
   let source = null;
   let stopped = false;
 
-  loadFirst(files)
+  load(file)
     .then((buffer) => {
       if (stopped) {
         return;

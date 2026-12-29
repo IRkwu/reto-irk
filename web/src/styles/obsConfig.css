@@ -829,6 +829,7 @@
   margin: 0;
   font-size: 13px;
   color: var(--dim);
+  overflow-wrap: anywhere;
 }
 
 [data-expedition] .soundKinds [aria-pressed=true] b {
@@ -851,6 +852,7 @@
   min-height: 44px;
   padding: 0 12px 0 46px;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 [data-expedition] .soundMenu .choices .soundPlay {

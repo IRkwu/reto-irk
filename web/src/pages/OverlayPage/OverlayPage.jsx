@@ -12,7 +12,8 @@ import { soundFor, soundKindOf, tamedDinoOf } from "../../utils/overlayFeed.js";
 import { clearOverlaps, fitStage, measureBlocks } from "../../utils/overlayGeometry.js";
 import { createLayout } from "../../utils/overlayLayout.js";
 import { sampleEvents } from "../../utils/overlaySamples.js";
-import { playOverlaySound } from "../../utils/overlaySounds.js";
+import { playOverlaySound, soundFileFor } from "../../utils/overlaySounds.js";
+import { SOUND_FILES } from "../../utils/soundFiles.js";
 import "./OverlayPage.css";
 
 const IDLE_MS = 2500;
@@ -79,7 +80,8 @@ export default function OverlayPage() {
       const own = layoutRef.current.blocks.alerts;
       show(events, own);
       if (!isPreview) {
-        playOverlaySound(soundKind, soundFor(soundKind, own), own.volume, tamedDinoOf(events));
+        const soundId = soundFor(soundKind, own, SOUND_FILES);
+        playOverlaySound(soundFileFor(soundId, tamedDinoOf(events), SOUND_FILES), own.volume);
       }
     },
     [isPreview, show]
@@ -94,7 +96,7 @@ export default function OverlayPage() {
     [announce]
   );
   const handleEvents = useCallback(
-    (events) => announce(events, soundKindOf(events, layoutRef.current.blocks.alerts)),
+    (events) => announce(events, soundKindOf(events, layoutRef.current.blocks.alerts, SOUND_FILES)),
     [announce]
   );
 

@@ -9,7 +9,7 @@ import TamingSplit from "../../components/Expedition/TamingSplit.jsx";
 import { useI18n } from "../../i18n";
 import { countLabel } from "../../utils/countLabel.js";
 import { bannerOf } from "../../utils/playerBanner.js";
-import { leftUncounted, playerStats } from "../../utils/records.js";
+import { playerStats } from "../../utils/records.js";
 
 const COUNTS = [
   { state: "tamed", oneKey: "playersPage.oneTamed", manyKey: "playersPage.manyTamed" },
@@ -19,11 +19,7 @@ const COUNTS = [
 
 function TamingProgress({ stats }) {
   const { t } = useI18n();
-  const { history, percent } = stats;
-
-  if (!history.length) {
-    return <p className="muted noGames">{t("playersPage.noGames")}</p>;
-  }
+  const { percent } = stats;
 
   return (
     <>
@@ -51,9 +47,6 @@ function PlayerSummary({ playerId, records, selectedRecord }) {
   return (
     <>
       <TamingProgress stats={stats} />
-      {selectedRecord && leftUncounted(selectedRecord.challenge, stats.objectives) ? (
-        <p className="voidNote">{t("playersPage.voidNote")}</p>
-      ) : null}
       {selectedRecord ? (
         <Tames assignments={stats.objectives} />
       ) : (

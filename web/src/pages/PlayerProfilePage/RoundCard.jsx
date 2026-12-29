@@ -4,7 +4,7 @@ import MapPicture from "../../components/Expedition/MapPicture.jsx";
 import Tames from "../../components/Expedition/Tames.jsx";
 import { useI18n } from "../../i18n";
 import { countLabel } from "../../utils/countLabel.js";
-import { leftUncounted, progressOf, statusOf, TAMING_STATES } from "../../utils/records.js";
+import { progressOf, statusOf, TAMING_STATES } from "../../utils/records.js";
 
 const METER_ORDER = [...TAMING_STATES, "void"];
 
@@ -41,9 +41,6 @@ export default function RoundCard({ challenge, map, objectives, shown }) {
             <i key={index} className={`${state}Tone`} />
           ))}
         </div>
-        {leftUncounted(challenge, objectives) ? (
-          <p className="voidNote">{t("playersPage.voidNote")}</p>
-        ) : null}
         <Tames assignments={shown} />
       </div>
     </article>

@@ -10,7 +10,22 @@ import {
   turnAt,
 } from "../src/utils/overlayFeed.js";
 import { createLayout } from "../src/utils/overlayLayout.js";
-import { DINO_ROAR, soundFilesFor } from "../src/utils/overlaySounds.js";
+import {
+  DINO_ROAR,
+  sampleFileFor,
+  soundFileFor,
+  soundsOf,
+  soundTitle,
+} from "../src/utils/overlaySounds.js";
+
+const FILES = [
+  "dino_tameado/Fanfarria",
+  "vida_perdida/Golpe",
+  "reto_completado/Victoria épica",
+  "reto_perdido/Derrota",
+  "dinos/dire_bear",
+  "dinos/otros",
+];
 
 const overlay = {
   players: [
@@ -71,37 +86,66 @@ const withSounds = (sounds) => {
 };
 
 test("el final suena en lugar del último tameo o la última vida", () => {
-  const own = withSounds({ dino_tamed: "steel", life_decreased: "low_health", challenge_completed: "win", challenge_lost: "defeat" });
+  const own = withSounds({
+    dino_tamed: "dino_tameado/Fanfarria",
+    life_decreased: "vida_perdida/Golpe",
+    challenge_completed: "reto_completado/Victoria épica",
+    challenge_lost: "reto_perdido/Derrota",
+  });
   const won = [event(1, "dino_tamed"), event(2, "challenge_completed")];
   const lost = [event(1, "life_decreased", { lives_after: 0 }), event(2, "challenge_cancelled", { lives_after: 0 })];
-  assert.equal(soundKindOf(won, own), "challenge_completed");
-  assert.equal(soundKindOf(lost, own), "challenge_lost");
-  assert.equal(soundKindOf([event(1, "dino_untamed", { lives_after: 0 })], own), "challenge_lost");
-  const plain = withSounds({ dino_tamed: "steel", life_decreased: "low_health" });
-  assert.equal(soundKindOf(won, plain), "dino_tamed");
-  assert.equal(soundKindOf(lost, plain), "life_decreased");
-  assert.equal(soundKindOf([event(1, "life_decreased"), event(2, "dino_tamed")], own), "dino_tamed");
-  assert.equal(soundKindOf([], own), null);
+  assert.equal(soundKindOf(won, own, FILES), "challenge_completed");
+  assert.equal(soundKindOf(lost, own, FILES), "challenge_lost");
+  assert.equal(soundKindOf([event(1, "dino_untamed", { lives_after: 0 })], own, FILES), "challenge_lost");
+  const plain = withSounds({ dino_tamed: "dino_tameado/Fanfarria", life_decreased: "vida_perdida/Golpe" });
+  assert.equal(soundKindOf(won, plain, FILES), "dino_tamed");
+  assert.equal(soundKindOf(lost, plain, FILES), "life_decreased");
+  assert.equal(soundKindOf([event(1, "life_decreased"), event(2, "dino_tamed")], own, FILES), "dino_tamed");
+  assert.equal(soundKindOf([], own, FILES), null);
+  const deleted = withSounds({
+    dino_tamed: "dino_tameado/Fanfarria",
+    challenge_completed: "reto_completado/Borrado",
+  });
+  assert.equal(soundKindOf(won, deleted, FILES), "dino_tamed");
 });
 
 test("los sonidos no dependen de que se vea el aviso", () => {
-  const own = withSounds({ dino_tamed: "steel" });
-  assert.equal(soundFor("dino_tamed", { ...own, visible: false, kinds: { ...own.kinds, dino_tamed: false } }), "steel");
-  assert.equal(soundFor("dino_tamed", { ...own, sound: false }), "none");
-  assert.equal(soundFor("dino_untamed", own), "none");
-  assert.equal(soundFor(null, own), "none");
-});
-
-test("el rugido usa el dino tameado y si falta la música de tameo", () => {
-  assert.deepEqual(soundFilesFor("dino_tamed", DINO_ROAR, "Dire Bear"), ["dinos/dire_bear", "tame_small"]);
-  assert.deepEqual(soundFilesFor("dino_tamed", DINO_ROAR, null), ["tame_small"]);
-  assert.deepEqual(soundFilesFor("life_increased", "engram"), ["engram"]);
+  const own = withSounds({ dino_tamed: "dino_tameado/Fanfarria" });
+  const hidden = { ...own, visible: false, kinds: { ...own.kinds, dino_tamed: false } };
+  assert.equal(soundFor("dino_tamed", hidden, FILES), "dino_tameado/Fanfarria");
+  assert.equal(soundFor("dino_tamed", { ...own, sound: false }, FILES), "none");
+  assert.equal(soundFor("dino_untamed", own, FILES), "none");
+  assert.equal(soundFor(null, own, FILES), "none");
 });
 
 test("un sonido que el aviso no ofrece no suena", () => {
-  assert.deepEqual(soundFilesFor("dino_untamed", DINO_ROAR, "Rex"), []);
-  assert.deepEqual(soundFilesFor("dino_tamed", "none", "Rex"), []);
-  assert.deepEqual(soundFilesFor("dino_tamed", "steel", "Rex"), []);
+  const chosen = (kind, soundId) => soundFor(kind, withSounds({ [kind]: soundId }), FILES);
+  assert.equal(chosen("dino_tamed", DINO_ROAR), DINO_ROAR);
+  assert.equal(chosen("dino_tamed", "dino_tameado/Borrado"), "none");
+  assert.equal(chosen("dino_tamed", "vida_perdida/Golpe"), "none");
+  assert.equal(chosen("dino_untamed", DINO_ROAR), "none");
+});
+
+test("cada aviso ofrece los sonidos de su carpeta", () => {
+  assert.deepEqual(soundsOf("dino_tamed", FILES), [DINO_ROAR, "dino_tameado/Fanfarria"]);
+  assert.deepEqual(soundsOf("dino_tamed", ["dino_tameado/Fanfarria"]), ["dino_tameado/Fanfarria"]);
+  assert.deepEqual(soundsOf("life_increased", FILES), []);
+});
+
+test("el rugido usa el del dino tameado y si falta el de reserva", () => {
+  assert.equal(soundFileFor(DINO_ROAR, "Dire Bear", FILES), "dinos/dire_bear");
+  assert.equal(soundFileFor(DINO_ROAR, "Rex", FILES), "dinos/otros");
+  assert.equal(soundFileFor(DINO_ROAR, "Rex", ["dinos/dire_bear"]), null);
+  assert.equal(soundFileFor("none", "Rex", FILES), null);
+});
+
+test("la prueba del rugido usa cualquiera que exista", () => {
+  assert.equal(sampleFileFor(DINO_ROAR, ["dinos/dire_bear"]), "dinos/dire_bear");
+  assert.equal(sampleFileFor("none", FILES), null);
+});
+
+test("el nombre de un sonido es el de su archivo", () => {
+  assert.equal(soundTitle("reto_completado/Victoria épica"), "Victoria épica");
 });
 
 test("el rugido es el del último dino tameado", () => {

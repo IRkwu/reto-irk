@@ -28,7 +28,7 @@ export default function NotFoundNotice({ title, text, to, icon, linkLabel }) {
   const navigate = useNavigate();
 
   return (
-    <Blank className="lost" heading="h1" title={title} text={text} art={<OffMap />}>
+    <Blank className="offTrail" heading="h1" title={title} text={text} art={<OffMap />}>
       <Link to={to} className="primary">
         <ExpeditionIcon name={icon} /> {linkLabel}
       </Link>

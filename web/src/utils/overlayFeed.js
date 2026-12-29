@@ -1,4 +1,5 @@
 import { ALERT_KINDS } from "./overlayLayout.js";
+import { soundsOf } from "./overlaySounds.js";
 
 export const FRESH_SECONDS = 20;
 const LIFE_LOSS_EVENTS = ["life_decreased", "dino_untamed"];
@@ -53,11 +54,12 @@ export function tamedDinoOf(events) {
   return events.filter((event) => event.event_type === "dino_tamed").at(-1)?.dino_name ?? null;
 }
 
-export function soundFor(kind, own) {
-  return (own.sound && own.sounds[kind]) || "none";
+export function soundFor(kind, own, files) {
+  const soundId = own.sounds[kind];
+  return own.sound && soundsOf(kind, files).includes(soundId) ? soundId : "none";
 }
 
-export function soundKindOf(events, own) {
+export function soundKindOf(events, own, files) {
   const hasWon = events.some((event) => event.event_type === "challenge_completed");
   const hasLost = events.some(
     (event) => LIFE_LOSS_EVENTS.includes(event.event_type) && event.lives_after === 0
@@ -70,5 +72,5 @@ export function soundKindOf(events, own) {
       .filter((type) => ALERT_KINDS.includes(type))
       .slice(-1),
   ];
-  return kinds.find((kind) => soundFor(kind, own) !== "none") ?? null;
+  return kinds.find((kind) => soundFor(kind, own, files) !== "none") ?? null;
 }

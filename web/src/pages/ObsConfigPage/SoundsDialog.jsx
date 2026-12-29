@@ -4,21 +4,24 @@ import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import Stepper from "../../components/Expedition/Stepper.jsx";
 import { useI18n } from "../../i18n";
+import { soundFor } from "../../utils/overlayFeed.js";
 import { SOUND_KINDS, stepValue } from "../../utils/overlayLayout.js";
-import { ALERT_SOUNDS, playOverlaySound } from "../../utils/overlaySounds.js";
+import { DINO_ROAR, playOverlaySound, sampleFileFor, soundsOf, soundTitle } from "../../utils/overlaySounds.js";
+import { SOUND_FILES } from "../../utils/soundFiles.js";
 import { percent } from "./obsOptions.js";
-
-const SAMPLE_DINO = "Rex";
 
 export default function SoundsDialog({ own, isConnected, onChange, onTest, onClose }) {
   const { t } = useI18n();
   const [kind, setKind] = useState(SOUND_KINDS[0]);
   const firstKindRef = useRef(null);
   const stopRef = useRef(() => {});
-  const soundOf = (alertKind) =>
-    ALERT_SOUNDS[alertKind].includes(own.sounds[alertKind]) ? own.sounds[alertKind] : "none";
-  const soundName = (id) => (id === "none" ? t("obsConfig.noSound") : t(`obsConfig.sounds.${id}`));
-  const soundId = soundOf(kind);
+  const soundName = (id) => {
+    if (id === "none") {
+      return t("obsConfig.noSound");
+    }
+    return id === DINO_ROAR ? t("obsConfig.roar") : soundTitle(id);
+  };
+  const soundId = soundFor(kind, own, SOUND_FILES);
   const canTest = isConnected && soundId !== "none";
 
   useEffect(() => {
@@ -28,7 +31,7 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
 
   function play(nextId, volume) {
     stopRef.current();
-    stopRef.current = playOverlaySound(kind, nextId, volume, SAMPLE_DINO);
+    stopRef.current = playOverlaySound(sampleFileFor(nextId, SOUND_FILES), volume);
   }
 
   function selectKind(nextKind) {
@@ -64,7 +67,7 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
           content: (
             <>
               <b>{t(`overlay.kinds.${id}`)}</b>
-              <small>{soundName(soundOf(id))}</small>
+              <small>{soundName(soundFor(id, own, SOUND_FILES))}</small>
             </>
           ),
         }))}
@@ -72,7 +75,7 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
         onChange={selectKind}
       />
       <div className="choices" role="group" aria-label={t("obsConfig.sound")}>
-        {ALERT_SOUNDS[kind].map((id) => (
+        {soundsOf(kind, SOUND_FILES).map((id) => (
           <div key={id} className="soundChoice">
             <button
               type="button"

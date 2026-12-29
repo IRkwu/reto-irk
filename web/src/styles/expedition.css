@@ -198,8 +198,7 @@
   font-weight: 900;
 }
 
-[data-expedition] .brand b,
-[data-expedition] .brand svg {
+[data-expedition] .brand b {
   color: var(--moss);
 }
 
@@ -441,8 +440,8 @@
 [data-expedition] .beast {
   position: absolute;
   width: 49%;
-  height: 124%;
-  object-position: 50% 0;
+  height: 92%;
+  object-position: center;
   right: 1%;
   top: 4%;
   z-index: 1;
@@ -966,9 +965,7 @@
   }
 
   [data-expedition] .beast {
-    right: -4%;
     width: 45%;
-    object-position: center;
   }
 
   [data-expedition] .hero {
@@ -1020,11 +1017,6 @@
 
   [data-expedition] .brand {
     font-size: 19px;
-    gap: 6px;
-  }
-
-  [data-expedition] .brand svg {
-    width: 29px;
   }
 
   [data-expedition] .tools,
@@ -1606,7 +1598,6 @@
 
 [data-expedition] .survivors {
   grid-template-columns: repeat(3,minmax(0,1fr));
-  align-items: start;
 }
 
 [data-expedition] .survivor,
@@ -1779,16 +1770,6 @@
 [data-expedition] .survivor .lostRow dd,
 [data-expedition] .career .lostRow dd {
   color: var(--rose);
-}
-
-[data-expedition] .voidNote {
-  color: var(--dim);
-  font-size: 14px;
-  margin: -6px 0 14px;
-}
-
-[data-expedition] .summaryStats .voidNote {
-  margin: var(--gap) 0 0;
 }
 
 [data-expedition] .profileActions {
@@ -3086,11 +3067,6 @@
 
   [data-expedition] .hero .meta {
     margin-bottom: 14px;
-  }
-
-  [data-expedition] .heroArt .beast {
-    height: 105%;
-    top: -6%;
   }
 
   [data-expedition] .tabs button {
@@ -5939,7 +5915,6 @@
 [data-expedition] .gate .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 44px;
   font-size: 24px;
 }
@@ -7960,11 +7935,11 @@ body:has([data-expedition]) {
   height: 64%;
 }
 
-[data-expedition] .lost {
+[data-expedition] .offTrail {
   min-height: calc(100dvh - 168px);
 }
 
-[data-expedition] .lost .blankText {
+[data-expedition] .offTrail .blankText {
   max-width: 410px;
 }
 
@@ -8061,7 +8036,7 @@ body:has([data-expedition]) {
     right: -5%;
   }
 
-  [data-expedition] .lost .blankText {
+  [data-expedition] .offTrail .blankText {
     max-width: 320px;
   }
 }
@@ -8074,7 +8049,7 @@ body:has([data-expedition]) {
 
 @media (max-width:820px) {
   [data-expedition] .blank,
-  [data-expedition] .lost {
+  [data-expedition] .offTrail {
     min-height: 0;
     align-items: start;
   }
@@ -8117,7 +8092,7 @@ body:has([data-expedition]) {
   }
 
   [data-expedition] .blankText,
-  [data-expedition] .lost .blankText {
+  [data-expedition] .offTrail .blankText {
     max-width: 520px;
     margin: 14px auto 0;
     text-align: center;
