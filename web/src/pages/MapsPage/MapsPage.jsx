@@ -15,8 +15,10 @@ import {
 } from "../../services/catalogRelations.js";
 import { mapService } from "../../services/mapService";
 import { countLabel, mapCountsLabel } from "../../utils/countLabel.js";
+import { GAME_LABELS, gameFilterFrom, WIDEST_GAME } from "../../utils/gameLabels";
 import { byName, listAll, matchesText } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
+import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
 import MapDetail from "./MapDetail.jsx";
 import MapDialog from "./MapDialog.jsx";
 
@@ -27,7 +29,7 @@ const fetchMaps = async () => (await listAll(mapService.list)).sort(byName);
 const noop = () => {};
 
 function matchesFilters(map, search, gameFilter) {
-  return matchesText(map.name, search) && (!gameFilter || map.game === gameFilter);
+  return matchesText(map.name, search) && isAvailableInGame(gameFilter, map.game);
 }
 
 function revealChosen(list) {
@@ -49,11 +51,17 @@ function revealChosen(list) {
 export default function MapsPage() {
   const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
+  const linkedId = searchParams.get("map");
+  const linkedGame = searchParams.get("game");
   const [storedFilters] = useState(() =>
     getStoredPageFilters("maps", { search: "", gameFilter: "" })
   );
   const [search, setSearch] = useState(storedFilters.search);
-  const [gameFilter, setGameFilter] = useState(storedFilters.gameFilter);
+  const [gameFilter, setGameFilter] = useState(() =>
+    gameFilterFrom(
+      Object.hasOwn(GAME_LABELS, linkedGame) ? linkedGame : storedFilters.gameFilter
+    )
+  );
   const [maps, setMaps] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [relations, setRelations] = useState(() => new Map());
@@ -65,7 +73,6 @@ export default function MapsPage() {
   const relationsRef = useRef(relations);
   const reloadsRef = useRef(new Map());
   const linkCheckedRef = useRef(false);
-  const linkedId = searchParams.get("map");
 
   const visible = useMemo(
     () => (maps || []).filter((map) => matchesFilters(map, search, gameFilter)),
@@ -113,15 +120,35 @@ export default function MapsPage() {
   }, [maps, loadRelations]);
 
   useEffect(() => {
+    if (linkedGame === null) {
+      return;
+    }
+
+    setSearchParams(
+      (current) => {
+        current.delete("game");
+        return current;
+      },
+      { replace: true }
+    );
+  }, [linkedGame, setSearchParams]);
+
+  useEffect(() => {
     if (!maps || linkCheckedRef.current) {
       return;
     }
 
     linkCheckedRef.current = true;
     const linked = maps.find((map) => String(map.id) === linkedId);
-    if (linked && !matchesFilters(linked, search, gameFilter)) {
+    if (!linked) {
+      return;
+    }
+
+    if (!matchesText(linked.name, search)) {
       setSearch("");
-      setGameFilter("");
+    }
+    if (!isAvailableInGame(gameFilter, linked.game)) {
+      setGameFilter(WIDEST_GAME);
     }
   }, [maps, linkedId, search, gameFilter]);
 
@@ -158,7 +185,7 @@ export default function MapsPage() {
 
   function clearFilters() {
     setSearch("");
-    setGameFilter("");
+    setGameFilter(WIDEST_GAME);
   }
 
   function retryMaps() {
@@ -188,8 +215,8 @@ export default function MapsPage() {
     if (!matchesText(saved.name, search)) {
       setSearch("");
     }
-    if (gameFilter && saved.game !== gameFilter) {
-      setGameFilter("");
+    if (!isAvailableInGame(gameFilter, saved.game)) {
+      setGameFilter(WIDEST_GAME);
     }
     selectMap(saved.id);
     savedIdRef.current = saved.id;
@@ -244,7 +271,14 @@ export default function MapsPage() {
           <MapPicture map={map} className="thumb" loading="lazy" />
           <span>
             <strong>{map.name}</strong>
-            <small>{loaded ? mapCountsLabel(t, loaded) : null}</small>
+            <small>
+              {loaded
+                ? mapCountsLabel(t, {
+                    zones: loaded.zones,
+                    dinos: itemsInGame(loaded.dinos, gameFilter),
+                  })
+                : null}
+            </small>
           </span>
         </button>
         <EditButton
@@ -301,6 +335,7 @@ export default function MapsPage() {
         <MapDetail
           key={selected.id}
           map={selected}
+          game={gameFilter}
           relations={relations.get(selected.id)}
           view={view}
           onViewChange={setView}

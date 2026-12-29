@@ -24,6 +24,10 @@ export function isAvailableInGame(challengeGame, itemGame) {
   return challengeGame === "ark_survival_ascended" || itemGame === "ark_survival_evolved";
 }
 
+export function itemsInGame(items, game) {
+  return items.filter((item) => isAvailableInGame(game, item.game));
+}
+
 export function isPlayed({ status, started_at: startedAt }) {
   return (
     status === "active" || status === "completed" || (status === "cancelled" && Boolean(startedAt))

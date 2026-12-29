@@ -3,12 +3,14 @@ import { test } from "node:test";
 import {
   isAvailableInGame,
   isPlayed,
+  itemsInGame,
   latestTame,
   pendingRounds,
   playerStats,
   progressOf,
   startIssue,
 } from "../src/utils/records.js";
+import { gameFilterFrom } from "../src/utils/gameLabels.js";
 
 const assignment = (id, player_id, dino_id, tamed_at = null) => ({
   id, player_id, dino_id, is_tamed: Boolean(tamed_at), tamed_at,
@@ -94,6 +96,21 @@ test("Evolved solo admite contenido de Evolved y Ascended admite las dos edicion
   assert.equal(isAvailableInGame(evolved, ascended), false);
   assert.equal(isAvailableInGame(ascended, evolved), true);
   assert.equal(isAvailableInGame(ascended, ascended), true);
+});
+
+test("Evolved deja solo lo de Evolved y Ascended lo deja todo", () => {
+  const items = [
+    { id: 1, game: "ark_survival_evolved" },
+    { id: 2, game: "ark_survival_ascended" },
+  ];
+  assert.deepEqual(itemsInGame(items, "ark_survival_evolved").map((item) => item.id), [1]);
+  assert.deepEqual(itemsInGame(items, "ark_survival_ascended").map((item) => item.id), [1, 2]);
+});
+
+test("un filtro guardado que ya no existe pasa a Ascended", () => {
+  assert.equal(gameFilterFrom("ark_survival_evolved"), "ark_survival_evolved");
+  assert.equal(gameFilterFrom(""), "ark_survival_ascended");
+  assert.equal(gameFilterFrom(undefined), "ark_survival_ascended");
 });
 
 test("solo pendientes deja los retos activos con dinos sin tamear", () => {

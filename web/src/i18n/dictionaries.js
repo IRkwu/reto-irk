@@ -312,7 +312,6 @@ export const dictionaries = {
       addDinosTo: "Añadir a {map}",
       noMapDinos: "Este mapa aún no tiene dinos.",
       noDinoMatches: "Sin coincidencias en este mapa.",
-      dinoGame: "Juego de los dinos",
       onlyAscended: "Solo Ascended",
       formCreateTitle: "Nuevo mapa",
       formEditTitle: "Editar mapa",
@@ -428,11 +427,6 @@ export const dictionaries = {
       noRounds: "Todavía no hay retos con dinos asignados.",
       notFound: "No encontramos ese jugador.",
       loadError: "No se pudo cargar el jugador",
-    },
-    filters: {
-      games: {
-        all: "Todos",
-      },
     },
     overlay: {
       hp: "HP",
@@ -968,7 +962,6 @@ export const dictionaries = {
       addDinosTo: "Add to {map}",
       noMapDinos: "This map has no dinos yet.",
       noDinoMatches: "No matches in this map.",
-      dinoGame: "Dino game",
       onlyAscended: "Ascended only",
       formCreateTitle: "New map",
       formEditTitle: "Edit map",
@@ -1084,11 +1077,6 @@ export const dictionaries = {
       noRounds: "There are no challenges with assigned dinos yet.",
       notFound: "We couldn't find that player.",
       loadError: "Could not load the player",
-    },
-    filters: {
-      games: {
-        all: "All",
-      },
     },
     overlay: {
       hp: "HP",

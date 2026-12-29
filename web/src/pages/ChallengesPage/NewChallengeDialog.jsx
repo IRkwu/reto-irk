@@ -16,7 +16,7 @@ import {
 import { playerService } from "../../services/playerService";
 import { countLabel, mapCountsLabel } from "../../utils/countLabel.js";
 import { byName, listAll } from "../../utils/listing.js";
-import { isAvailableInGame } from "../../utils/records.js";
+import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
 
 const MAX_PLAYERS = 4;
 
@@ -84,7 +84,7 @@ function NewRunDialog({ maps, defaultName, onClose }) {
     return loaded
       ? mapCountsLabel(t, {
           zones: loaded.zones,
-          dinos: loaded.dinos.filter((dino) => isAvailableInGame(game, dino.game)),
+          dinos: itemsInGame(loaded.dinos, game),
         })
       : null;
   }

@@ -1285,7 +1285,6 @@
 }
 
 [data-expedition] .meta,
-[data-expedition] .speciesGame,
 [data-expedition] .portrait small,
 [data-expedition] .urlrow,
 [data-expedition] .preview {
@@ -2443,15 +2442,6 @@
   font-size: 23px;
 }
 
-[data-expedition] .key .speciesGame {
-  margin: -10px 0 14px;
-}
-
-[data-expedition] .speciesGame {
-  font-size: 14px;
-  color: var(--dim);
-}
-
 [data-expedition] .bestiary {
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(315px,30%);
@@ -2603,10 +2593,6 @@
 
 [data-expedition] dialog .facts .person {
   float: right;
-}
-
-[data-expedition] dialog .speciesGame {
-  min-height: 44px;
 }
 
 [data-expedition] .expeditions {
@@ -3383,7 +3369,7 @@
   font-size: 26px;
 }
 
-[data-expedition] .mapHeading .speciesGame {
+[data-expedition] .mapHeading .editions {
   margin-top: 4px;
 }
 
@@ -3451,6 +3437,21 @@
 
 [data-expedition] .faunaTools .primary {
   flex: none;
+}
+
+[data-expedition] .faunaTools .check {
+  flex: none;
+}
+
+@container (max-width:560px) {
+  [data-expedition] .faunaTools {
+    flex-wrap: wrap;
+  }
+
+  [data-expedition] .faunaTools .check {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 [data-expedition] .faunaGrid li {
@@ -3569,6 +3570,18 @@
 [data-density="compact"] [data-expedition] .faunaGrid img {
   width: 50px;
   height: 50px;
+}
+
+[data-expedition] .faunaGrid .exclusive {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+}
+
+[data-expedition] .faunaGrid .exclusive img {
+  width: 22px;
+  height: 22px;
 }
 
 @media (max-width:1150px) {
@@ -6995,18 +7008,6 @@ body:has([data-expedition]) {
   [data-expedition] .survivors.byRun:is(.size1,.size2,.size3,.size4) {
     grid-template-columns: minmax(0,1fr);
   }
-}
-
-[data-expedition] .faunaGames {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 0 12px;
-}
-
-[data-expedition] .faunaGames button small {
-  margin: 0;
-  color: inherit;
-  opacity: .75;
 }
 
 [data-expedition] .lastCatch.untame .catchArt {
