@@ -8,12 +8,15 @@ import EditButton from "../../components/Expedition/EditButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
+import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import PlayerDialog from "../../components/Expedition/PlayerDialog.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useChallengeRecords } from "../../hooks/useChallengeRecords.js";
 import { useLatestLoad } from "../../hooks/useLatestLoad.js";
 import { useI18n } from "../../i18n";
 import { playerService } from "../../services/playerService";
+import { isMissing } from "../../utils/apiErrors.js";
 import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
 import { bannerOf } from "../../utils/playerBanner.js";
@@ -173,8 +176,12 @@ function PlayerProfile({ playerId }) {
     }
 
     if (!rounds.length) {
-      return (
-        <p className="muted">{t(pendingOnly ? "profile.noPending" : "profile.noRounds")}</p>
+      return pendingOnly ? (
+        <Note icon="check" title={t("profile.noPending")} />
+      ) : (
+        <Note icon="challenges" title={t("profile.noRounds")} text={t("profile.noRoundsHint")}>
+          <Link to="/">{t("notFound.goToChallenges")}</Link>
+        </Note>
       );
     }
 
@@ -191,14 +198,7 @@ function PlayerProfile({ playerId }) {
 
   function renderProfile() {
     if (loadError) {
-      return loadError.status === 404 || loadError.status === 422 ? (
-        <StateNotice
-          kind="empty"
-          message={t("profile.notFound")}
-          actionLabel={t("nav.players")}
-          actionTo="/players"
-        />
-      ) : (
+      return (
         <StateNotice
           kind="error"
           message={loadError.message || t("profile.loadError")}
@@ -233,6 +233,20 @@ function PlayerProfile({ playerId }) {
         </div>
         <div className="history">{renderRounds()}</div>
       </>
+    );
+  }
+
+  if (isMissing(loadError)) {
+    return (
+      <ExpeditionLayout>
+        <NotFoundNotice
+          title={t("profile.missing.title")}
+          text={t("profile.missing.text")}
+          to="/players"
+          icon="players"
+          linkLabel={t("profile.missing.action")}
+        />
+      </ExpeditionLayout>
     );
   }
 

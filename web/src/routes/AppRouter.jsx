@@ -1,10 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import ChallengeEditorPage from "../pages/ChallengeEditorPage/ChallengeEditorPage.jsx";
 import ChallengePlayPage from "../pages/ChallengePlayPage/ChallengePlayPage.jsx";
 import ChallengesPage from "../pages/ChallengesPage/ChallengesPage.jsx";
 import DinosPage from "../pages/DinosPage/DinosPage.jsx";
 import LoginPage from "../pages/LoginPage/LoginPage.jsx";
 import MapsPage from "../pages/MapsPage/MapsPage.jsx";
+import NotFoundPage from "../pages/NotFoundPage/NotFoundPage.jsx";
 import ObsConfigPage from "../pages/ObsConfigPage/ObsConfigPage.jsx";
 import OverlayPage from "../pages/OverlayPage/OverlayPage.jsx";
 import PlayerProfilePage from "../pages/PlayerProfilePage/PlayerProfilePage.jsx";
@@ -31,9 +32,8 @@ export default function AppRouter() {
           <Route path="/maps" element={<MapsPage />} />
           <Route path="/challenges/:challengeId" element={<ChallengePlayPage />} />
           <Route path="/challenges/:challengeId/edit" element={<ChallengeEditorPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

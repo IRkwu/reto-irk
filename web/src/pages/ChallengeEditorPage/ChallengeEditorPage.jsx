@@ -7,6 +7,7 @@ import DinoOption from "../../components/Expedition/DinoOption.jsx";
 import EndRunDialog from "../../components/Expedition/EndRunDialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
+import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
 import RunHeading from "../../components/Expedition/RunHeading.jsx";
 import Squad from "../../components/Expedition/Squad.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -27,6 +28,7 @@ import {
 } from "../../services/challengeService";
 import { mapService } from "../../services/mapService";
 import { rouletteService } from "../../services/rouletteService";
+import { isMissing } from "../../utils/apiErrors.js";
 import { restoreFocus } from "../../utils/focus.js";
 import { byName } from "../../utils/listing.js";
 import {
@@ -101,7 +103,7 @@ export default function ChallengeEditorPage() {
     setLoadError(null);
   }, []);
 
-  const showLoadError = useCallback((err) => setLoadError(err.message || ""), []);
+  const showLoadError = useCallback((err) => setLoadError(err), []);
   const load = useLatestLoad(fetchRecord, showRecord, showLoadError);
 
   useEffect(() => {
@@ -145,6 +147,20 @@ export default function ChallengeEditorPage() {
       target?.focus({ preventScroll: true });
     }
   }, [record, roulette, pendingDinos]);
+
+  if (isMissing(loadError)) {
+    return (
+      <ExpeditionLayout>
+        <NotFoundNotice
+          title={t("play.missing.title")}
+          text={t("play.missing.text")}
+          to="/"
+          icon="challenges"
+          linkLabel={t("play.missing.action")}
+        />
+      </ExpeditionLayout>
+    );
+  }
 
   if (record && !EDITABLE_STATUSES.includes(record.challenge.status)) {
     return <Navigate replace to={`/challenges/${challengeId}`} />;
@@ -455,7 +471,7 @@ export default function ChallengeEditorPage() {
       {loadError !== null ? (
         <StateNotice
           kind="error"
-          message={loadError || t("play.loadError")}
+          message={loadError.message || t("play.loadError")}
           actionLabel={t("common.retry")}
           onAction={load}
         />

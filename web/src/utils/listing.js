@@ -61,6 +61,11 @@ export function matchesText(value, query) {
   return normalizeText(value).includes(normalizeText(query));
 }
 
+export function shorten(text, max = 24) {
+  const value = text.trim();
+  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+}
+
 export function byName(a, b) {
   return a.name.localeCompare(b.name, "es");
 }

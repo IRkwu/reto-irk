@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import ClearSearchButton from "../../components/Expedition/ClearSearchButton.jsx";
+import CreateNamedButton from "../../components/Expedition/CreateNamedButton.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -11,8 +15,9 @@ import {
   challengeService,
 } from "../../services/challengeService";
 import { mapService } from "../../services/mapService";
+import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
-import { listAll, mapWithLimit, matchesText, newestFirst } from "../../utils/listing.js";
+import { listAll, mapWithLimit, matchesText, newestFirst, shorten } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
 import { latestTame } from "../../utils/records.js";
 import { ExpeditionCard, FeaturedChallenge } from "./ChallengeCards.jsx";
@@ -36,7 +41,7 @@ export default function ChallengesPage() {
   const [roster, setRoster] = useState({ challengeId: null, participants: [] });
   const [searchTerm, setSearchTerm] = useState(rememberedFilters.searchTerm);
   const [statusFilter, setStatusFilter] = useState(rememberedFilters.statusFilter);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [newRun, setNewRun] = useState(null);
   const pageGuard = useStaleRequestGuard();
   const rosterGuard = useStaleRequestGuard();
 
@@ -130,9 +135,58 @@ export default function ChallengesPage() {
     ...(id === "cancelled" ? { "data-filter": "Cancelado" } : {}),
   }));
 
-  function clearFilters() {
-    setSearchTerm("");
-    setStatusFilter("all");
+  function renderNoResults() {
+    const query = searchTerm.trim();
+    const names = { query: shorten(query) };
+    const clearSearch = <ClearSearchButton onClick={() => setSearchTerm("")} />;
+
+    if (!query) {
+      return (
+        <BlankScene
+          section="challenges"
+          unknown
+          title={t(`challenges.blank.status.${filter}`)}
+          text={t(`challenges.blank.statusHint.${filter}`)}
+        >
+          <button type="button" className="outline" onClick={() => setStatusFilter("all")}>
+            {t("challenges.blank.showAll")}
+          </button>
+        </BlankScene>
+      );
+    }
+
+    if (matching.length) {
+      return (
+        <BlankScene
+          section="challenges"
+          unknown
+          title={t(`challenges.blank.filtered.${filter}`, names)}
+          text={countLabel(
+            t,
+            matching.length,
+            "challenges.blank.elsewhereOne",
+            "challenges.blank.elsewhereMany"
+          )}
+        >
+          <button type="button" className="primary" onClick={() => setStatusFilter("all")}>
+            {t("common.searchAll")}
+          </button>
+          {clearSearch}
+        </BlankScene>
+      );
+    }
+
+    return (
+      <BlankScene
+        section="challenges"
+        unknown
+        title={t("challenges.blank.noMatch", names)}
+        text={t("challenges.blank.noMatchHint")}
+      >
+        {clearSearch}
+        <CreateNamedButton query={query} onCreate={(name) => setNewRun({ name })} />
+      </BlankScene>
+    );
   }
 
   function renderResults() {
@@ -153,24 +207,20 @@ export default function ChallengesPage() {
 
     if (!challenges.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("challenges.empty")}
-          actionLabel={t("challenges.newChallenge")}
-          onAction={() => setCreateOpen(true)}
-        />
+        <BlankScene
+          section="challenges"
+          title={t("challenges.blank.title")}
+          text={t("challenges.blank.text")}
+        >
+          <button type="button" className="primary" onClick={() => setNewRun({ name: "" })}>
+            <ExpeditionIcon name="plus" /> {t("challenges.newChallenge")}
+          </button>
+        </BlankScene>
       );
     }
 
     if (!visible.length) {
-      return (
-        <StateNotice
-          kind="empty"
-          message={t("common.noMatches")}
-          actionLabel={t("common.clearFilters")}
-          onAction={clearFilters}
-        />
-      );
+      return renderNoResults();
     }
 
     return (
@@ -216,14 +266,16 @@ export default function ChallengesPage() {
         onSearch={setSearchTerm}
         createLabel={t("challenges.newChallenge")}
         createDisabled={!records}
-        onCreate={() => setCreateOpen(true)}
+        onCreate={() => setNewRun({ name: "" })}
       />
       <section id="results">{renderResults()}</section>
       <NewChallengeDialog
-        open={createOpen}
+        open={Boolean(newRun)}
         maps={records?.maps || []}
-        defaultName={t("challenges.modal.defaultName", { number: challenges.length + 1 })}
-        onClose={() => setCreateOpen(false)}
+        defaultName={
+          newRun?.name || t("challenges.modal.defaultName", { number: challenges.length + 1 })
+        }
+        onClose={() => setNewRun(null)}
       />
     </ExpeditionLayout>
   );

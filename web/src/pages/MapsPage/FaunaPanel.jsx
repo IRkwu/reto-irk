@@ -9,6 +9,7 @@ import DinoName from "../../components/Expedition/DinoName.jsx";
 import DinoOption from "../../components/Expedition/DinoOption.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import GameLogo from "../../components/Expedition/GameLogo.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import SearchField from "../../components/Expedition/SearchField.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -20,7 +21,7 @@ import { dinoService } from "../../services/dinoService";
 import { mapService } from "../../services/mapService";
 import { getDinoIconUrl } from "../../utils/dinoIcons";
 import { restoreFocus } from "../../utils/focus.js";
-import { byName, listAll, matchesText } from "../../utils/listing.js";
+import { byName, listAll, matchesText, shorten } from "../../utils/listing.js";
 import { itemsInGame } from "../../utils/records.js";
 import { shouldConfirmDangerousActions } from "../../utils/settings";
 
@@ -226,15 +227,42 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
       )
       .sort(byName);
 
+    if (visible.length) {
+      return (
+        <ul className="faunaGrid" ref={gridRef}>
+          {visible.map(renderDino)}
+        </ul>
+      );
+    }
+
+    if (showsOnlyExclusives && dinos.some((dino) => matchesText(dino.name, query))) {
+      return (
+        <Note icon="search" title={t("mapsPage.noExclusiveMatches", { query: shorten(query) })}>
+          <button type="button" onClick={() => changeOnlyAscended(false)}>
+            {t("common.searchAll")}
+          </button>
+        </Note>
+      );
+    }
+
+    if (dinos.length) {
+      return (
+        <Note icon="search" title={t("mapsPage.noDinoMatches", { query: shorten(query) })}>
+          <button type="button" onClick={() => changeQuery("")}>
+            {t("common.clearSearch")}
+          </button>
+        </Note>
+      );
+    }
+
     return (
-      <ul className="faunaGrid" ref={gridRef}>
-        {visible.map(renderDino)}
-        {visible.length ? null : (
-          <li className="muted">
-            {t(dinos.length ? "mapsPage.noDinoMatches" : "mapsPage.noMapDinos")}
-          </li>
-        )}
-      </ul>
+      <Note icon="dinos" title={t("mapsPage.noMapDinos")} text={t("mapsPage.noMapDinosHint")}>
+        {available.length && !busy ? (
+          <button type="button" aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+            {t("mapsPage.addDinos")}
+          </button>
+        ) : null}
+      </Note>
     );
   }
 

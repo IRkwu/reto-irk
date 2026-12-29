@@ -4,9 +4,11 @@ import EditButton from "../../components/Expedition/EditButton.jsx";
 import Editions from "../../components/Expedition/Editions.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useI18n } from "../../i18n";
+import { getGameLabel } from "../../utils/gameLabels";
 
 export function Habitats({ maps, game, failed, onRetry }) {
   const { t } = useI18n();
@@ -29,7 +31,15 @@ export function Habitats({ maps, game, failed, onRetry }) {
               <span>{map.name}</span>
             </Link>
           ))}
-          {complete && !maps.length ? <p className="muted">{t("dinosPage.noMaps")}</p> : null}
+          {complete && !maps.length ? (
+            <Note
+              icon="maps"
+              title={t("dinosPage.noMaps", { game: getGameLabel(game) })}
+              text={t("dinosPage.noMapsHint")}
+            >
+              <Link to="/maps">{t("dinosPage.goToMaps")}</Link>
+            </Note>
+          ) : null}
         </div>
       ) : (
         <StateNotice kind="loading" message={t("dinosPage.loadingMaps")} />

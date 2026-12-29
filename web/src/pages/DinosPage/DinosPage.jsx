@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import CatalogBlank from "../../components/Expedition/CatalogBlank.jsx";
 import DinoName from "../../components/Expedition/DinoName.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
 import Editions from "../../components/Expedition/Editions.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import GameFilter from "../../components/Expedition/GameFilter.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
@@ -164,11 +167,6 @@ export default function DinosPage() {
     setOpenId(null);
   }
 
-  function clearFilters() {
-    changeSearch("");
-    changeGame(WIDEST_GAME);
-  }
-
   function selectDino(id) {
     setSelectedId(id);
     setOpenId((current) =>
@@ -294,22 +292,29 @@ export default function DinosPage() {
 
     if (!dinos.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("dinosPage.empty")}
-          actionLabel={t("dinosPage.newDino")}
-          onAction={() => editDino(null)}
-        />
+        <BlankScene
+          section="dinos"
+          title={t("dinosPage.blank.title")}
+          text={t("dinosPage.blank.text")}
+        >
+          <button type="button" className="primary" onClick={() => editDino(null)}>
+            <ExpeditionIcon name="plus" /> {t("dinosPage.newDino")}
+          </button>
+        </BlankScene>
       );
     }
 
     if (!visible.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("common.noMatches")}
-          actionLabel={t("common.clearFilters")}
-          onAction={clearFilters}
+        <CatalogBlank
+          section="dinos"
+          texts="dinosPage"
+          search={search}
+          game={gameFilter}
+          items={dinos}
+          onShowWidest={() => changeGame(WIDEST_GAME)}
+          onClearSearch={() => changeSearch("")}
+          onCreate={(name) => setForm({ dino: null, name })}
         />
       );
     }
@@ -344,6 +349,7 @@ export default function DinosPage() {
       <DinoDialog
         open={Boolean(form)}
         dino={form?.dino}
+        defaultName={form?.name}
         onSaved={showSaved}
         onDeleted={removeDeleted}
         onClose={() => setForm(null)}

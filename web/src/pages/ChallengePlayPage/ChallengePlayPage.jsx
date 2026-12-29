@@ -5,6 +5,7 @@ import EditButton from "../../components/Expedition/EditButton.jsx";
 import EndRunDialog from "../../components/Expedition/EndRunDialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
+import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
 import ObsButton from "../../components/Expedition/ObsButton.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import RunHeading from "../../components/Expedition/RunHeading.jsx";
@@ -24,6 +25,7 @@ import {
 import { dinoService } from "../../services/dinoService";
 import { gameplayService } from "../../services/gameplayService";
 import { mapService } from "../../services/mapService";
+import { isMissing } from "../../utils/apiErrors.js";
 import { cancelReason, eventKind } from "../../utils/challengeEvents.js";
 import { restoreFocus } from "../../utils/focus.js";
 import { listAll, newestFirst } from "../../utils/listing.js";
@@ -88,7 +90,7 @@ export default function ChallengePlayPage() {
     return nextRecord.challenge;
   }, []);
 
-  const showLoadError = useCallback((err) => setLoadError(err.message || ""), []);
+  const showLoadError = useCallback((err) => setLoadError(err), []);
   const loadRecord = useLatestLoad(fetchRecord, showRecord, showLoadError);
 
   const load = useCallback(() => {
@@ -186,6 +188,20 @@ export default function ChallengePlayPage() {
     success(t(`endRun.notices.${result}`));
   }
 
+  if (isMissing(loadError)) {
+    return (
+      <ExpeditionLayout>
+        <NotFoundNotice
+          title={t("play.missing.title")}
+          text={t("play.missing.text")}
+          to="/"
+          icon="challenges"
+          linkLabel={t("play.missing.action")}
+        />
+      </ExpeditionLayout>
+    );
+  }
+
   if (record?.challenge.status === "draft") {
     return <Navigate replace to={`/challenges/${challengeId}/edit`} />;
   }
@@ -223,7 +239,7 @@ export default function ChallengePlayPage() {
       {loadError !== null ? (
         <StateNotice
           kind="error"
-          message={loadError || t("play.loadError")}
+          message={loadError.message || t("play.loadError")}
           actionLabel={t("common.retry")}
           onAction={load}
         />

@@ -5,6 +5,7 @@ import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import GameLogo from "../../components/Expedition/GameLogo.jsx";
 import LevelMark from "../../components/Expedition/LevelMark.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import SpawnMap from "../../components/Expedition/SpawnMap.jsx";
 import SpotList from "../../components/Expedition/SpotList.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -345,7 +346,13 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
       return <StateNotice kind="loading" />;
     }
     if (!zones.length) {
-      return <p className="muted">{t("mapsPage.noZones")}</p>;
+      return (
+        <Note icon="pin" title={t("mapsPage.noZones")} text={t("mapsPage.noZonesHint")}>
+          <button type="button" onClick={() => openForm(null)}>
+            {t("mapsPage.addZone")}
+          </button>
+        </Note>
+      );
     }
     return (
       <SpotList

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import CatalogBlank from "../../components/Expedition/CatalogBlank.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import GameFilter from "../../components/Expedition/GameFilter.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
@@ -183,11 +186,6 @@ export default function MapsPage() {
     setSearchParams({ map: String(id) }, { replace: true });
   }
 
-  function clearFilters() {
-    setSearch("");
-    setGameFilter(WIDEST_GAME);
-  }
-
   function retryMaps() {
     setLoadError(null);
     loadMaps();
@@ -307,22 +305,29 @@ export default function MapsPage() {
 
     if (!maps.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("mapsPage.empty")}
-          actionLabel={t("mapsPage.newMap")}
-          onAction={() => setForm({ map: null })}
-        />
+        <BlankScene
+          section="maps"
+          title={t("mapsPage.blank.title")}
+          text={t("mapsPage.blank.text")}
+        >
+          <button type="button" className="primary" onClick={() => setForm({ map: null })}>
+            <ExpeditionIcon name="plus" /> {t("mapsPage.newMap")}
+          </button>
+        </BlankScene>
       );
     }
 
     if (!visible.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("common.noMatches")}
-          actionLabel={t("common.clearFilters")}
-          onAction={clearFilters}
+        <CatalogBlank
+          section="maps"
+          texts="mapsPage"
+          search={search}
+          game={gameFilter}
+          items={maps}
+          onShowWidest={() => setGameFilter(WIDEST_GAME)}
+          onClearSearch={() => setSearch("")}
+          onCreate={(name) => setForm({ map: null, name })}
         />
       );
     }
@@ -362,6 +367,7 @@ export default function MapsPage() {
       <MapDialog
         open={Boolean(form)}
         map={form?.map}
+        defaultName={form?.name}
         onSaved={showSaved}
         onDeleted={removeDeleted}
         onClose={() => setForm(null)}

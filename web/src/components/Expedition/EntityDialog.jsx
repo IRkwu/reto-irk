@@ -9,6 +9,7 @@ const IMAGE_FIELDS = { players: "icon_url", dinos: "image_url", maps: "image_url
 function EntityForm({
   kind,
   entity,
+  defaultName = "",
   player,
   extrasChanged,
   busy,
@@ -24,7 +25,7 @@ function EntityForm({
   const saveFirstId = useId();
   const initialName = entity?.name || "";
   const initialImage = entity?.[IMAGE_FIELDS[kind]] || "";
-  const [name, setName] = useState(initialName);
+  const [name, setName] = useState(entity?.name || defaultName);
   const [image, setImage] = useState(initialImage);
   const unsaved = extrasChanged || name !== initialName || image !== initialImage;
 

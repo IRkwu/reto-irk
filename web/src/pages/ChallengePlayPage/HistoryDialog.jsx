@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Avatar from "../../components/Expedition/Avatar.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import { useI18n } from "../../i18n";
 import { filterEvents, groupByDay } from "../../utils/challengeEvents.js";
@@ -76,8 +77,14 @@ function HistoryContent({ events, participants, dinosById }) {
               </ol>
             </section>
           ))
+        ) : who === "all" ? (
+          <Note icon="history" title={t("activity.empty")} text={t("activity.emptyHint")} />
         ) : (
-          <p className="muted">{t("activity.empty")}</p>
+          <Note icon="history" title={t("activity.noFiltered")}>
+            <button type="button" onClick={() => show("all")}>
+              {t("activity.showAll")}
+            </button>
+          </Note>
         )}
       </div>
     </>

@@ -1,6 +1,7 @@
 import Avatar from "../../components/Expedition/Avatar.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import { useI18n } from "../../i18n";
 import { eventKind, recentEvents } from "../../utils/challengeEvents.js";
@@ -17,7 +18,7 @@ export default function ActivitySpotlight({ events, participants, dinosById, map
   const [latest] = recent;
 
   if (!latest) {
-    return <p className="muted">{t("activity.empty")}</p>;
+    return <Note icon="history" title={t("activity.empty")} text={t("activity.emptyHint")} />;
   }
 
   const kind = eventKind(latest);
