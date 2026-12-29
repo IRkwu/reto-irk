@@ -19,7 +19,7 @@
 
 .ov-scene .ov-block {
   position: absolute;
-  font-size: calc(26px*var(--ov-size));
+  font-size: calc(26px*var(--ov-size)*var(--ov-scale,1));
   line-height: 1.15;
   color: var(--ov-ink);
   width: max-content;
