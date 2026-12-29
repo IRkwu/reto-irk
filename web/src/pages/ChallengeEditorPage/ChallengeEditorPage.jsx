@@ -4,7 +4,6 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import ChooserDialog from "../../components/Expedition/ChooserDialog.jsx";
 import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
 import DinoOption from "../../components/Expedition/DinoOption.jsx";
-import EndRunDialog from "../../components/Expedition/EndRunDialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
@@ -35,12 +34,12 @@ import {
   assignmentsOf,
   isAvailableInGame,
   MAX_DINOS_PER_PLAYER,
-  progressOf,
   startIssue,
 } from "../../utils/records.js";
 import { shouldConfirmDangerousActions } from "../../utils/settings";
 import { freeZones } from "../../utils/zones.js";
 import AssignmentTools from "./AssignmentTools.jsx";
+import CancelRunDialog from "./CancelRunDialog.jsx";
 import RenameDialog from "./RenameDialog.jsx";
 
 const EDITABLE_STATUSES = ["draft", "active"];
@@ -70,7 +69,7 @@ export default function ChallengeEditorPage() {
   const [renaming, setRenaming] = useState(false);
   const [cancelTrigger, setCancelTrigger] = useState(null);
   const [leaving, setLeaving] = useState(false);
-  const [ending, setEnding] = useState(false);
+  const [cancelFormOpen, setCancelFormOpen] = useState(false);
   const [roulette, setRoulette] = useState(null);
   const [opening, setOpening] = useState(null);
   const returnFocusRef = useRef(null);
@@ -132,7 +131,7 @@ export default function ChallengeEditorPage() {
 
   useEffect(() => {
     nextRequestId();
-  }, [chooser, renaming, cancelTrigger, leaving, ending, nextRequestId]);
+  }, [chooser, renaming, cancelTrigger, leaving, cancelFormOpen, nextRequestId]);
 
   useEffect(() => {
     const trigger = returnFocusRef.current;
@@ -168,8 +167,6 @@ export default function ChallengeEditorPage() {
 
   const challenge = record?.challenge;
   const draft = challenge?.status === "draft";
-  const { tamed, total } = progressOf(record?.assignments || []);
-  const allTamed = challenge?.status === "active" && total > 0 && tamed === total;
   const compatibleDinos = (record?.dinos || []).filter(
     (dino) => dino.is_active && isAvailableInGame(challenge.game, dino.game)
   );
@@ -413,8 +410,8 @@ export default function ChallengeEditorPage() {
     cancelRun(trigger);
   }
 
-  function showEnding(result) {
-    success(t(`endRun.notices.${result}`));
+  function showCancelled() {
+    success(t("editor.cancelled"));
     navigate(`/challenges/${challengeId}`);
   }
 
@@ -437,20 +434,14 @@ export default function ChallengeEditorPage() {
         <b>{t("editor.title")}</b>
         {record ? (
           <div className="actions">
-            {draft ? (
-              <button type="button" className="cancelRun" disabled={saving} onClick={requestCancel}>
-                {t("editor.cancelRun")}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="cancelRun"
-                disabled={saving}
-                onClick={() => setEnding(true)}
-              >
-                <ExpeditionIcon name="flag" /> {t("endRun.action")}
-              </button>
-            )}
+            <button
+              type="button"
+              className="cancelRun"
+              disabled={saving}
+              onClick={draft ? requestCancel : () => setCancelFormOpen(true)}
+            >
+              {t("editor.cancelRun")}
+            </button>
             {draft ? (
               <button
                 type="button"
@@ -508,7 +499,6 @@ export default function ChallengeEditorPage() {
                   freeZones(activeZones, record.participants, participant.id).length > 0
                 }
                 hasAvailableDinos={availableDinos.length > 0}
-                allTamed={allTamed}
                 zoneBusy={leaving || savingZoneIds.has(participant.id)}
                 dinoBusy={leaving || pendingDinos.has(participant.id)}
                 zoneRolling={isOpening("zone", participant)}
@@ -576,12 +566,11 @@ export default function ChallengeEditorPage() {
       {renaming ? (
         <RenameDialog name={challenge.name} onSave={rename} onClose={() => setRenaming(false)} />
       ) : null}
-      {ending ? (
-        <EndRunDialog
+      {cancelFormOpen ? (
+        <CancelRunDialog
           challenge={challenge}
-          pending={total - tamed}
-          onEnded={showEnding}
-          onClose={() => setEnding(false)}
+          onCancelled={showCancelled}
+          onClose={() => setCancelFormOpen(false)}
         />
       ) : null}
       <ConfirmPanel

@@ -19,14 +19,15 @@ import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
 import { listAll, mapWithLimit, matchesText, newestFirst, shorten } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
-import { latestTame } from "../../utils/records.js";
+import { latestTame, statusOf } from "../../utils/records.js";
 import { ExpeditionCard, FeaturedChallenge } from "./ChallengeCards.jsx";
 import NewChallengeDialog from "./NewChallengeDialog.jsx";
 
 const STATUS_FILTERS = ["all", "active", "draft", "completed"];
+const ENDED_FILTERS = ["lost", "cancelled"];
 
 function byStatus(items, status) {
-  return status === "all" ? items : items.filter((challenge) => challenge.status === status);
+  return status === "all" ? items : items.filter((challenge) => statusOf(challenge) === status);
 }
 
 export default function ChallengesPage() {
@@ -52,8 +53,11 @@ export default function ChallengesPage() {
       matchesText(challenge.name, searchTerm) ||
       matchesText(mapsById.get(challenge.map_id)?.name, searchTerm)
   );
-  const hasCancelled = challenges.some((challenge) => challenge.status === "cancelled");
-  const filter = records && statusFilter === "cancelled" && !hasCancelled ? "all" : statusFilter;
+  const filterIds = [
+    ...STATUS_FILTERS,
+    ...ENDED_FILTERS.filter((status) => byStatus(challenges, status).length),
+  ];
+  const filter = records && !filterIds.includes(statusFilter) ? "all" : statusFilter;
   const visible = byStatus(matching, filter);
   const featured =
     visible.find((challenge) => challenge.status === "active") ||
@@ -119,7 +123,7 @@ export default function ChallengesPage() {
     savePageFilters("challenges", { searchTerm, statusFilter: filter });
   }, [searchTerm, filter]);
 
-  const filterOptions = [...STATUS_FILTERS, ...(hasCancelled ? ["cancelled"] : [])].map((id) => ({
+  const filterOptions = filterIds.map((id) => ({
     id,
     content: (
       <>
@@ -132,7 +136,7 @@ export default function ChallengesPage() {
         ) : null}
       </>
     ),
-    ...(id === "cancelled" ? { "data-filter": "Cancelado" } : {}),
+    ...(ENDED_FILTERS.includes(id) ? { "data-filter": "ended" } : {}),
   }));
 
   function renderNoResults() {

@@ -1330,7 +1330,6 @@
 [data-expedition] .profileTop,
 [data-expedition] .profileActions,
 [data-expedition] .completion,
-[data-expedition] .breakdown,
 [data-expedition] .survivor dl>div,
 [data-expedition] .identity>div,
 [data-expedition] .tames small {
@@ -1607,6 +1606,7 @@
 
 [data-expedition] .survivors {
   grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: start;
 }
 
 [data-expedition] .survivor,
@@ -1673,7 +1673,6 @@
 }
 
 [data-expedition] .completion,
-[data-expedition] .breakdown,
 [data-expedition] .survivor dl>div,
 [data-expedition] .profileTop {
   justify-content: space-between;
@@ -1689,43 +1688,73 @@
   letter-spacing: -.03em;
 }
 
-[data-expedition] .summaryStats progress,
-[data-expedition] .profileSummary progress {
-  width: 100%;
-  display: block;
-  appearance: none;
-  border: none;
+[data-expedition] .tamedTone {
+  --tone: var(--moss);
+}
+
+[data-expedition] .pendingTone,
+[data-expedition] .voidTone {
+  --tone: color-mix(in srgb,var(--dim) 46%,var(--base));
+}
+
+[data-expedition] .lostTone {
+  --tone: var(--rose);
+}
+
+[data-expedition] .tamingSplit {
+  display: flex;
+  gap: 2px;
   height: 8px;
   border-radius: 3px;
   overflow: hidden;
-  margin: 9px 0 12px;
+  margin: 10px 0 14px;
   background: var(--line);
 }
 
-[data-expedition] progress::-webkit-progress-bar {
-  background: var(--line);
+[data-expedition] .tamingSplit i {
+  flex: var(--count) 0 0;
+  background: var(--tone);
 }
 
-[data-expedition] progress::-webkit-progress-value {
-  background: var(--moss);
+[data-expedition] .splitCounts {
+  display: grid;
+  grid-template-columns: repeat(3,auto);
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--dim);
 }
 
-[data-expedition] progress::-moz-progress-bar {
-  background: var(--moss);
+[data-expedition] .splitCounts>span {
+  display: flex;
+  flex-direction: column-reverse;
 }
 
-[data-expedition] .breakdown,
+[data-expedition] .splitCounts b {
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+[data-expedition] .splitCounts small {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+[data-expedition] :is(.splitCounts small,.taming dt):before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--tone);
+}
+
 [data-expedition] .survivor dl {
   color: var(--dim);
   font-size: 14px;
 }
 
-[data-expedition] .breakdown {
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-
-[data-expedition] .breakdown b,
 [data-expedition] .survivor dd {
   color: var(--ink);
   font-size: 17px;
@@ -1745,6 +1774,21 @@
 [data-expedition] .survivor dd {
   margin: 0;
   font-weight: 650;
+}
+
+[data-expedition] .survivor .lostRow dd,
+[data-expedition] .career .lostRow dd {
+  color: var(--rose);
+}
+
+[data-expedition] .voidNote {
+  color: var(--dim);
+  font-size: 14px;
+  margin: -6px 0 14px;
+}
+
+[data-expedition] .summaryStats .voidNote {
+  margin: var(--gap) 0 0;
 }
 
 [data-expedition] .profileActions {
@@ -1951,10 +1995,6 @@
   margin-right: auto;
 }
 
-[data-expedition] .profileSummary h2 b {
-  margin: 0 0 0 auto;
-}
-
 [data-expedition] .profileSummary dl {
   margin: 0;
   display: grid;
@@ -1988,35 +2028,25 @@
   font-weight: 600;
 }
 
-[data-expedition] .taming dl>div:first-child span {
-  color: var(--moss);
-}
-
-[data-expedition] .taming dl>div:nth-child(2) span {
-  color: var(--rose);
-}
-
-[data-expedition] .taming dl>div:last-child {
-  padding-top: 7px;
-  border-top: 1px solid var(--line);
-}
-
-[data-expedition] .ratio {
-  height: 8px;
-  border-radius: 3px;
-  background: var(--rose);
-  overflow: hidden;
+[data-expedition] .profileSummary .tamingSplit {
   margin: 12px 0;
 }
 
-[data-expedition] .ratio:empty {
-  background: var(--line);
+[data-expedition] .taming dt {
+  display: flex;
+  align-items: center;
 }
 
-[data-expedition] .ratio span {
-  display: block;
-  height: 100%;
-  background: var(--moss);
+[data-expedition] .taming dd span {
+  color: var(--dim);
+}
+
+[data-expedition] .taming .tamedTone span {
+  color: var(--moss);
+}
+
+[data-expedition] .taming .lostTone span {
+  color: var(--rose);
 }
 
 [data-expedition] .historyTools {
@@ -2027,6 +2057,10 @@
 
 [data-expedition] .historyTools h2 {
   font-size: 24px;
+}
+
+[data-expedition] .historyTools .tabs {
+  flex-wrap: wrap;
 }
 
 [data-expedition] .check {
@@ -2137,8 +2171,8 @@
   max-width: none;
 }
 
-[data-expedition] .round .meter i:not(.on) {
-  background: #88494c;
+[data-expedition] .round .meter i {
+  background: var(--tone);
 }
 
 [data-expedition] .tames {
@@ -2186,12 +2220,32 @@
   --mark: #ff9795;
 }
 
+[data-expedition] .tames .waiting {
+  --edge: var(--line);
+  --wash: #2a383b;
+  --mark: #aebfc1;
+}
+
+[data-expedition] .tames .uncounted {
+  --edge: var(--line);
+  --wash: #202a2d;
+  --mark: #aebfc1;
+}
+
 [data-expedition] .tames img,
 [data-expedition] .tames .fallback {
   width: 100%;
   height: 68px;
   margin: 0 auto 6px;
   object-fit: contain;
+}
+
+[data-expedition] .tames .dropped :is(img,.fallback) {
+  filter: grayscale(.75) opacity(.62);
+}
+
+[data-expedition] .tames .uncounted :is(img,.fallback) {
+  filter: grayscale(1) opacity(.5);
 }
 
 [data-expedition] .tames small {
@@ -2272,7 +2326,7 @@
   margin: 8px 0 10px;
 }
 
-[data-density="compact"] [data-expedition] .ratio {
+[data-density="compact"] [data-expedition] .profileSummary .tamingSplit {
   margin: 8px 0;
 }
 
@@ -2387,7 +2441,6 @@
   }
 
   [data-expedition] .historyTools #statsChallenge {
-    order: 1;
     width: 100%;
   }
 
@@ -2419,11 +2472,6 @@
 
   [data-expedition] .bannerPicker label span {
     font-size: 12px;
-  }
-
-  [data-expedition] .historyTools .check {
-    font-size: 13px;
-    gap: 7px;
   }
 
   [data-expedition] .roundCover {
@@ -2944,11 +2992,6 @@
 [data-expedition] .gamePicker label:has(:checked) {
   border-color: var(--moss);
   background: color-mix(in srgb,var(--moss) 10%,var(--base));
-}
-
-[data-expedition] .gamePicker label:has(:disabled) {
-  cursor: default;
-  opacity: .78;
 }
 
 [data-expedition] .gamePicker svg {
@@ -4290,7 +4333,7 @@
 [data-expedition] .runTop button:disabled,
 [data-expedition] .spinPanel button:disabled,
 [data-expedition] .newRun button:disabled,
-[data-expedition] .endForm .actions button:disabled {
+[data-expedition] .cancelForm .actions button:disabled {
   background: var(--soft);
   color: var(--dim);
 }
@@ -4694,6 +4737,21 @@
   }
 }
 
+@media (min-width:901px) {
+  [data-expedition] .filters:has([data-filter=ended]) {
+    flex-wrap: wrap;
+  }
+
+  [data-expedition] .filters:has([data-filter=ended]) .filterGroup {
+    flex: none;
+  }
+
+  [data-expedition] .filters:has([data-filter=ended]) .filterActions {
+    flex: 1 1 320px;
+    max-width: 450px;
+  }
+}
+
 @media (max-width:940px) {
   [data-expedition] .squad.size3 {
     grid-template-columns: repeat(2,minmax(0,1fr));
@@ -4712,7 +4770,7 @@
     width: 23%;
   }
 
-  [data-expedition] .filters .states:has([data-filter=Cancelado]) {
+  [data-expedition] .filters .states:has([data-filter=ended]) {
     flex-wrap: wrap;
   }
 }
@@ -4850,9 +4908,14 @@
     display: none;
   }
 
-  [data-expedition] .filters .states:has([data-filter=Cancelado]) {
+  [data-expedition] .filters .states:has([data-filter=ended]) {
     overflow: auto;
     flex-wrap: nowrap;
+  }
+
+  [data-expedition] .filters .states:has([data-filter=ended]) button {
+    flex: 1 0 auto;
+    padding-inline: 10px;
   }
 }
 
@@ -6827,31 +6890,7 @@ body:has([data-expedition]) {
   color: #ff8a87;
 }
 
-[data-expedition] .endForm .gamePicker {
-  margin-bottom: 22px;
-}
-
-[data-expedition] .endForm .gamePicker:has(+ .why) {
-  margin-bottom: 0;
-}
-
-[data-expedition] .endForm .gamePicker label small {
-  display: block;
-  margin: 2px 0 0;
-  font-weight: 500;
-  color: var(--dim);
-}
-
-[data-expedition] .endForm .gamePicker label:has(:disabled) {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-[data-expedition] .endForm .why {
-  margin-top: 16px;
-}
-
-[data-expedition] .endForm .why label small {
+[data-expedition] .cancelForm label small {
   display: inline;
   margin: 0;
   color: var(--dim);
@@ -6941,7 +6980,6 @@ body:has([data-expedition]) {
 
 [data-expedition] .survivors.byRun {
   --pad: 16px;
-  align-items: start;
 }
 
 [data-expedition] .survivors.byRun.size1 {

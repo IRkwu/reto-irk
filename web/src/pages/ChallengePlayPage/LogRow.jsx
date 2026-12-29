@@ -7,7 +7,7 @@ import { dayOf, eventKind, lifeChange, minutesAgo } from "../../utils/challengeE
 import { eventNote } from "./eventNote.js";
 
 const LOCALES = { es: "es-CL", en: "en-US" };
-const NOTE_ICONS = { start: "challenges", done: "check", cancel: "close" };
+const NOTE_ICONS = { start: "challenges", done: "check", cancel: "close", lost: "close" };
 
 export function DayName({ value }) {
   const { t, language } = useI18n();

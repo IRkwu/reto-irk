@@ -9,9 +9,13 @@ const KINDS = {
 };
 
 const LIFE_CHANGES = { up: 1, down: -1 };
+const CANCEL_KINDS = ["cancel", "lost"];
 const DEFAULT_CANCEL_MESSAGE = "Desafio cancelado";
 
 export function eventKind(event) {
+  if (event.event_type === "challenge_cancelled" && event.lives_after === 0) {
+    return "lost";
+  }
   return KINDS[event.event_type];
 }
 
@@ -20,7 +24,9 @@ export function lifeChange(event) {
 }
 
 export function cancelReason(event) {
-  if (!event || eventKind(event) !== "cancel" || event.message === DEFAULT_CANCEL_MESSAGE) {
+  const cancelled = event && CANCEL_KINDS.includes(eventKind(event));
+
+  if (!cancelled || event.message === DEFAULT_CANCEL_MESSAGE) {
     return "";
   }
   return event.message || "";
@@ -80,6 +86,8 @@ export function livesNote(event) {
   switch (eventKind(event)) {
     case "done":
       return { key: "allTamed", lives };
+    case "lost":
+      return { key: "outOfLives", lives };
     case "down":
       if (!lives) return { key: "noLives", lives };
       return { key: lives === 1 ? "oneLifeLeft" : "livesLeft", lives };

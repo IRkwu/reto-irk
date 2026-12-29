@@ -25,6 +25,7 @@ const PATHS = {
   flag: "M5 21V4M5 4h13l-3 4.500L18 13H5",
   newTab: "M14 5h5v5M19 5l-8 8M18 14v5H5V6h5",
   minus: "M5 12h14",
+  circle: "M12 5a7 7 0 1 0 .01 0Z",
   title: "M4 6V4h16v2M12 4v16M9 20h6",
   pending: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
   sound: "M4 9v6h4l6 5V4L8 9zM17.500 8.500a5 5 0 0 1 0 7",

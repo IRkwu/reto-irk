@@ -5,35 +5,40 @@ import EditButton from "../../components/Expedition/EditButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
 import Tames from "../../components/Expedition/Tames.jsx";
+import TamingSplit from "../../components/Expedition/TamingSplit.jsx";
 import { useI18n } from "../../i18n";
+import { countLabel } from "../../utils/countLabel.js";
 import { bannerOf } from "../../utils/playerBanner.js";
-import { playerStats } from "../../utils/records.js";
+import { leftUncounted, playerStats } from "../../utils/records.js";
+
+const COUNTS = [
+  { state: "tamed", oneKey: "playersPage.oneTamed", manyKey: "playersPage.manyTamed" },
+  { state: "pending", oneKey: "playersPage.onePending", manyKey: "playersPage.manyPending" },
+  { state: "lost", oneKey: "playersPage.oneLost", manyKey: "playersPage.manyLost" },
+];
 
 function TamingProgress({ stats }) {
   const { t } = useI18n();
-  const { tamed, total, percent } = stats;
+  const { history, percent } = stats;
 
-  if (!total) {
+  if (!history.length) {
     return <p className="muted noGames">{t("playersPage.noGames")}</p>;
   }
-
-  const notTamed = total - tamed;
 
   return (
     <>
       <div className="completion">
         <span>{t("playersPage.tamingProgress")}</span>
-        <b>{t("playersPage.percent", { value: percent })}</b>
+        <b>{percent === null ? "—" : t("playersPage.percent", { value: percent })}</b>
       </div>
-      <progress aria-label={t("playersPage.tamingProgress")} max={total} value={tamed} />
-      <div className="breakdown">
-        <span>
-          <b>{tamed}</b> {t(tamed === 1 ? "playersPage.oneTamed" : "playersPage.manyTamed")}
-        </span>
-        <span>
-          <b>{notTamed}</b>{" "}
-          {t(notTamed === 1 ? "playersPage.oneNotTamed" : "playersPage.manyNotTamed")}
-        </span>
+      <TamingSplit stats={stats} />
+      <div className="splitCounts">
+        {COUNTS.map(({ state, oneKey, manyKey }) => (
+          <span key={state} className={`${state}Tone`}>
+            <small>{countLabel(t, stats[state], oneKey, manyKey)}</small>
+            <b>{stats[state]}</b>
+          </span>
+        ))}
       </div>
     </>
   );
@@ -46,6 +51,9 @@ function PlayerSummary({ playerId, records, selectedRecord }) {
   return (
     <>
       <TamingProgress stats={stats} />
+      {selectedRecord && leftUncounted(selectedRecord.challenge, stats.objectives) ? (
+        <p className="voidNote">{t("playersPage.voidNote")}</p>
+      ) : null}
       {selectedRecord ? (
         <Tames assignments={stats.objectives} />
       ) : (
@@ -57,6 +65,10 @@ function PlayerSummary({ playerId, records, selectedRecord }) {
           <div>
             <dt>{t("playersPage.completedChallenges")}</dt>
             <dd>{stats.completed}</dd>
+          </div>
+          <div className={stats.lostRounds ? "lostRow" : undefined}>
+            <dt>{t("playersPage.lostChallenges")}</dt>
+            <dd>{stats.lostRounds}</dd>
           </div>
         </dl>
       )}

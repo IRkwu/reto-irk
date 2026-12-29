@@ -25,15 +25,15 @@ export const challengeService = {
       method: "POST",
     }),
 
-  complete: (challengeId) =>
-    apiRequest(`/challenges/${challengeId}/complete`, {
-      method: "POST",
-    }),
-
   cancel: (challengeId, reason) =>
     apiRequest(`/challenges/${challengeId}/cancel`, {
       method: "POST",
       body: reason ? { reason } : undefined,
+    }),
+
+  reopen: (challengeId) =>
+    apiRequest(`/challenges/${challengeId}/reopen`, {
+      method: "POST",
     }),
 
   remove: (challengeId) =>

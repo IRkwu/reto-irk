@@ -5,14 +5,13 @@ export default function ChoiceCards({ legend, name, options, value, onChange }) 
     <fieldset className="gamePicker">
       <legend>{legend}</legend>
       <div>
-        {options.map(({ id, content, disabled = false }) => (
+        {options.map(({ id, content }) => (
           <label key={id}>
             <input
               type="radio"
               name={name}
               value={id}
               checked={id === value}
-              disabled={disabled}
               onChange={() => onChange(id)}
             />
             {content}

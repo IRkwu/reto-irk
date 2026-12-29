@@ -3,15 +3,16 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import Avatar from "../../components/Expedition/Avatar.jsx";
 import BannerArt from "../../components/Expedition/BannerArt.jsx";
 import ChallengeChoice from "../../components/Expedition/ChallengeChoice.jsx";
-import Checkbox from "../../components/Expedition/Checkbox.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
 import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
 import Note from "../../components/Expedition/Note.jsx";
+import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import PlayerDialog from "../../components/Expedition/PlayerDialog.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
+import TamingSplit from "../../components/Expedition/TamingSplit.jsx";
 import { useChallengeRecords } from "../../hooks/useChallengeRecords.js";
 import { useLatestLoad } from "../../hooks/useLatestLoad.js";
 import { useI18n } from "../../i18n";
@@ -20,8 +21,10 @@ import { isMissing } from "../../utils/apiErrors.js";
 import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
 import { bannerOf } from "../../utils/playerBanner.js";
-import { pendingRounds, playerStats } from "../../utils/records.js";
+import { countShown, playerStats, roundsWith, TAMING_STATES } from "../../utils/records.js";
 import RoundCard from "./RoundCard.jsx";
+
+const DINO_FILTERS = ["all", "pending", "lost"];
 
 function ProfileSummary({ player, stats }) {
   const { language, t } = useI18n();
@@ -30,7 +33,6 @@ function ProfileSummary({ player, stats }) {
     style: "percent",
     maximumFractionDigits: 2,
   });
-  const notTamed = stats ? stats.total - stats.tamed : 0;
 
   function rate(count) {
     return stats.total ? percentFormat.format(count / stats.total) : "—";
@@ -66,38 +68,35 @@ function ProfileSummary({ player, stats }) {
               <dt>{t("profile.completed")}</dt>
               <dd>{stats.completed}</dd>
             </div>
+            <div className={stats.lostRounds ? "lostRow" : undefined}>
+              <dt>{t("profile.lost")}</dt>
+              <dd>{stats.lostRounds}</dd>
+            </div>
+            {stats.cancelled ? (
+              <div>
+                <dt>{t("profile.cancelled")}</dt>
+                <dd>{stats.cancelled}</dd>
+              </div>
+            ) : null}
           </dl>
         ) : null}
       </div>
       <div className="taming">
         <h2>
-          <ExpeditionIcon name="dinos" /> {t("profile.assignedDinos")}{" "}
-          {stats ? <b>{stats.total}</b> : null}
+          <ExpeditionIcon name="dinos" /> {t("profile.dinos")}
         </h2>
         {stats ? (
           <>
-            <div className="ratio" aria-hidden="true">
-              {stats.total ? (
-                <span style={{ width: `${(100 * stats.tamed) / stats.total}%` }} />
-              ) : null}
-            </div>
+            <TamingSplit stats={stats} />
             <dl>
-              <div>
-                <dt>{t("profile.tamed")}</dt>
-                <dd>
-                  {stats.tamed} <span>{rate(stats.tamed)}</span>
-                </dd>
-              </div>
-              <div>
-                <dt>{t("profile.notTamed")}</dt>
-                <dd>
-                  {notTamed} <span>{rate(notTamed)}</span>
-                </dd>
-              </div>
-              <div>
-                <dt>{t("profile.pendingInActive")}</dt>
-                <dd>{stats.pending}</dd>
-              </div>
+              {TAMING_STATES.map((state) => (
+                <div key={state} className={`${state}Tone`}>
+                  <dt>{t(`profile.${state}`)}</dt>
+                  <dd>
+                    {stats[state]} <span>{rate(stats[state])}</span>
+                  </dd>
+                </div>
+              ))}
             </dl>
           </>
         ) : null}
@@ -112,7 +111,7 @@ function PlayerProfile({ playerId }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [player, setPlayer] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [pendingOnly, setPendingOnly] = useState(false);
+  const [dinoFilter, setDinoFilter] = useState("all");
   const [editing, setEditing] = useState(false);
   const { records, maps, busy, error, reload } = useChallengeRecords();
 
@@ -123,7 +122,12 @@ function PlayerProfile({ playerId }) {
     ({ record }) => String(record.challenge.id) === searchParams.get("challenge")
   );
   const scope = selected ? [selected] : history;
-  const rounds = pendingOnly ? pendingRounds(scope) : scope;
+  const filtered = {
+    pending: roundsWith(scope, "pending"),
+    lost: roundsWith(scope, "lost", stats?.lostDinoIds),
+  };
+  const rounds =
+    filtered[dinoFilter] || scope.map((entry) => ({ ...entry, shown: entry.objectives }));
 
   const fetchPlayer = useCallback(() => playerService.get(playerId), [playerId]);
   const showPlayer = useCallback((data) => {
@@ -176,22 +180,25 @@ function PlayerProfile({ playerId }) {
     }
 
     if (!rounds.length) {
-      return pendingOnly ? (
-        <Note icon="check" title={t("profile.noPending")} />
-      ) : (
+      return dinoFilter === "all" ? (
         <Note icon="challenges" title={t("profile.noRounds")} text={t("profile.noRoundsHint")}>
           <Link to="/">{t("notFound.goToChallenges")}</Link>
         </Note>
+      ) : (
+        <Note
+          icon="check"
+          title={t(dinoFilter === "pending" ? "profile.noPending" : "profile.noLost")}
+        />
       );
     }
 
-    return rounds.map(({ record, objectives }) => (
+    return rounds.map(({ record, objectives, shown }) => (
       <RoundCard
         key={record.challenge.id}
         challenge={record.challenge}
         map={mapsById.get(record.challenge.map_id)}
         objectives={objectives}
-        pendingOnly={pendingOnly}
+        shown={shown}
       />
     ));
   }
@@ -225,9 +232,23 @@ function PlayerProfile({ playerId }) {
                 selectedId={selected?.record.challenge.id}
                 onChange={chooseChallenge}
               />
-              <Checkbox id="pendingOnly" checked={pendingOnly} onChange={setPendingOnly}>
-                {t("profile.pendingOnly")}
-              </Checkbox>
+              <OptionGroup
+                className="tabs states"
+                label={t("profile.historyFilter")}
+                options={DINO_FILTERS.map((id) => ({
+                  id,
+                  content:
+                    id === "all" ? (
+                      t("profile.filterAll")
+                    ) : (
+                      <>
+                        {t(`profile.${id}`)} <span>{countShown(filtered[id], id)}</span>
+                      </>
+                    ),
+                }))}
+                value={dinoFilter}
+                onChange={setDinoFilter}
+              />
             </>
           ) : null}
         </div>

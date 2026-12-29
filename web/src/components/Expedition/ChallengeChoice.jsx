@@ -1,4 +1,5 @@
 import { useI18n } from "../../i18n";
+import { statusOf } from "../../utils/records.js";
 import ChooserField from "./ChooserField.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import MapPicture from "./MapPicture.jsx";
@@ -25,7 +26,7 @@ export default function ChallengeChoice({ records, mapsById, selectedId, onChang
   function keywordsOf(item) {
     const { challenge, map } = item;
     return challenge
-      ? `#${challenge.id} ${challenge.name} ${mapName(map)} ${t(`status.${challenge.status}`)}`
+      ? `#${challenge.id} ${challenge.name} ${mapName(map)} ${t(`status.${statusOf(challenge)}`)}`
       : nameOf(item);
   }
 
@@ -48,7 +49,7 @@ export default function ChallengeChoice({ records, mapsById, selectedId, onChang
           <b>{challenge.name}</b>
           <small>
             #{challenge.id} · {mapName(map)}
-            {withStatus ? ` · ${t(`status.${challenge.status}`)}` : null}
+            {withStatus ? ` · ${t(`status.${statusOf(challenge)}`)}` : null}
           </small>
         </span>
       </>

@@ -1,6 +1,6 @@
 import { useI18n } from "../../i18n";
 import { getGameLabel } from "../../utils/gameLabels";
-import { latestTame, progressOf } from "../../utils/records.js";
+import { latestTame, progressOf, statusOf } from "../../utils/records.js";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import GameLogo from "./GameLogo.jsx";
 import MapPicture from "./MapPicture.jsx";
@@ -35,7 +35,7 @@ export default function RunHeading({
       ) : null}
       <div className="runInfo">
         <div className="meta">
-          <span className={`status ${status}`}>{t(`status.${status}`)}</span>{" "}
+          <span className={`status ${status}`}>{t(`status.${statusOf(challenge)}`)}</span>{" "}
           <ExpeditionIcon name="maps" />
           {map?.name || t("common.noMap")} <GameLogo game={game} />
           {getGameLabel(game)}
