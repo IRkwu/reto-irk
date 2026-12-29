@@ -5,20 +5,21 @@ import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import Stepper from "../../components/Expedition/Stepper.jsx";
 import { useI18n } from "../../i18n";
 import { SOUND_KINDS, stepValue } from "../../utils/overlayLayout.js";
-import { OPPOSITE_SOUNDS, OVERLAY_SOUNDS, chooseSound, playOverlaySound } from "../../utils/overlaySounds.js";
+import { ALERT_SOUNDS, playOverlaySound } from "../../utils/overlaySounds.js";
 import { percent } from "./obsOptions.js";
 
-export default function SoundsDialog({ own, playerName, isConnected, onChange, onTest, onClose }) {
+const SAMPLE_DINO = "Rex";
+
+export default function SoundsDialog({ own, isConnected, onChange, onTest, onClose }) {
   const { t } = useI18n();
   const [kind, setKind] = useState(SOUND_KINDS[0]);
   const firstKindRef = useRef(null);
   const stopRef = useRef(() => {});
-  const soundId = own.sounds[kind];
-  const opposite = OPPOSITE_SOUNDS[kind];
-  const hasSounds = Object.keys(OVERLAY_SOUNDS).length > 0;
-  const sharesPair = soundId !== "none" && own.sounds[opposite] !== "none";
-  const canTest = isConnected && Boolean(OVERLAY_SOUNDS[soundId]) && own.kinds[kind] !== false;
-  const soundName = (id) => OVERLAY_SOUNDS[id] || t("obsConfig.noSound");
+  const soundOf = (alertKind) =>
+    ALERT_SOUNDS[alertKind].includes(own.sounds[alertKind]) ? own.sounds[alertKind] : "none";
+  const soundName = (id) => (id === "none" ? t("obsConfig.noSound") : t(`obsConfig.sounds.${id}`));
+  const soundId = soundOf(kind);
+  const canTest = isConnected && soundId !== "none" && own.kinds[kind] !== false;
 
   useEffect(() => {
     firstKindRef.current.focus();
@@ -27,14 +28,16 @@ export default function SoundsDialog({ own, playerName, isConnected, onChange, o
 
   function play(nextId, volume) {
     stopRef.current();
-    stopRef.current = playOverlaySound(kind, nextId, volume);
+    stopRef.current = playOverlaySound(kind, nextId, volume, SAMPLE_DINO);
   }
 
-  function choose(nextId) {
-    if (nextId !== soundId) {
-      onChange({ sounds: chooseSound(own.sounds, kind, nextId) });
-    }
-    play(nextId, own.volume);
+  function selectKind(nextKind) {
+    stopRef.current();
+    setKind(nextKind);
+  }
+
+  function toggle(id) {
+    onChange({ sounds: { ...own.sounds, [kind]: id === soundId ? "none" : id } });
   }
 
   function stepVolume(direction) {
@@ -61,35 +64,30 @@ export default function SoundsDialog({ own, playerName, isConnected, onChange, o
           content: (
             <>
               <b>{t(`overlay.kinds.${id}`)}</b>
-              <small>{own.kinds[id] === false ? t("obsConfig.alertOff") : soundName(own.sounds[id])}</small>
+              <small>{own.kinds[id] === false ? t("obsConfig.alertOff") : soundName(soundOf(id))}</small>
             </>
           ),
         }))}
         value={kind}
-        onChange={setKind}
+        onChange={selectKind}
       />
-      {hasSounds ? (
-        <OptionGroup
-          label={t("obsConfig.sound")}
-          className="choices"
-          options={Object.entries({ ...OVERLAY_SOUNDS, none: t("obsConfig.noSound") }).map(([id, name]) => ({
-            id,
-            content: (
-              <>
-                <ExpeditionIcon name={id === "none" ? "mute" : "play"} />
-                <span>{name}</span>
-              </>
-            ),
-          }))}
-          value={soundId}
-          onChange={choose}
-        />
-      ) : (
-        <p className="soundEmpty">{t("obsConfig.noSounds")}</p>
-      )}
-      {sharesPair ? (
-        <p className="hint">{t("obsConfig.soundPair", { name: t(`overlay.kinds.${opposite}`) })}</p>
-      ) : null}
+      <div className="choices" role="group" aria-label={t("obsConfig.sound")}>
+        {ALERT_SOUNDS[kind].map((id) => (
+          <div key={id} className="soundChoice">
+            <button
+              type="button"
+              className="soundPlay"
+              aria-label={t("obsConfig.playSound", { name: soundName(id) })}
+              onClick={() => play(id, own.volume)}
+            >
+              <ExpeditionIcon name="play" />
+            </button>
+            <button type="button" aria-pressed={id === soundId} onClick={() => toggle(id)}>
+              {soundName(id)}
+            </button>
+          </div>
+        ))}
+      </div>
       <div className="soundFoot">
         <Stepper label={t("obsConfig.volume")} value={percent(own.volume)} onStep={stepVolume} />
         <button type="button" className="outline" disabled={!canTest} onClick={() => onTest(kind)}>
@@ -97,9 +95,6 @@ export default function SoundsDialog({ own, playerName, isConnected, onChange, o
           {t("obsConfig.testInObs")}
         </button>
       </div>
-      {hasSounds && !isConnected ? (
-        <p className="hint">{t("obsConfig.notConnected", { name: playerName })}</p>
-      ) : null}
     </Dialog>
   );
 }

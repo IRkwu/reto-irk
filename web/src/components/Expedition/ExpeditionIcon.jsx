@@ -28,7 +28,6 @@ const PATHS = {
   title: "M4 6V4h16v2M12 4v16M9 20h6",
   pending: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
   sound: "M4 9v6h4l6 5V4L8 9zM17.500 8.500a5 5 0 0 1 0 7",
-  mute: "M4 9v6h4l6 5V4L8 9zM17 10l4 4M21 10l-4 4",
   play: "M7 4l13 8-13 8z",
   bell: "M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20.500h4",
   fullscreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",

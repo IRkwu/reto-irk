@@ -1,4 +1,4 @@
-function normalizeDinoName(name) {
+export function normalizeDinoName(name) {
   return String(name || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

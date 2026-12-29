@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pageOf, pendingOf, readNewEvents, soundFor, soundKindOf, turnAt } from "../src/utils/overlayFeed.js";
+import {
+  pageOf,
+  pendingOf,
+  readNewEvents,
+  soundFor,
+  soundKindOf,
+  tamedDinoOf,
+  turnAt,
+} from "../src/utils/overlayFeed.js";
 import { createLayout } from "../src/utils/overlayLayout.js";
-import { chooseSound } from "../src/utils/overlaySounds.js";
+import { DINO_ROAR, soundFilesFor } from "../src/utils/overlaySounds.js";
 
 const overlay = {
   players: [
@@ -78,9 +86,24 @@ test("un aviso oculto, apagado o sin sonido no suena", () => {
   assert.equal(soundFor("dino_tamed", { ...own, kinds: { ...own.kinds, dino_tamed: false } }), "none");
 });
 
-test("elegir un sonido cambia también el opuesto, salvo si no suena", () => {
-  const sounds = { dino_tamed: "steel", dino_untamed: "steel", life_increased: "sax", life_decreased: "none" };
-  assert.deepEqual(chooseSound(sounds, "dino_tamed", "sax"), { ...sounds, dino_tamed: "sax", dino_untamed: "sax" });
-  assert.deepEqual(chooseSound(sounds, "dino_tamed", "none"), { ...sounds, dino_tamed: "none" });
-  assert.deepEqual(chooseSound(sounds, "life_increased", "steel"), { ...sounds, life_increased: "steel" });
+test("el rugido usa el dino tameado y si falta la música de tameo", () => {
+  assert.deepEqual(soundFilesFor("dino_tamed", DINO_ROAR, "Dire Bear"), ["dinos/dire_bear", "tame_small"]);
+  assert.deepEqual(soundFilesFor("dino_tamed", DINO_ROAR, null), ["tame_small"]);
+  assert.deepEqual(soundFilesFor("life_increased", "engram"), ["engram"]);
+});
+
+test("un sonido que el aviso no ofrece no suena", () => {
+  assert.deepEqual(soundFilesFor("dino_untamed", DINO_ROAR, "Rex"), []);
+  assert.deepEqual(soundFilesFor("dino_tamed", "none", "Rex"), []);
+  assert.deepEqual(soundFilesFor("dino_tamed", "steel", "Rex"), []);
+});
+
+test("el rugido es el del último dino tameado", () => {
+  const events = [
+    event(1, "dino_tamed", { dino_name: "Rex" }),
+    event(2, "dino_tamed", { dino_name: "Dodo" }),
+    event(3, "life_increased"),
+  ];
+  assert.equal(tamedDinoOf(events), "Dodo");
+  assert.equal(tamedDinoOf([event(1, "life_increased")]), null);
 });

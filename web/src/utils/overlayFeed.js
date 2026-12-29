@@ -47,6 +47,10 @@ export function readNewEvents(events, lastId) {
   return { lastId: newestId, fresh };
 }
 
+export function tamedDinoOf(events) {
+  return events.filter((event) => event.event_type === "dino_tamed").at(-1)?.dino_name ?? null;
+}
+
 export function soundKindOf(events) {
   if (events.some((event) => event.event_type === "challenge_completed")) {
     return "challenge_completed";

@@ -278,7 +278,6 @@ export default function ObsEditor({ data, mustParticipate }) {
       {isSoundsOpen ? (
         <SoundsDialog
           own={layout.blocks.alerts}
-          playerName={playerName}
           isConnected={editor.connectedIds.includes(playerId)}
           onChange={(fields) => editor.changeBlock("alerts", fields)}
           onTest={testSound}

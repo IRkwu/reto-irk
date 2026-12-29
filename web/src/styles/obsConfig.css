@@ -783,7 +783,7 @@
 }
 
 [data-expedition] .soundMenu {
-  width: min(470px,95vw);
+  width: min(590px,95vw);
   height: fit-content;
 }
 
@@ -799,7 +799,7 @@
   justify-content: start;
   align-content: center;
   gap: 1px;
-  min-height: 52px;
+  min-height: 58px;
   padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -832,21 +832,39 @@
 
 [data-expedition] .soundMenu .choices {
   grid-template-columns: 1fr 1fr;
+  min-height: min(142px,20dvh);
   padding: 0;
 }
 
+[data-expedition] .soundChoice {
+  position: relative;
+  display: grid;
+}
+
 [data-expedition] .soundMenu .choices button {
-  display: flex;
-  align-items: center;
   justify-content: flex-start;
-  gap: 10px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 12px 0 46px;
   text-align: left;
 }
 
-[data-expedition] .soundMenu .choices button>svg {
+[data-expedition] .soundMenu .choices .soundPlay {
+  position: absolute;
+  top: calc(50% - 18px);
+  left: 4px;
+  display: grid;
+  place-content: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 8px;
   color: var(--moss);
+}
+
+[data-expedition] .soundMenu .choices .soundPlay:hover {
+  border-color: var(--moss);
+  background: var(--bg);
 }
 
 [data-expedition] .soundFoot {
@@ -864,29 +882,23 @@
   gap: 8px;
 }
 
-[data-expedition] .soundMenu>.hint {
-  margin: 0;
-  font-size: 13px;
-}
-
-[data-expedition] .soundMenu>.soundFoot+.hint {
-  margin-top: -4px;
-  text-align: right;
-}
-
 [data-expedition] .soundFoot .outline:disabled {
   opacity: .45;
   cursor: default;
 }
 
-[data-expedition] .soundEmpty {
-  margin: 0;
-  padding: 22px 12px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--dim);
+@media (max-width:620px) {
+  [data-expedition] .soundKinds button {
+    min-height: 73px;
+  }
+
+  [data-expedition] .soundMenu .choices {
+    min-height: min(161px,20dvh);
+  }
+
+  [data-expedition] .soundMenu .choices button[aria-pressed] {
+    padding: 0 6px 0 40px;
+  }
 }
 
 [data-expedition] .obsProbes {
