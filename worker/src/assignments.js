@@ -2,9 +2,9 @@ import {
   insertEvent,
   requireChallenge,
   syncDraftLives,
-  updateChallengeRow,
 } from "./challenges.js";
 import { byId, deleteRow, insertInto, now, updateRow } from "./database.js";
+import { changeProgress } from "./endings.js";
 import { flag, integer, nullable, readBody, readQuery, required } from "./fields.js";
 import { ApiError } from "./http.js";
 import { requireParticipant, selectParticipants, toParticipant } from "./roster.js";
@@ -152,9 +152,6 @@ async function assignDino({ db, live, request, params: [challengeId] }, closedMe
   const fields = await readBody(request, ASSIGNMENT, { isStrict: true });
   const challenge = await requireChallenge(db, challengeId);
   requireOpen(challenge, closedMessage);
-  if (challenge.status === "active" && challenge.completed_dinos_count === challenge.total_dinos_count) {
-    throw new ApiError(409, "Todos los dinos estan tameados. Desmarca uno antes de agregar otro");
-  }
   await requireActiveParticipant(db, challengeId, fields.player_id);
   await requireFreePlace(db, fields.player_id);
   await checkDino(db, challenge, fields.dino_id);
@@ -210,7 +207,6 @@ export async function tameAssignment({ db, live, request, params: [challengeId, 
       tamed_by_player_id: tamerId,
       tamed_at: now(),
     }),
-    updateChallengeRow(db, challengeId, { current_lives: lives }),
     insertEvent(db, challengeId, {
       type: "dino_tamed",
       playerId: tamerId,
@@ -218,6 +214,7 @@ export async function tameAssignment({ db, live, request, params: [challengeId, 
       lives,
       message: "Dino tameado",
     }),
+    ...changeProgress(db, challenge, { lives, tamed: challenge.completed_dinos_count + 1 }),
   ]);
   live.notifyChallenge(challengeId, "dino_tamed", { current_lives: lives });
   return saved;
@@ -238,7 +235,6 @@ export async function untameAssignment({ db, live, params: [challengeId, assignm
       tamed_by_player_id: null,
       tamed_at: null,
     }),
-    updateChallengeRow(db, challengeId, { current_lives: lives }),
     insertEvent(db, challengeId, {
       type: "dino_untamed",
       playerId: assignment.tamed_by_player_id ?? assignment.player_id,
@@ -246,6 +242,7 @@ export async function untameAssignment({ db, live, params: [challengeId, assignm
       lives,
       message: "Dino marcado como no tameado",
     }),
+    ...changeProgress(db, challenge, { lives, tamed: challenge.completed_dinos_count - 1 }),
   ]);
   live.notifyChallenge(challengeId, "dino_untamed", { current_lives: lives });
   return saved;

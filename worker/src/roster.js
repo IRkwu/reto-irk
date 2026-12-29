@@ -100,9 +100,6 @@ function checkEditableFields(challenge, fields) {
   if (Object.keys(fields).some((name) => name !== "spawn_zone_id")) {
     throw new ApiError(400, "En un desafio activo solo se puede editar la zona de spawn");
   }
-  if (fields.spawn_zone_id !== undefined && challenge.completed_dinos_count === challenge.total_dinos_count) {
-    throw new ApiError(409, "Todos los dinos estan tameados. Desmarca uno antes de cambiar la zona");
-  }
 }
 
 async function checkFields(db, challenge, { position, player_id: playerId, spawn_zone_id: zoneId }, currentId = 0) {

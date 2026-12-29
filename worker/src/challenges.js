@@ -212,32 +212,6 @@ export async function startChallenge({ db, live, params: [id] }) {
   return started;
 }
 
-export async function completeChallenge({ db, live, params: [id] }) {
-  const challenge = await requireChallenge(db, id);
-  if (challenge.status === "cancelled") {
-    throw new ApiError(400, "No se puede completar un desafio cancelado");
-  }
-  if (challenge.status === "completed") {
-    return challenge;
-  }
-
-  const { total_dinos_count: total, completed_dinos_count: tamed } = challenge;
-  if (challenge.status !== "active" || !total || tamed !== total) {
-    throw new ApiError(400, "El reto debe estar activo y todos sus dinos tameados");
-  }
-
-  const completed = await saveChallenge(db, id, [
-    updateChallengeRow(db, id, { status: "completed", completed_at: now() }),
-    insertEvent(db, id, {
-      type: "challenge_completed",
-      lives: challenge.current_lives,
-      message: "Desafio completado",
-    }),
-  ]);
-  live.notifyChallenge(id, "challenge_completed");
-  return completed;
-}
-
 export async function cancelChallenge({ db, live, request, params: [id] }) {
   const { reason } = await readBody(request, CANCELLATION, { isStrict: true, isOptional: true });
   const challenge = await requireChallenge(db, id);
@@ -252,7 +226,7 @@ export async function cancelChallenge({ db, live, request, params: [id] }) {
     updateChallengeRow(db, id, { status: "cancelled", completed_at: now() }),
     insertEvent(db, id, {
       type: "challenge_cancelled",
-      lives: challenge.current_lives,
+      lives: challenge.started_at ? challenge.current_lives : null,
       message: reason || "Desafio cancelado",
     }),
   ]);
