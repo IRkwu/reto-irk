@@ -66,7 +66,7 @@ function block(own) {
   };
 }
 
-export function createLayout(style = "original", theme = "graphite") {
+export function createLayout(style = "original", theme = "obsidian") {
   return {
     style,
     theme,

@@ -45,7 +45,7 @@ test("los valores fuera de rango se limitan y los desconocidos vuelven al inicia
   const { pending, alerts } = layout.blocks;
   assert.deepEqual(
     [layout.format, layout.theme, pending.size, pending.amount, pending.every, pending.h, pending.show, pending.visible],
-    ["16:9", "graphite", 2, 1, 8, "left", "photo", true]
+    ["16:9", "obsidian", 2, 1, 8, "left", "photo", true]
   );
   assert.deepEqual(alerts.kinds, {
     dino_tamed: false,

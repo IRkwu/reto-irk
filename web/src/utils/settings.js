@@ -1,6 +1,6 @@
 import {
-  APP_THEME_ID,
   applyThemeSettings,
+  DEFAULT_THEME_ID,
   getMode,
   getStoredModeId,
   getStoredThemeId,
@@ -38,7 +38,7 @@ export const buttonLabelOptions = [
 ];
 
 export const defaultSettings = {
-  themeId: APP_THEME_ID,
+  themeId: DEFAULT_THEME_ID,
   modeId: "system",
   density: "comfortable",
   buttonLabels: "always",

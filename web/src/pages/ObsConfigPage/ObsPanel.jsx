@@ -205,11 +205,11 @@ export default function ObsPanel({
             minWidth={MENU_MIN_WIDTH}
             items={themePresets}
             selectedId={layout.theme}
-            nameOf={(theme) => theme.name}
+            nameOf={(theme) => t(`settings.themes.${theme.id}`)}
             renderItem={(theme) => (
               <>
                 <ThemeSwatch theme={theme.id} />
-                <span>{theme.name}</span>
+                <span>{t(`settings.themes.${theme.id}`)}</span>
               </>
             )}
             onChange={(theme) => change((current) => ({ ...current, theme }))}

@@ -8,7 +8,7 @@ import {
   shouldSendBanner,
   withTone,
 } from "../src/utils/playerBanner.js";
-import { adoptExpeditionTheme, DEFAULT_THEME_ID, getStoredThemeId, getTheme } from "../src/utils/themes.js";
+import { getStoredThemeId } from "../src/utils/themes.js";
 
 let store;
 
@@ -22,25 +22,12 @@ beforeEach(() => {
   };
 });
 
-test("quien usaba Graphite pasa una sola vez a Expedición", () => {
-  store.set("reto-irk-theme", "graphite");
-  adoptExpeditionTheme();
+test("se respeta el tema elegido y, si falta o no existe, se usa Expedición", () => {
   assert.equal(getStoredThemeId(), "expedition");
-  store.set("reto-irk-theme", "graphite");
-  adoptExpeditionTheme();
-  assert.equal(getStoredThemeId(), "graphite");
-});
-
-test("los demás temas elegidos se respetan y sin ajuste se usa Expedición", () => {
+  store.set("reto-irk-theme", "jungle");
+  assert.equal(getStoredThemeId(), "jungle");
+  store.set("reto-irk-theme", "desconocido");
   assert.equal(getStoredThemeId(), "expedition");
-  store.set("reto-irk-theme", "nature");
-  adoptExpeditionTheme();
-  assert.equal(getStoredThemeId(), "nature");
-});
-
-test("OBS conserva Graphite como respaldo", () => {
-  assert.equal(DEFAULT_THEME_ID, "graphite");
-  assert.equal(getTheme(undefined).id, "graphite");
 });
 
 test("sin banner guardado cada jugador recibe uno inicial", () => {
