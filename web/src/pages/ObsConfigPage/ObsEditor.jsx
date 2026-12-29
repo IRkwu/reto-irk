@@ -121,7 +121,7 @@ export default function ObsEditor({ data, mustParticipate }) {
 
   function copyLayout(sourceId) {
     const source = editor.layouts[sourceId];
-    editor.change(() => (source ? structuredClone(source) : createLayout()), { relocate: !source });
+    editor.change(() => (source ? structuredClone(source) : createLayout()), { isNew: !source });
   }
 
   async function applyImage(file) {

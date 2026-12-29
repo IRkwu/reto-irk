@@ -59,8 +59,22 @@ function leftOf({ own, w }) {
   return edges[own.h];
 }
 
-function shareColumns(a, b) {
-  return leftOf(a) < leftOf(b) + b.w + TOUCH && leftOf(b) < leftOf(a) + a.w + TOUCH;
+function topOf({ own, h, total }) {
+  return own.v === "top" ? own.y : total - own.y - h;
+}
+
+function separation(a, b) {
+  const [aLeft, bLeft, aTop, bTop] = [leftOf(a), leftOf(b), topOf(a), topOf(b)];
+  return Math.max(bLeft - aLeft - a.w, aLeft - bLeft - b.w, bTop - aTop - a.h, aTop - bTop - b.h);
+}
+
+function touches(a, b, before) {
+  const [oldA, oldB] = [a, b].map(({ id }) => before.find((item) => item.id === id));
+  const previous = oldA && oldB ? separation(oldA, oldB) : TOUCH;
+  if (previous < 0) {
+    return false;
+  }
+  return separation(a, b) < (previous < TOUCH ? 0 : TOUCH);
 }
 
 function sameCorner(a, b) {
@@ -75,31 +89,26 @@ function neighbourAbove(id, before) {
   const above = before
     .filter((item) => item.id !== id && sameCorner(item.own, mine.own) && item.own.y + item.h <= mine.own.y)
     .sort((a, b) => b.own.y - a.own.y)[0];
-  return above && mine.own.y - above.own.y - above.h < NEAR ? above.id : null;
+  const gap = above && mine.own.y - above.own.y - above.h;
+  return above && gap < NEAR ? { id: above.id, gap } : null;
 }
 
 export function clearOverlaps(layout, sizes, before = []) {
   const total = FORMATS[layout.format];
   const boxes = sizes
-    .map(({ id, w, h }) => ({ id, w, h, own: { ...layout.blocks[id] } }))
+    .map(({ id, w, h }) => ({ id, w, h, total, own: { ...layout.blocks[id] } }))
     .sort((a, b) => a.own.y - b.own.y);
 
   boxes.forEach((box, index) => {
     const { own, w, h } = box;
-    const aboveId = neighbourAbove(box.id, before);
-    const above = boxes.find((item) => item.id === aboveId && sameCorner(item.own, own));
+    const neighbour = neighbourAbove(box.id, before);
+    const above = boxes.find((item) => item.id === neighbour?.id && sameCorner(item.own, own));
 
     if (above) {
-      own.y = above.own.y + above.h + GAP;
+      own.y = above.own.y + above.h + neighbour.gap;
     }
     boxes.slice(0, index).forEach((other) => {
-      const touches =
-        own.v === other.own.v &&
-        shareColumns(box, other) &&
-        own.y < other.own.y + other.h + TOUCH &&
-        other.own.y < own.y + h + TOUCH;
-
-      if (!touches) {
+      if (own.v !== other.own.v || !touches(box, other, before)) {
         return;
       }
       const below = other.own.y + other.h + GAP;
@@ -120,10 +129,7 @@ export function clearOverlaps(layout, sizes, before = []) {
       boxes
         .filter(({ own }) => own.v === "top" && own.h === low.own.h)
         .forEach((high) => {
-          const vertical = high.own.y + high.h + TOUCH > total - low.own.y - low.h;
-          const horizontal =
-            low.own.x < high.own.x + high.w + TOUCH && high.own.x < low.own.x + low.w + TOUCH;
-          if (vertical && horizontal) {
+          if (touches(low, high, before)) {
             low.own.x = high.own.x + high.w + GAP;
           }
         });
@@ -136,11 +142,13 @@ export function clearOverlaps(layout, sizes, before = []) {
 }
 
 export function measureBlocks(scene, layout) {
+  const total = FORMATS[layout.format];
   return [...scene.querySelectorAll(":scope > [data-block]")].map((node) => ({
     id: node.dataset.block,
     own: layout.blocks[node.dataset.block],
     w: node.offsetWidth,
     h: node.offsetHeight,
+    total,
   }));
 }
 
