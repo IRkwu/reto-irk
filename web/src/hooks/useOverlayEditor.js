@@ -146,11 +146,15 @@ export function useOverlayEditor({ playerId, sceneRef }) {
   );
 
   const change = useCallback(
-    (update, { relocate = false } = {}) => {
+    (update, { relocate = false, isNew = false } = {}) => {
       const previous = readLayout();
       const next = update(previous);
-      relocateRef.current =
-        relocate && sceneRef.current ? { before: measureBlocks(sceneRef.current, previous) } : null;
+      relocateRef.current = null;
+      if (isNew) {
+        relocateRef.current = { before: [] };
+      } else if (relocate && sceneRef.current) {
+        relocateRef.current = { before: measureBlocks(sceneRef.current, previous) };
+      }
       remember(previous);
       store(next);
     },

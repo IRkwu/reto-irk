@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
-import { matchesText, normalizeText } from "../../utils/listing.js";
+import { matchesText, normalizeText, shorten } from "../../utils/listing.js";
 import Dialog from "./Dialog.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import Note from "./Note.jsx";
 import SearchField from "./SearchField.jsx";
 import StateNotice from "./StateNotice.jsx";
 
@@ -158,8 +159,16 @@ function ChooserContent({
               </button>
             );
           })
-        ) : error ? null : (
-          <p className="muted">{emptyMessage || t("chooser.empty")}</p>
+        ) : error ? null : emptyMessage ? (
+          <p className="muted">{emptyMessage}</p>
+        ) : query.trim() ? (
+          <Note
+            icon="search"
+            title={t("chooser.empty", { query: shorten(query) })}
+            text={t("chooser.emptyHint")}
+          />
+        ) : (
+          <Note icon="search" title={t("chooser.none")} />
         )}
       </div>
       {multiple ? (

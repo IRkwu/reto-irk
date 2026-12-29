@@ -10,3 +10,4 @@ dist/
 .pnpm-store/
 .wrangler/
 .dev.vars
+worker/catalog/sounds/

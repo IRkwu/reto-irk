@@ -2,13 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   isAvailableInGame,
+  countShown,
   isPlayed,
+  itemsInGame,
   latestTame,
-  pendingRounds,
   playerStats,
   progressOf,
+  roundsWith,
   startIssue,
+  statusOf,
 } from "../src/utils/records.js";
+import { gameFilterFrom } from "../src/utils/gameLabels.js";
 
 const assignment = (id, player_id, dino_id, tamed_at = null) => ({
   id, player_id, dino_id, is_tamed: Boolean(tamed_at), tamed_at,
@@ -45,7 +49,7 @@ test("las estadísticas usan la participación y no el id del jugador", () => {
 
 test("un jugador sin objetivos no muestra porcentaje", () => {
   assert.equal(playerStats(records, 99).percent, null);
-  assert.deepEqual(progressOf([]), { tamed: 0, total: 0, percent: null });
+  assert.deepEqual(progressOf([]), { tamed: 0, total: 0 });
 });
 
 test("el último tameo es el más reciente por fecha", () => {
@@ -76,7 +80,7 @@ test("un reto cancelado suma tameos pero no cuenta como completado ni pendiente"
   const stats = playerStats([cancelled], 7);
   assert.deepEqual(
     [stats.history.length, stats.tamed, stats.total, stats.active, stats.completed, stats.pending],
-    [1, 1, 2, 0, 0, 0]
+    [1, 1, 1, 0, 0, 0]
   );
 });
 
@@ -96,15 +100,50 @@ test("Evolved solo admite contenido de Evolved y Ascended admite las dos edicion
   assert.equal(isAvailableInGame(ascended, ascended), true);
 });
 
-test("solo pendientes deja los retos activos con dinos sin tamear", () => {
-  const entry = (id, status, tamedAt) => ({
-    record: { challenge: { id, status } },
-    objectives: [assignment(id, 1, 100, "2026-12-01T10:00:00Z"), assignment(id, 1, 101, tamedAt)],
-  });
-  const history = [
-    entry(1, "active"),
-    entry(2, "completed"),
-    entry(3, "active", "2026-12-02T10:00:00Z"),
+test("Evolved deja solo lo de Evolved y Ascended lo deja todo", () => {
+  const items = [
+    { id: 1, game: "ark_survival_evolved" },
+    { id: 2, game: "ark_survival_ascended" },
   ];
-  assert.deepEqual(pendingRounds(history).map(({ record }) => record.challenge.id), [1]);
+  assert.deepEqual(itemsInGame(items, "ark_survival_evolved").map((item) => item.id), [1]);
+  assert.deepEqual(itemsInGame(items, "ark_survival_ascended").map((item) => item.id), [1, 2]);
+});
+
+test("un filtro guardado que ya no existe pasa a Ascended", () => {
+  assert.equal(gameFilterFrom("ark_survival_evolved"), "ark_survival_evolved");
+  assert.equal(gameFilterFrom(""), "ark_survival_ascended");
+  assert.equal(gameFilterFrom(undefined), "ark_survival_ascended");
+});
+
+const played = (id, status, lives, dinos, completed_at = null) => ({
+  challenge: { id, status, current_lives: lives, started_at: "2026-12-01T00:00:00Z", completed_at },
+  players: [{ id: id * 10, player_id: 7 }],
+  assignments: dinos.map(([dino, tamedAt], index) => assignment(id * 100 + index, id * 10, dino, tamedAt)),
+});
+
+test("las estadísticas separan tameados, pendientes y perdidos", () => {
+  const records = [
+    played(1, "active", 3, [[100, "2026-12-20T10:00:00Z"], [101], [102]]),
+    played(2, "cancelled", 0, [[100], [101], [103, "2026-12-05T10:00:00Z"]], "2026-12-10T00:00:00Z"),
+    played(3, "cancelled", 0, [[101], [103]], "2026-12-12T00:00:00Z"),
+    played(4, "cancelled", 2, [[104], [105, "2026-12-13T00:00:00Z"]], "2026-12-14T00:00:00Z"),
+  ];
+  const stats = playerStats(records, 7);
+  assert.deepEqual([stats.tamed, stats.pending, stats.lost, stats.total, stats.percent], [3, 2, 2, 7, 43]);
+  assert.deepEqual([stats.active, stats.completed, stats.lostRounds, stats.cancelled], [1, 0, 2, 1]);
+  assert.deepEqual(
+    stats.history.map(({ objectives }) => objectives.map(({ state }) => state)),
+    [["tamed", "pending", "pending"], ["lost", "lost", "tamed"], ["lost", "lost"], ["void", "tamed"]]
+  );
+  const lost = roundsWith(stats.history, "lost", stats.lostDinoIds);
+  assert.deepEqual(lost.map(({ shown }) => shown.map((item) => item.dino_id)), [[101], [101, 103]]);
+  assert.deepEqual([countShown(lost, "lost"), countShown(roundsWith(stats.history, "pending"), "pending")], [2, 2]);
+});
+
+test("un reto se perdió si terminó sin vidas después de empezar", () => {
+  const started_at = "2026-12-20T10:00:00Z";
+  assert.equal(statusOf({ status: "cancelled", started_at, current_lives: 0 }), "lost");
+  assert.equal(statusOf({ status: "cancelled", started_at, current_lives: 2 }), "cancelled");
+  assert.equal(statusOf({ status: "cancelled", started_at: null, current_lives: 0 }), "cancelled");
+  assert.equal(statusOf({ status: "active", started_at, current_lives: 0 }), "active");
 });

@@ -1,16 +1,20 @@
 import { Link } from "react-router-dom";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
-import Meter from "../../components/Expedition/Meter.jsx";
 import Tames from "../../components/Expedition/Tames.jsx";
 import { useI18n } from "../../i18n";
 import { countLabel } from "../../utils/countLabel.js";
-import { progressOf } from "../../utils/records.js";
+import { leftUncounted, progressOf, statusOf, TAMING_STATES } from "../../utils/records.js";
 
-export default function RoundCard({ challenge, map, objectives, pendingOnly }) {
+const METER_ORDER = [...TAMING_STATES, "void"];
+
+export default function RoundCard({ challenge, map, objectives, shown }) {
   const { t } = useI18n();
   const { id, name, status } = challenge;
   const { tamed, total } = progressOf(objectives);
+  const segments = objectives
+    .map(({ state }) => state)
+    .sort((a, b) => METER_ORDER.indexOf(a) - METER_ORDER.indexOf(b));
 
   return (
     <article className={`round ${status}`}>
@@ -26,16 +30,21 @@ export default function RoundCard({ challenge, map, objectives, pendingOnly }) {
       </div>
       <div className="roundBody">
         <div className="roundProgress">
-          <span className={`status ${status}`}>{t(`status.${status}`)}</span>
+          <span className={`status ${status}`}>{t(`status.${statusOf(challenge)}`)}</span>
           <b>
             {tamed}/{total}{" "}
             {countLabel(t, total, "playersPage.oneTamed", "playersPage.manyTamed")}
           </b>
         </div>
-        <Meter value={tamed} max={total} />
-        <Tames
-          assignments={pendingOnly ? objectives.filter((item) => !item.is_tamed) : objectives}
-        />
+        <div className="meter" aria-hidden="true">
+          {segments.map((state, index) => (
+            <i key={index} className={`${state}Tone`} />
+          ))}
+        </div>
+        {leftUncounted(challenge, objectives) ? (
+          <p className="voidNote">{t("playersPage.voidNote")}</p>
+        ) : null}
+        <Tames assignments={shown} />
       </div>
     </article>
   );

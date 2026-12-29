@@ -121,7 +121,7 @@ export default function ObsEditor({ data, mustParticipate }) {
 
   function copyLayout(sourceId) {
     const source = editor.layouts[sourceId];
-    editor.change(() => (source ? structuredClone(source) : createLayout()), { relocate: !source });
+    editor.change(() => (source ? structuredClone(source) : createLayout()), { isNew: !source });
   }
 
   async function applyImage(file) {
@@ -230,6 +230,8 @@ export default function ObsEditor({ data, mustParticipate }) {
         onBackdrop={changeBackdrop}
         onChangeImage={() => fileRef.current.click()}
         onRemoveImage={removeImage}
+        onChangeSound={(sound) => editor.changeBlock("alerts", { sound })}
+        onOpenSounds={() => setIsSoundsOpen(true)}
       />
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={chooseFile} />
       <div className="obsStage">
@@ -260,7 +262,6 @@ export default function ObsEditor({ data, mustParticipate }) {
             playerId={playerId}
             playerName={playerName}
             onChange={changeSelected}
-            onOpenSounds={() => setIsSoundsOpen(true)}
             onHide={() => hideBlock(selectedId)}
             onClose={() => setSelectedId(null)}
           />
@@ -278,7 +279,6 @@ export default function ObsEditor({ data, mustParticipate }) {
       {isSoundsOpen ? (
         <SoundsDialog
           own={layout.blocks.alerts}
-          playerName={playerName}
           isConnected={editor.connectedIds.includes(playerId)}
           onChange={(fields) => editor.changeBlock("alerts", fields)}
           onTest={testSound}

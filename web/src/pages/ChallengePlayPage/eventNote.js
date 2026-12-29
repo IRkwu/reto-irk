@@ -7,6 +7,9 @@ export function eventNote(event, participant, t) {
     if (reason) {
       return reason;
     }
+    if (event.lives_after === null) {
+      return "";
+    }
     const { key, lives } = livesNote(event);
     return t(`activity.notes.${key}`, { lives });
   }

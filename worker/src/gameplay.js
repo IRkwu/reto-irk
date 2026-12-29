@@ -1,6 +1,7 @@
 import { requireDino } from "./catalog.js";
-import { insertEvent, requireChallenge, saveChallenge, updateChallengeRow } from "./challenges.js";
+import { insertEvent, requireChallenge, saveChallenge } from "./challenges.js";
 import { selectPage } from "./database.js";
+import { changeProgress } from "./endings.js";
 import { integer, nullable, oneOf, readBody, readQuery, required, text } from "./fields.js";
 import { ApiError } from "./http.js";
 import { requireParticipant } from "./roster.js";
@@ -36,7 +37,6 @@ async function changeLives({ db, live, request, params: [challengeId] }, { type,
     throw new ApiError(400, "El desafio ya no tiene vidas disponibles");
   }
   const saved = await saveChallenge(db, challengeId, [
-    updateChallengeRow(db, challengeId, { current_lives: lives }),
     insertEvent(db, challengeId, {
       type,
       playerId: fields.player_id,
@@ -44,6 +44,7 @@ async function changeLives({ db, live, request, params: [challengeId] }, { type,
       lives,
       message: fields.message || message,
     }),
+    ...changeProgress(db, challenge, { lives }),
   ]);
   live.notifyChallenge(challengeId, type, { current_lives: lives });
   return saved;

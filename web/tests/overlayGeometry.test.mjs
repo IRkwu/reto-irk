@@ -8,12 +8,13 @@ import {
   placeAt,
   resizeFrom,
 } from "../src/utils/overlayGeometry.js";
-import { createLayout } from "../src/utils/overlayLayout.js";
+import { createLayout, FORMATS } from "../src/utils/overlayLayout.js";
 
 const own = createLayout().blocks.title;
 
 function sizesOf(layout, sizes) {
-  return Object.entries(sizes).map(([id, [w, h]]) => ({ id, own: layout.blocks[id], w, h }));
+  const total = FORMATS[layout.format];
+  return Object.entries(sizes).map(([id, [w, h]]) => ({ id, own: layout.blocks[id], w, h, total }));
 }
 
 test("un bloque se ancla al tercio y a la mitad donde queda", () => {
@@ -71,6 +72,51 @@ test("el de abajo sigue al de arriba cuando este crece", () => {
   const before = sizesOf(layout, { title: [300, 70], players: [170, 270] });
   const after = clearOverlaps(layout, sizesOf(layout, { title: [300, 40], players: [170, 270] }), before);
   assert.equal(after.blocks.players.y, 82);
+});
+
+test("sin cambios de tamaño cada bloque se queda donde se colocó", () => {
+  [0, 4, 30, 69, -6].forEach((gap) => {
+    const layout = createLayout();
+    layout.blocks.players.y = 98 + gap;
+    const sizes = sizesOf(layout, { title: [300, 70], players: [170, 270] });
+    assert.deepEqual(clearOverlaps(layout, sizes, sizes), layout, `separación ${gap}`);
+  });
+});
+
+test("la separación se conserva cuando el de arriba crece", () => {
+  [0, 4, 30, 69].forEach((gap) => {
+    const layout = createLayout();
+    layout.blocks.players.y = 98 + gap;
+    const before = sizesOf(layout, { title: [300, 70], players: [170, 270] });
+    const after = clearOverlaps(layout, sizesOf(layout, { title: [300, 90], players: [170, 270] }), before);
+    assert.equal(after.blocks.players.y, 118 + gap, `separación ${gap}`);
+  });
+});
+
+test("dos esquinas casi pegadas solo se separan si pasan a pisarse", () => {
+  const layout = createLayout();
+  Object.assign(layout.blocks.players, { h: "center", x: -543, y: 28 });
+  const before = sizesOf(layout, { title: [300, 70], players: [170, 270] });
+  assert.deepEqual(clearOverlaps(layout, before, before), layout);
+  const after = clearOverlaps(layout, sizesOf(layout, { title: [320, 70], players: [170, 270] }), before);
+  assert.equal(after.blocks.players.y, 112);
+});
+
+test("uno de abajo casi pegado a uno de arriba solo se aparta si pasan a pisarse", () => {
+  const layout = createLayout();
+  Object.assign(layout.blocks.players, { v: "bottom", y: 708 });
+  const before = sizesOf(layout, { title: [300, 70], players: [170, 270] });
+  assert.deepEqual(clearOverlaps(layout, before, before), layout);
+  const after = clearOverlaps(layout, sizesOf(layout, { title: [300, 80], players: [170, 270] }), before);
+  assert.deepEqual([after.blocks.players.x, after.blocks.players.y], [28 + 300 + 14, 708]);
+});
+
+test("al cambiar de formato el de abajo se aparta del de arriba con el que choca", () => {
+  const layout = createLayout();
+  const sizes = { title: [300, 70], players: [170, 270], lives: [220, 130] };
+  const wide = { ...layout, format: "32:9" };
+  const after = clearOverlaps(wide, sizesOf(wide, sizes), sizesOf(layout, sizes));
+  assert.deepEqual([after.blocks.lives.x, after.blocks.lives.y], [28 + 170 + 14, 28]);
 });
 
 test("la pantalla se ajusta y se centra", () => {

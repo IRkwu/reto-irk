@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import AssetImage from "../../components/AssetImage/AssetImage.jsx";
 import BoldValues from "../../components/Expedition/BoldValues.jsx";
+import Checkbox from "../../components/Expedition/Checkbox.jsx";
 import ChooserDialog from "../../components/Expedition/ChooserDialog.jsx";
 import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
 import DinoName from "../../components/Expedition/DinoName.jsx";
 import DinoOption from "../../components/Expedition/DinoOption.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
-import GameFilter from "../../components/Expedition/GameFilter.jsx";
+import GameLogo from "../../components/Expedition/GameLogo.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import SearchField from "../../components/Expedition/SearchField.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -19,19 +21,22 @@ import { dinoService } from "../../services/dinoService";
 import { mapService } from "../../services/mapService";
 import { getDinoIconUrl } from "../../utils/dinoIcons";
 import { restoreFocus } from "../../utils/focus.js";
-import { byName, listAll, matchesText } from "../../utils/listing.js";
+import { byName, listAll, matchesText, shorten } from "../../utils/listing.js";
+import { itemsInGame } from "../../utils/records.js";
 import { shouldConfirmDangerousActions } from "../../utils/settings";
 
 const fetchDinos = async () => (await listAll(dinoService.list)).sort(byName);
 
-export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
+const isExclusive = (dino) => dino.game === "ark_survival_ascended";
+
+export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetry }) {
   const { t } = useI18n();
   const { success, error: notifyError } = useNotifications();
   const { nextRequestId, isCurrentRequest } = useStaleRequestGuard();
   const [catalog, setCatalog] = useState(null);
   const [catalogFailed, setCatalogFailed] = useState(false);
   const [query, setQuery] = useState("");
-  const [gameFilter, setGameFilter] = useState("");
+  const [onlyAscended, setOnlyAscended] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [removing, setRemoving] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -56,7 +61,11 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
 
   const assignedIds = new Set(dinos?.map((dino) => dino.id));
   const available =
-    dinos && catalog ? catalog.filter((dino) => dino.is_active && !assignedIds.has(dino.id)) : [];
+    dinos && catalog
+      ? itemsInGame(catalog, game).filter((dino) => dino.is_active && !assignedIds.has(dino.id))
+      : [];
+  const exclusiveCount = dinos?.filter(isExclusive).length ?? 0;
+  const showsOnlyExclusives = onlyAscended && exclusiveCount > 0;
 
   function retryCatalog() {
     setCatalogFailed(false);
@@ -68,8 +77,8 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
     setRecentIds([]);
   }
 
-  function changeGame(value) {
-    setGameFilter(value);
+  function changeOnlyAscended(checked) {
+    setOnlyAscended(checked);
     setRecentIds([]);
   }
 
@@ -104,7 +113,7 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
 
     if (added.length) {
       setQuery("");
-      setGameFilter("");
+      setOnlyAscended(false);
       setRecentIds(added.map((dino) => dino.id));
     }
 
@@ -172,6 +181,16 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
           fallback={<Picture dino={dino} loading="lazy" />}
         />
         <DinoName name={dino.name} />
+        {isExclusive(dino) ? (
+          <span
+            className="exclusive"
+            role="img"
+            title={t("mapsPage.onlyAscended")}
+            aria-label={t("mapsPage.onlyAscended")}
+          >
+            <GameLogo game={dino.game} />
+          </span>
+        ) : null}
         <button
           type="button"
           data-remove-species={dino.id}
@@ -202,37 +221,48 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
       return <StateNotice kind="loading" />;
     }
 
-    const exclusiveCount = dinos.filter((dino) => dino.game === "ark_survival_ascended").length;
-    const activeGame = exclusiveCount ? gameFilter : "";
     const visible = dinos
-      .filter((dino) => matchesText(dino.name, query) && (!activeGame || dino.game === activeGame))
+      .filter(
+        (dino) => matchesText(dino.name, query) && (!showsOnlyExclusives || isExclusive(dino))
+      )
       .sort(byName);
 
-    return (
-      <>
-        {exclusiveCount ? (
-          <GameFilter
-            className="tabs faunaGames"
-            label={t("mapsPage.dinoGame")}
-            labels={{ ark_survival_ascended: t("mapsPage.onlyAscended") }}
-            counts={{
-              "": dinos.length,
-              ark_survival_evolved: dinos.length - exclusiveCount,
-              ark_survival_ascended: exclusiveCount,
-            }}
-            value={activeGame}
-            onChange={changeGame}
-          />
-        ) : null}
+    if (visible.length) {
+      return (
         <ul className="faunaGrid" ref={gridRef}>
           {visible.map(renderDino)}
-          {visible.length ? null : (
-            <li className="muted">
-              {t(dinos.length ? "mapsPage.noDinoMatches" : "mapsPage.noMapDinos")}
-            </li>
-          )}
         </ul>
-      </>
+      );
+    }
+
+    if (showsOnlyExclusives && dinos.some((dino) => matchesText(dino.name, query))) {
+      return (
+        <Note icon="search" title={t("mapsPage.noExclusiveMatches", { query: shorten(query) })}>
+          <button type="button" onClick={() => changeOnlyAscended(false)}>
+            {t("common.searchAll")}
+          </button>
+        </Note>
+      );
+    }
+
+    if (dinos.length) {
+      return (
+        <Note icon="search" title={t("mapsPage.noDinoMatches", { query: shorten(query) })}>
+          <button type="button" onClick={() => changeQuery("")}>
+            {t("common.clearSearch")}
+          </button>
+        </Note>
+      );
+    }
+
+    return (
+      <Note icon="dinos" title={t("mapsPage.noMapDinos")} text={t("mapsPage.noMapDinosHint")}>
+        {available.length && !busy ? (
+          <button type="button" aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+            {t("mapsPage.addDinos")}
+          </button>
+        ) : null}
+      </Note>
     );
   }
 
@@ -246,6 +276,11 @@ export default function FaunaPanel({ map, dinos, failed, onChanged, onRetry }) {
             value={query}
             onChange={changeQuery}
           />
+          {exclusiveCount ? (
+            <Checkbox checked={onlyAscended} onChange={changeOnlyAscended}>
+              {t("mapsPage.onlyAscended")} ({exclusiveCount})
+            </Checkbox>
+          ) : null}
           <button
             ref={addRef}
             type="button"

@@ -1,33 +1,16 @@
 import { Link } from "react-router-dom";
 import DinoName from "../../components/Expedition/DinoName.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
-import GameLogo from "../../components/Expedition/GameLogo.jsx";
+import Editions from "../../components/Expedition/Editions.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useI18n } from "../../i18n";
-import { GAME_LABELS } from "../../utils/gameLabels";
-import { isAvailableInGame } from "../../utils/records.js";
+import { getGameLabel } from "../../utils/gameLabels";
 
-export function Editions({ dino, compact = false }) {
-  const Element = compact ? "small" : "div";
-
-  return (
-    <Element className="editions">
-      {Object.entries(GAME_LABELS)
-        .filter(([game]) => isAvailableInGame(game, dino.game))
-        .map(([game, label]) => (
-          <span key={game}>
-            <GameLogo game={game} />
-            {label}
-          </span>
-        ))}
-    </Element>
-  );
-}
-
-export function Habitats({ maps, failed, onRetry }) {
+export function Habitats({ maps, game, failed, onRetry }) {
   const { t } = useI18n();
   const complete = maps && !failed;
 
@@ -41,14 +24,22 @@ export function Habitats({ maps, failed, onRetry }) {
           {maps.map((map) => (
             <Link
               key={map.id}
-              to={`/maps?map=${map.id}`}
+              to={`/maps?map=${map.id}&game=${game}`}
               aria-label={t("dinosPage.viewMap", { name: map.name })}
             >
               <MapPicture map={map} className="thumb" loading="lazy" />
               <span>{map.name}</span>
             </Link>
           ))}
-          {complete && !maps.length ? <p className="muted">{t("dinosPage.noMaps")}</p> : null}
+          {complete && !maps.length ? (
+            <Note
+              icon="maps"
+              title={t("dinosPage.noMaps", { game: getGameLabel(game) })}
+              text={t("dinosPage.noMapsHint")}
+            >
+              <Link to="/maps">{t("dinosPage.goToMaps")}</Link>
+            </Note>
+          ) : null}
         </div>
       ) : (
         <StateNotice kind="loading" message={t("dinosPage.loadingMaps")} />
@@ -84,7 +75,7 @@ export default function DinoDossier({ dino, onEdit, ...habitats }) {
           <EditButton label={t("dinosPage.editItem", { name })} onClick={() => onEdit(dino)} />
         </div>
         <InactiveTag entity={dino} />
-        <Editions dino={dino} />
+        <Editions game={dino.game} />
         <Habitats {...habitats} />
       </div>
     </section>

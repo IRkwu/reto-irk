@@ -1,13 +1,13 @@
 export const OVERLAY_THEMES = {
   expedition: { plate: "#121a1d", ink: "#f3f7f5", soft: "#c3cfcd", good: "#c5f578", bad: "#ff8a87" },
-  graphite: { plate: "#1b1e21", ink: "#eef1f3", soft: "#b4bdc5", good: "#a9c4d8", bad: "#ff7a84" },
-  "kodama-grove": { plate: "#252a21", ink: "#ecebdc", soft: "#bcc2ae", good: "#b3cb8d", bad: "#df8974" },
-  "cosmic-night": { plate: "#11172b", ink: "#e8ecff", soft: "#acb6dc", good: "#a598ff", bad: "#ff6f91" },
-  bubblegum: { plate: "#112833", ink: "#fcecf3", soft: "#d8abbf", good: "#f09abc", bad: "#ff6f93" },
-  nature: { plate: "#112119", ink: "#e5f2e6", soft: "#b1c5b3", good: "#78bd7d", bad: "#f07878" },
-  "solar-dusk": { plate: "#1d1429", ink: "#fff1df", soft: "#d3c0cb", good: "#ff9d1c", bad: "#ff6b72" },
-  pastel: { plate: "#232334", ink: "#f2eff8", soft: "#c0bdd0", good: "#b6a3dc", bad: "#e08396" },
-  "mocha-mousse": { plate: "#2a1e1a", ink: "#f5e9df", soft: "#cbb5a7", good: "#d3a16f", bad: "#ef766f" },
+  obsidian: { plate: "#16191b", ink: "#f2f4f7", soft: "#c7cbce", good: "#ace7ff", bad: "#ff8a86" },
+  swamp: { plate: "#191912", ink: "#f4f4f1", soft: "#cbcbc2", good: "#e4e052", bad: "#ff8a86" },
+  "polar-night": { plate: "#151821", ink: "#f3f4f8", soft: "#c5cad7", good: "#acc3fe", bad: "#ff8a86" },
+  reef: { plate: "#0e1b1d", ink: "#f0f5f6", soft: "#bdced1", good: "#ffb1c6", bad: "#fd7562" },
+  jungle: { plate: "#121b17", ink: "#f1f5f3", soft: "#c2cec8", good: "#68f6bb", bad: "#ff8a86" },
+  volcano: { plate: "#1d161a", ink: "#f7f3f5", soft: "#d1c7cc", good: "#ffa86d", bad: "#f9667c" },
+  amethyst: { plate: "#1a171f", ink: "#f5f3f7", soft: "#ccc8d4", good: "#e2b6fe", bad: "#ff8a86" },
+  desert: { plate: "#1d1712", ink: "#f7f3f1", soft: "#d1c9c2", good: "#fcd28c", bad: "#ff8a86" },
 };
 
 const FACE_COLORS = ["#f5bd8f", "#cdb9f1", "#aec7ff", "#f3a6b4"];

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Avatar from "../../components/Expedition/Avatar.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import GameChoice from "../../components/Expedition/GameChoice.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
+import Note from "../../components/Expedition/Note.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
@@ -16,7 +17,7 @@ import {
 import { playerService } from "../../services/playerService";
 import { countLabel, mapCountsLabel } from "../../utils/countLabel.js";
 import { byName, listAll } from "../../utils/listing.js";
-import { isAvailableInGame } from "../../utils/records.js";
+import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
 
 const MAX_PLAYERS = 4;
 
@@ -84,7 +85,7 @@ function NewRunDialog({ maps, defaultName, onClose }) {
     return loaded
       ? mapCountsLabel(t, {
           zones: loaded.zones,
-          dinos: loaded.dinos.filter((dino) => isAvailableInGame(game, dino.game)),
+          dinos: itemsInGame(loaded.dinos, game),
         })
       : null;
   }
@@ -158,12 +159,13 @@ function NewRunDialog({ maps, defaultName, onClose }) {
 
     if (!players.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("challenges.modal.noPlayers")}
-          actionLabel={t("challenges.modal.goToPlayers")}
-          actionTo="/players"
-        />
+        <Note
+          icon="players"
+          title={t("challenges.modal.noPlayers")}
+          text={t("challenges.modal.noPlayersHint")}
+        >
+          <Link to="/players">{t("challenges.modal.goToPlayers")}</Link>
+        </Note>
       );
     }
 
@@ -249,7 +251,13 @@ function NewRunDialog({ maps, defaultName, onClose }) {
               ))}
             </div>
           ) : (
-            <StateNotice kind="empty" message={t("challenges.modal.noMaps")} />
+            <Note
+              icon="maps"
+              title={t("challenges.modal.noMaps")}
+              text={t("challenges.modal.noMapsHint")}
+            >
+              <Link to="/maps">{t("dinosPage.goToMaps")}</Link>
+            </Note>
           )}
         </fieldset>
         <div className="actions">

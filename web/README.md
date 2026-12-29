@@ -92,7 +92,7 @@ web/public/
     ├── dinos/          # imagen de cada dino: <slug>.webp
     ├── dinos_icons/    # ícono pequeño de cada dino: <slug>.webp
     ├── maps/           # imagen de cada mapa: <slug>.webp
-    ├── sounds/         # opcional, sonidos de los avisos: <sonido>-<aviso>.mp3
+    ├── sounds/         # opcional, sonidos de los avisos: <sonido>.mp3 y dinos/<slug>.mp3
     └── icons/
         ├── evolved.webp   # logo de ARK: Survival Evolved
         └── ascended.webp  # logo de ARK: Survival Ascended
@@ -108,8 +108,10 @@ rutas de `dinos/` y `maps/`; los archivos de `dinos_icons/` e `icons/` los usa
 directamente el frontend. También puedes indicar una URL de imagen para cada
 dino, mapa o jugador desde el panel de administración.
 
-Los sonidos de `sounds/` solo se ofrecen si se declaran en `OVERLAY_SOUNDS`,
-en `src/utils/overlaySounds.js`.
+Los audios de `sounds/` se crean con `pnpm import-sounds` desde `worker/`. Cada
+aviso ofrece sus propios sonidos; para añadir uno a un aviso se añade su fila en
+`worker/catalog/alert_sounds.csv`, su id en `ALERT_SOUNDS`, en
+`src/utils/overlaySounds.js`, y sus textos en `src/i18n/dictionaries.js`.
 
 ## Autenticación e integración
 

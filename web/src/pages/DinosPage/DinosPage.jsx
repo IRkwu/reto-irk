@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import CatalogBlank from "../../components/Expedition/CatalogBlank.jsx";
 import DinoName from "../../components/Expedition/DinoName.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
+import Editions from "../../components/Expedition/Editions.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import GameFilter from "../../components/Expedition/GameFilter.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
@@ -13,11 +17,12 @@ import { loadAllMapRelations } from "../../services/catalogRelations.js";
 import { dinoService } from "../../services/dinoService";
 import { mapService } from "../../services/mapService";
 import { countLabel } from "../../utils/countLabel.js";
+import { gameFilterFrom, WIDEST_GAME } from "../../utils/gameLabels";
 import { byName, listAll, matchesText } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
-import { isAvailableInGame } from "../../utils/records.js";
+import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
 import DinoDialog from "./DinoDialog.jsx";
-import DinoDossier, { Editions, Habitats } from "./DinoDossier.jsx";
+import DinoDossier, { Habitats } from "./DinoDossier.jsx";
 
 const INLINE_MAPS_QUERY = "(max-width: 900px)";
 
@@ -43,7 +48,7 @@ export default function DinosPage() {
     getStoredPageFilters("dinos", { search: "", gameFilter: "" })
   );
   const [search, setSearch] = useState(storedFilters.search);
-  const [gameFilter, setGameFilter] = useState(storedFilters.gameFilter);
+  const [gameFilter, setGameFilter] = useState(() => gameFilterFrom(storedFilters.gameFilter));
   const [dinos, setDinos] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [habitats, setHabitats] = useState(null);
@@ -56,12 +61,7 @@ export default function DinosPage() {
   const savedIdRef = useRef(null);
 
   const visible = useMemo(
-    () =>
-      (dinos || []).filter(
-        (dino) =>
-          matchesText(dino.name, search) &&
-          (!gameFilter || isAvailableInGame(gameFilter, dino.game))
-      ),
+    () => itemsInGame(dinos || [], gameFilter).filter((dino) => matchesText(dino.name, search)),
     [dinos, search, gameFilter]
   );
   const selected = visible.find((dino) => dino.id === selectedId) || visible[0];
@@ -167,11 +167,6 @@ export default function DinosPage() {
     setOpenId(null);
   }
 
-  function clearFilters() {
-    changeSearch("");
-    changeGame("");
-  }
-
   function selectDino(id) {
     setSelectedId(id);
     setOpenId((current) =>
@@ -199,8 +194,8 @@ export default function DinosPage() {
     if (!matchesText(saved.name, search)) {
       setSearch("");
     }
-    if (gameFilter && !isAvailableInGame(gameFilter, saved.game)) {
-      setGameFilter("");
+    if (!isAvailableInGame(gameFilter, saved.game)) {
+      setGameFilter(WIDEST_GAME);
     }
     setSelectedId(saved.id);
     setOpenId(null);
@@ -218,7 +213,8 @@ export default function DinosPage() {
 
   function habitatsOf(dino) {
     return {
-      maps: habitats ? habitats.mapsByDino.get(dino.id) || [] : null,
+      maps: habitats ? itemsInGame(habitats.mapsByDino.get(dino.id) || [], gameFilter) : null,
+      game: gameFilter,
       failed: Boolean(habitats?.failed),
       onRetry: retryHabitats,
     };
@@ -253,7 +249,7 @@ export default function DinosPage() {
             <strong>
               <DinoName name={dino.name} />
             </strong>
-            <Editions dino={dino} compact />
+            <Editions game={dino.game} compact />
           </span>
         </button>
         <EditButton
@@ -296,22 +292,29 @@ export default function DinosPage() {
 
     if (!dinos.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("dinosPage.empty")}
-          actionLabel={t("dinosPage.newDino")}
-          onAction={() => editDino(null)}
-        />
+        <BlankScene
+          section="dinos"
+          title={t("dinosPage.blank.title")}
+          text={t("dinosPage.blank.text")}
+        >
+          <button type="button" className="primary" onClick={() => editDino(null)}>
+            <ExpeditionIcon name="plus" /> {t("dinosPage.newDino")}
+          </button>
+        </BlankScene>
       );
     }
 
     if (!visible.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("common.noMatches")}
-          actionLabel={t("common.clearFilters")}
-          onAction={clearFilters}
+        <CatalogBlank
+          section="dinos"
+          texts="dinosPage"
+          search={search}
+          game={gameFilter}
+          items={dinos}
+          onShowWidest={() => changeGame(WIDEST_GAME)}
+          onClearSearch={() => changeSearch("")}
+          onCreate={(name) => setForm({ dino: null, name })}
         />
       );
     }
@@ -346,6 +349,7 @@ export default function DinosPage() {
       <DinoDialog
         open={Boolean(form)}
         dino={form?.dino}
+        defaultName={form?.name}
         onSaved={showSaved}
         onDeleted={removeDeleted}
         onClose={() => setForm(null)}

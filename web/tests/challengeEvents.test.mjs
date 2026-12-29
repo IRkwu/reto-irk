@@ -56,3 +56,11 @@ test("el motivo de cancelación solo aparece si alguien lo escribió", () => {
   assert.equal(cancelReason({ event_type: "dino_tamed", message: "Dino tameado" }), "");
   assert.equal(cancelReason(undefined), "");
 });
+
+test("un reto cancelado sin vidas se muestra como perdido", () => {
+  const ended = (lives_after, message) => ({ event_type: "challenge_cancelled", lives_after, message });
+  assert.deepEqual([ended(0), ended(2), ended(null)].map(eventKind), ["lost", "cancel", "cancel"]);
+  assert.equal(livesNote(ended(0)).key, "outOfLives");
+  assert.equal(cancelReason(ended(0, "Nos ganó el Rex")), "Nos ganó el Rex");
+  assert.equal(cancelReason(ended(0, "Desafio cancelado")), "");
+});

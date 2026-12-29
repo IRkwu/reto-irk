@@ -33,7 +33,7 @@ export default function OverlayScene({
             key={id}
             data-block={id}
             className={["ov-block", blockClassName(id, layout), className].filter(Boolean).join(" ")}
-            style={blockStyle(layout.blocks[id])}
+            style={blockStyle(id, layout)}
             {...extra}
           >
             <OverlayBlock

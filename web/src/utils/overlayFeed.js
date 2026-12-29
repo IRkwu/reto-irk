@@ -1,3 +1,5 @@
+import { ALERT_KINDS } from "./overlayLayout.js";
+
 export const FRESH_SECONDS = 20;
 const LIFE_LOSS_EVENTS = ["life_decreased", "dino_untamed"];
 
@@ -47,19 +49,26 @@ export function readNewEvents(events, lastId) {
   return { lastId: newestId, fresh };
 }
 
-export function soundKindOf(events) {
-  if (events.some((event) => event.event_type === "challenge_completed")) {
-    return "challenge_completed";
-  }
-  if (events.some((event) => LIFE_LOSS_EVENTS.includes(event.event_type) && event.lives_after === 0)) {
-    return "challenge_lost";
-  }
-  return events.at(-1)?.event_type ?? null;
+export function tamedDinoOf(events) {
+  return events.filter((event) => event.event_type === "dino_tamed").at(-1)?.dino_name ?? null;
 }
 
 export function soundFor(kind, own) {
-  if (!kind || !own.visible || !own.sound || own.kinds[kind] === false) {
-    return "none";
-  }
-  return own.sounds[kind] || "none";
+  return (own.sound && own.sounds[kind]) || "none";
+}
+
+export function soundKindOf(events, own) {
+  const hasWon = events.some((event) => event.event_type === "challenge_completed");
+  const hasLost = events.some(
+    (event) => LIFE_LOSS_EVENTS.includes(event.event_type) && event.lives_after === 0
+  );
+  const kinds = [
+    ...(hasWon ? ["challenge_completed"] : []),
+    ...(hasLost ? ["challenge_lost"] : []),
+    ...events
+      .map((event) => event.event_type)
+      .filter((type) => ALERT_KINDS.includes(type))
+      .slice(-1),
+  ];
+  return kinds.find((kind) => soundFor(kind, own) !== "none") ?? null;
 }

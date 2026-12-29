@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  BLOCKS,
+  STYLES,
+  STYLE_SCALES,
   blockClassName,
   blockStyle,
   createLayout,
@@ -42,7 +45,7 @@ test("los valores fuera de rango se limitan y los desconocidos vuelven al inicia
   const { pending, alerts } = layout.blocks;
   assert.deepEqual(
     [layout.format, layout.theme, pending.size, pending.amount, pending.every, pending.h, pending.show, pending.visible],
-    ["16:9", "graphite", 2, 1, 8, "left", "photo", true]
+    ["16:9", "obsidian", 2, 1, 8, "left", "photo", true]
   );
   assert.deepEqual(alerts.kinds, {
     dino_tamed: false,
@@ -92,12 +95,32 @@ test("clases y posición de un bloque", () => {
     "ov-players ov-pending ov-at-left ov-photo-left ov-words-spread"
   );
   assert.equal(blockClassName("players", createLayout()), "ov-players ov-at-left ov-photo-left");
-  assert.deepEqual(blockStyle({ h: "center", v: "bottom", x: -12, y: 28, size: 1.2, background: 0, opacity: 0.5 }), {
+  const moved = withBlock("lives", { h: "center", v: "bottom", x: -12, y: 28, size: 1.2, background: 0, opacity: 0.5 });
+  assert.deepEqual(blockStyle("lives", moved), {
     left: "50%",
     transform: "translateX(calc(-50% + -12px))",
     bottom: "28px",
     opacity: 0.5,
     "--ov-size": 1.2,
     "--ov-fill": 0,
+    "--ov-scale": 1,
   });
+});
+
+test("cada estilo tiene un factor de tamaño para los seis bloques", () => {
+  assert.deepEqual(Object.keys(STYLE_SCALES), STYLES);
+  for (const style of STYLES) {
+    assert.deepEqual(Object.keys(STYLE_SCALES[style]), BLOCKS);
+    assert.ok(Object.values(STYLE_SCALES[style]).every((scale) => scale > 0));
+  }
+});
+
+test("cada bloque lleva el factor de su estilo", () => {
+  const scaleOf = (id, style) => blockStyle(id, createLayout(style))["--ov-scale"];
+  assert.equal(scaleOf("title", "original"), 1.4);
+  assert.equal(scaleOf("title", "expedition"), 0.85);
+  assert.equal(scaleOf("lives", "scoreboard"), 1.15);
+  assert.equal(scaleOf("pending", "tek"), 0.95);
+  assert.equal(scaleOf("tames", "card"), 0.75);
+  assert.equal(scaleOf("players", "hud"), 0.95);
 });

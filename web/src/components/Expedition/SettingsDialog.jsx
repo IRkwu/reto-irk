@@ -87,11 +87,11 @@ export default function SettingsDialog() {
                 label={t("settings.theme")}
                 items={themePresets}
                 selectedId={settings.themeId}
-                nameOf={(theme) => theme.name}
+                nameOf={(theme) => t(`settings.themes.${theme.id}`)}
                 renderItem={(theme) => (
                   <>
                     <ThemeSwatch theme={theme.id} />
-                    <span>{theme.name}</span>
+                    <span>{t(`settings.themes.${theme.id}`)}</span>
                   </>
                 )}
                 onChange={(value) => updateSetting("themeId", value)}

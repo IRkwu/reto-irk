@@ -8,7 +8,7 @@ import { useOverlayFeed } from "../../hooks/useOverlayFeed";
 import { useOverlayTurn } from "../../hooks/useOverlayTurn";
 import { useI18n } from "../../i18n";
 import { openOverlayChannel } from "../../services/overlayChannel";
-import { soundFor, soundKindOf } from "../../utils/overlayFeed.js";
+import { soundFor, soundKindOf, tamedDinoOf } from "../../utils/overlayFeed.js";
 import { clearOverlaps, fitStage, measureBlocks } from "../../utils/overlayGeometry.js";
 import { createLayout } from "../../utils/overlayLayout.js";
 import { sampleEvents } from "../../utils/overlaySamples.js";
@@ -79,7 +79,7 @@ export default function OverlayPage() {
       const own = layoutRef.current.blocks.alerts;
       show(events, own);
       if (!isPreview) {
-        playOverlaySound(soundKind, soundFor(soundKind, own), own.volume);
+        playOverlaySound(soundKind, soundFor(soundKind, own), own.volume, tamedDinoOf(events));
       }
     },
     [isPreview, show]
@@ -93,7 +93,10 @@ export default function OverlayPage() {
     },
     [announce]
   );
-  const handleEvents = useCallback((events) => announce(events, soundKindOf(events)), [announce]);
+  const handleEvents = useCallback(
+    (events) => announce(events, soundKindOf(events, layoutRef.current.blocks.alerts)),
+    [announce]
+  );
 
   const { overlay, layout: savedLayout, isReady } = useOverlayFeed({
     challengeId,

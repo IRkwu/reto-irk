@@ -1,6 +1,7 @@
 import * as assignments from "./assignments.js";
 import { dinos, linkDino, maps, unlinkDino } from "./catalog.js";
 import * as challenges from "./challenges.js";
+import { reopenChallenge } from "./endings.js";
 import * as gameplay from "./gameplay.js";
 import { ApiError, toErrorResponse } from "./http.js";
 import * as layouts from "./layouts.js";
@@ -66,8 +67,8 @@ const ROUTES = [
   route("PATCH", "/challenges/:id", challenges.updateChallenge),
   route("DELETE", "/challenges/:id", challenges.removeChallenge),
   route("POST", "/challenges/:id/start", challenges.startChallenge),
-  route("POST", "/challenges/:id/complete", challenges.completeChallenge),
   route("POST", "/challenges/:id/cancel", challenges.cancelChallenge),
+  route("POST", "/challenges/:id/reopen", reopenChallenge),
 
   route("GET", "/challenges/:id/players", roster.listParticipants),
   route("POST", "/challenges/:id/players", roster.createParticipant, CREATED),

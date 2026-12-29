@@ -8,6 +8,15 @@ export const BLOCKS = ["title", "lives", "tames", "players", "pending", "alerts"
 export const ALERT_KINDS = ["dino_tamed", "dino_untamed", "life_increased", "life_decreased"];
 export const SOUND_KINDS = [...ALERT_KINDS, "challenge_completed", "challenge_lost"];
 
+export const STYLE_SCALES = {
+  original: { title: 1.4, lives: 1, tames: 1.35, players: 1.2, pending: 1.05, alerts: 1.15 },
+  expedition: { title: 0.85, lives: 1, tames: 0.8, players: 0.85, pending: 0.8, alerts: 0.9 },
+  scoreboard: { title: 0.9, lives: 1.15, tames: 1.05, players: 1.15, pending: 1.05, alerts: 1.15 },
+  tek: { title: 0.95, lives: 1.05, tames: 0.85, players: 0.9, pending: 0.95, alerts: 0.95 },
+  card: { title: 0.8, lives: 0.9, tames: 0.75, players: 1.15, pending: 1.1, alerts: 0.85 },
+  hud: { title: 1.2, lives: 0.9, tames: 1.15, players: 0.95, pending: 1.05, alerts: 1 },
+};
+
 export const RANGES = {
   size: [0.3, 2, 0.05],
   background: [0, 1, 0.1],
@@ -57,7 +66,7 @@ function block(own) {
   };
 }
 
-export function createLayout(style = "original", theme = "graphite") {
+export function createLayout(style = "original", theme = "obsidian") {
   return {
     style,
     theme,
@@ -237,7 +246,8 @@ export function blockClassName(id, layout) {
   return names.join(" ");
 }
 
-export function blockStyle(own) {
+export function blockStyle(id, layout) {
+  const own = layout.blocks[id];
   const place =
     own.h === "center"
       ? { left: "50%", transform: `translateX(calc(-50% + ${own.x}px))` }
@@ -249,5 +259,6 @@ export function blockStyle(own) {
     opacity: own.opacity,
     "--ov-size": own.size,
     "--ov-fill": own.background,
+    "--ov-scale": STYLE_SCALES[layout.style][id],
   };
 }

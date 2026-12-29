@@ -1,29 +1,25 @@
 export const THEME_STORAGE_KEY = "reto-irk-theme";
 export const MODE_STORAGE_KEY = "reto-irk-mode";
-export const EXPEDITION_ADOPTED_STORAGE_KEY = "reto-irk-expedition-adopted";
-export const DEFAULT_THEME_ID = "graphite";
-export const APP_THEME_ID = "expedition";
+export const DEFAULT_THEME_ID = "expedition";
 export const DEFAULT_MODE_ID = "system";
 
 export const themePresets = [
-  { id: "expedition", name: "Expedición" },
-  { id: "graphite", name: "Graphite" },
-  { id: "kodama-grove", name: "Kodama Grove" },
-  { id: "cosmic-night", name: "Cosmic Night" },
-  { id: "bubblegum", name: "Bubblegum" },
-  { id: "nature", name: "Nature" },
-  { id: "solar-dusk", name: "Solar Dusk" },
-  { id: "pastel", name: "Pastel Theme" },
-  { id: "mocha-mousse", name: "Mocha Mousse" },
+  { id: "expedition" },
+  { id: "obsidian" },
+  { id: "swamp" },
+  { id: "polar-night" },
+  { id: "reef" },
+  { id: "jungle" },
+  { id: "volcano" },
+  { id: "amethyst" },
+  { id: "desert" },
 ];
 
 export const modeOptions = [
-  { id: "light", name: "Light" },
-  { id: "dark", name: "Dark" },
-  { id: "system", name: "System" },
+  { id: "light" },
+  { id: "dark" },
+  { id: "system" },
 ];
-
-export const themes = themePresets;
 
 export function getTheme(themeId) {
   return themePresets.find((theme) => theme.id === themeId) || getTheme(DEFAULT_THEME_ID);
@@ -31,10 +27,6 @@ export function getTheme(themeId) {
 
 export function getMode(modeId) {
   return modeOptions.find((mode) => mode.id === modeId) || getMode(DEFAULT_MODE_ID);
-}
-
-function getLegacyMode(themeId) {
-  return modeOptions.some((mode) => mode.id === themeId) ? themeId : null;
 }
 
 function getSystemModeId() {
@@ -45,40 +37,17 @@ function getSystemModeId() {
   return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
-export function adoptExpeditionTheme() {
-  try {
-    if (window.localStorage.getItem(EXPEDITION_ADOPTED_STORAGE_KEY)) {
-      return;
-    }
-    if (window.localStorage.getItem(THEME_STORAGE_KEY) === DEFAULT_THEME_ID) {
-      window.localStorage.setItem(THEME_STORAGE_KEY, APP_THEME_ID);
-    }
-    window.localStorage.setItem(EXPEDITION_ADOPTED_STORAGE_KEY, "true");
-  } catch {
-    return;
-  }
-}
-
 export function getStoredThemeId() {
   try {
-    const storedThemeId = window.localStorage.getItem(THEME_STORAGE_KEY);
-
-    if (!storedThemeId || getLegacyMode(storedThemeId)) {
-      return APP_THEME_ID;
-    }
-
-    return getTheme(storedThemeId).id;
+    return getTheme(window.localStorage.getItem(THEME_STORAGE_KEY)).id;
   } catch {
-    return APP_THEME_ID;
+    return DEFAULT_THEME_ID;
   }
 }
 
 export function getStoredModeId() {
   try {
-    const storedModeId = window.localStorage.getItem(MODE_STORAGE_KEY);
-    const storedThemeId = window.localStorage.getItem(THEME_STORAGE_KEY);
-
-    return getMode(storedModeId || getLegacyMode(storedThemeId)).id;
+    return getMode(window.localStorage.getItem(MODE_STORAGE_KEY)).id;
   } catch {
     return DEFAULT_MODE_ID;
   }
@@ -117,22 +86,4 @@ export function applyThemeSettings(themeId, modeId) {
     theme: applyTheme(themeId),
     mode: applyMode(modeId),
   };
-}
-
-export function applyStoredTheme() {
-  return applyThemeSettings(getStoredThemeId(), getStoredModeId());
-}
-
-export function getNextTheme(themeId) {
-  const currentIndex = themePresets.findIndex((theme) => theme.id === themeId);
-  const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % themePresets.length : 0;
-
-  return themePresets[nextIndex];
-}
-
-export function getNextMode(modeId) {
-  const currentIndex = modeOptions.findIndex((mode) => mode.id === modeId);
-  const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % modeOptions.length : 0;
-
-  return modeOptions[nextIndex];
 }

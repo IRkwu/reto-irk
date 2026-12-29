@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  listAll, loadMissing, mapWithLimit, matchesText, newestFirst,
+  listAll, loadMissing, mapWithLimit, matchesText, newestFirst, shorten,
 } from "../src/utils/listing.js";
 import { freeZones, hasZoneNamed, ownersOf } from "../src/utils/zones.js";
 
@@ -65,6 +65,12 @@ test("la búsqueda ignora tildes, espacios y mayúsculas", () => {
   assert.ok(matchesText("Cañón del Río", "canon del"));
   assert.ok(matchesText("Thorny Dragon", "thornyd"));
   assert.ok(!matchesText("Rex", "raptor"));
+});
+
+test("una búsqueda larga se recorta para mostrarla", () => {
+  assert.equal(shorten("  rex  "), "rex");
+  assert.equal(shorten("a".repeat(24)), "a".repeat(24));
+  assert.equal(shorten("a".repeat(25)), `${"a".repeat(23)}…`);
 });
 
 test("no admite dos zonas con el mismo nombre aunque cambie la dificultad", () => {

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, useParams } from "react-router-dom";
+import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
-import EndRunDialog from "../../components/Expedition/EndRunDialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
+import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
 import ObsButton from "../../components/Expedition/ObsButton.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import RunHeading from "../../components/Expedition/RunHeading.jsx";
@@ -24,10 +25,11 @@ import {
 import { dinoService } from "../../services/dinoService";
 import { gameplayService } from "../../services/gameplayService";
 import { mapService } from "../../services/mapService";
+import { isMissing } from "../../utils/apiErrors.js";
 import { cancelReason, eventKind } from "../../utils/challengeEvents.js";
 import { restoreFocus } from "../../utils/focus.js";
 import { listAll, newestFirst } from "../../utils/listing.js";
-import { progressOf } from "../../utils/records.js";
+import { statusOf } from "../../utils/records.js";
 import ActivitySpotlight from "./ActivitySpotlight.jsx";
 import HistoryDialog from "./HistoryDialog.jsx";
 
@@ -45,7 +47,9 @@ export default function ChallengePlayPage() {
   const [activity, setActivity] = useState({ events: null, error: null });
   const [removedDinos, setRemovedDinos] = useState(() => new Map());
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [ending, setEnding] = useState(false);
+  const [reopening, setReopening] = useState(false);
+  const [savingReopen, setSavingReopen] = useState(false);
+  const [reopenError, setReopenError] = useState(null);
   const requestedDinoIdsRef = useRef(new Set());
   const { nextRequestId: nextActivityId, isCurrentRequest: isCurrentActivity } =
     useStaleRequestGuard();
@@ -85,10 +89,13 @@ export default function ChallengePlayPage() {
   const showRecord = useCallback((nextRecord) => {
     setRecord(nextRecord);
     setLoadError(null);
+    if (nextRecord.challenge.status === "active") {
+      setReopening(false);
+    }
     return nextRecord.challenge;
   }, []);
 
-  const showLoadError = useCallback((err) => setLoadError(err.message || ""), []);
+  const showLoadError = useCallback((err) => setLoadError(err), []);
   const loadRecord = useLatestLoad(fetchRecord, showRecord, showLoadError);
 
   const load = useCallback(() => {
@@ -127,6 +134,15 @@ export default function ChallengePlayPage() {
     });
   }, [activity.events, dinosById, record]);
 
+  function announceEnding(challenge) {
+    const ending = statusOf(challenge);
+    setFilter("all");
+    window.scrollTo(0, 0);
+    if (ending === "completed" || ending === "lost") {
+      success(t(`play.ended.${ending}`));
+    }
+  }
+
   async function changeLives(direction) {
     const trigger = document.activeElement;
     setPendingLives((count) => count + 1);
@@ -138,6 +154,9 @@ export default function ChallengePlayPage() {
           : await gameplayService.decreaseLives(challengeId);
       setRecord((current) => ({ ...current, challenge }));
       load();
+      if (challenge.status !== "active") {
+        announceEnding(challenge);
+      }
     } catch (err) {
       notifyError(err.message || t("play.livesError"));
     } finally {
@@ -162,8 +181,12 @@ export default function ChallengePlayPage() {
       } else {
         await assignmentService.tame(challengeId, assignment.id, assignment.player_id);
       }
-      await load();
-      success(t(assignment.is_tamed ? "play.untameNotice" : "play.tameNotice", names));
+      const latest = await load();
+      if (latest && latest.status !== "active") {
+        announceEnding(latest);
+      } else {
+        success(t(assignment.is_tamed ? "play.untameNotice" : "play.tameNotice", names));
+      }
     } catch (err) {
       notifyError(err.message || t("play.tameError"));
     } finally {
@@ -178,12 +201,39 @@ export default function ChallengePlayPage() {
     }
   }
 
-  async function showEnding(result) {
-    await load();
-    setEnding(false);
-    setFilter("all");
-    window.scrollTo(0, 0);
-    success(t(`endRun.notices.${result}`));
+  function openReopening() {
+    setReopenError(null);
+    setReopening(true);
+  }
+
+  async function reopen() {
+    setSavingReopen(true);
+    setReopenError(null);
+
+    try {
+      await challengeService.reopen(challengeId);
+      await load();
+      setReopening(false);
+      success(t("play.reopened"));
+    } catch (err) {
+      setReopenError(err.message || t("play.reopenError"));
+    } finally {
+      setSavingReopen(false);
+    }
+  }
+
+  if (isMissing(loadError)) {
+    return (
+      <ExpeditionLayout>
+        <NotFoundNotice
+          title={t("play.missing.title")}
+          text={t("play.missing.text")}
+          to="/"
+          icon="challenges"
+          linkLabel={t("play.missing.action")}
+        />
+      </ExpeditionLayout>
+    );
   }
 
   if (record?.challenge.status === "draft") {
@@ -192,8 +242,13 @@ export default function ChallengePlayPage() {
 
   const challenge = record?.challenge;
   const active = challenge?.status === "active";
-  const { tamed, total } = progressOf(record?.assignments || []);
-  const pending = total - tamed;
+  const reopenable = !active && Boolean(challenge?.started_at);
+  const endEvent = active
+    ? null
+    : activity.events?.find((event) => event.event_type === "challenge_cancelled");
+  const endReason =
+    cancelReason(endEvent) ||
+    (endEvent && eventKind(endEvent) === "lost" ? t("activity.notes.outOfLives") : "");
 
   return (
     <ExpeditionLayout>
@@ -204,13 +259,6 @@ export default function ChallengePlayPage() {
         <div className="actions">
           {active ? (
             <>
-              <button
-                type="button"
-                className={pending ? "cancelRun" : "primary"}
-                onClick={() => setEnding(true)}
-              >
-                <ExpeditionIcon name="flag" /> {t("endRun.action")}
-              </button>
               <EditButton
                 label={t("challenges.editName", { name: challenge.name })}
                 to={`/challenges/${challengeId}/edit`}
@@ -218,12 +266,17 @@ export default function ChallengePlayPage() {
               <ObsButton challenge={challenge} />
             </>
           ) : null}
+          {reopenable ? (
+            <button type="button" className="outline" onClick={openReopening}>
+              <ExpeditionIcon name="reset" /> {t("play.reopen")}
+            </button>
+          ) : null}
         </div>
       </div>
       {loadError !== null ? (
         <StateNotice
           kind="error"
-          message={loadError || t("play.loadError")}
+          message={loadError.message || t("play.loadError")}
           actionLabel={t("common.retry")}
           onAction={load}
         />
@@ -237,9 +290,7 @@ export default function ChallengePlayPage() {
             assignments={record.assignments}
             busy={pendingLives > 0}
             onLife={changeLives}
-            endReason={cancelReason(
-              activity.events?.find((event) => eventKind(event) === "cancel")
-            )}
+            endReason={endReason}
           />
           <div className="runTools">
             <OptionGroup
@@ -302,12 +353,16 @@ export default function ChallengePlayPage() {
               onClose={dismiss}
             />
           ) : null}
-          {active && ending ? (
-            <EndRunDialog
-              challenge={challenge}
-              pending={pending}
-              onEnded={showEnding}
-              onClose={() => setEnding(false)}
+          {reopenable && reopening ? (
+            <ConfirmPanel
+              open
+              title={t("play.reopen")}
+              message={t(`play.reopenMessage.${statusOf(challenge)}`, { name: challenge.name })}
+              confirmLabel={t("play.reopen")}
+              busy={savingReopen}
+              error={reopenError}
+              onConfirm={reopen}
+              onCancel={() => setReopening(false)}
             />
           ) : null}
         </>

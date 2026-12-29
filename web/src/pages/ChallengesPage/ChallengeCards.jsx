@@ -9,6 +9,7 @@ import ObsButton from "../../components/Expedition/ObsButton.jsx";
 import Picture from "../../components/Expedition/Picture.jsx";
 import { useI18n } from "../../i18n";
 import { getGameLabel } from "../../utils/gameLabels";
+import { statusOf } from "../../utils/records.js";
 
 function LastTame({ dino, className }) {
   const { t } = useI18n();
@@ -51,7 +52,7 @@ export function FeaturedChallenge({ challenge, map, lastDino, participants }) {
       <div className="heroText">
         <h2>{challenge.name}</h2>
         <div className="meta">
-          <span className="status">{t(`status.${challenge.status}`)}</span>{" "}
+          <span className="status">{t(`status.${statusOf(challenge)}`)}</span>{" "}
           <ExpeditionIcon name="maps" />
           {map?.name || t("common.noMap")} <GameLogo game={challenge.game} />
           {getGameLabel(challenge.game)}
@@ -90,7 +91,7 @@ export function ExpeditionCard({ challenge, map, lastDino }) {
       <div className="cardDetails">
         <div className="edition">
           <span className={`status ${challenge.status}`}>
-            {t(`status.${challenge.status}`)}
+            {t(`status.${statusOf(challenge)}`)}
           </span>
           <GameLogo game={challenge.game} />
           {getGameLabel(challenge.game)}

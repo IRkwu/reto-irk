@@ -1,4 +1,5 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import BlankScene from "../../components/Expedition/BlankScene.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useI18n } from "../../i18n";
@@ -35,12 +36,16 @@ export default function ObsConfigPage() {
       return <StateNotice kind="loading" />;
     }
     return (
-      <StateNotice
-        kind="empty"
-        message={t("obsConfig.noPlayers")}
-        actionLabel={t("obsConfig.addPlayers")}
-        actionTo="/players"
-      />
+      <BlankScene
+        section="players"
+        heading="h1"
+        title={t("obsConfig.blank.title")}
+        text={t("obsConfig.blank.text")}
+      >
+        <Link to="/players" className="primary">
+          {t("obsConfig.addPlayers")}
+        </Link>
+      </BlankScene>
     );
   }
 

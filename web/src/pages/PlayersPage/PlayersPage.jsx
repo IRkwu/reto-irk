@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import BlankScene from "../../components/Expedition/BlankScene.jsx";
 import ChallengeChoice from "../../components/Expedition/ChallengeChoice.jsx";
+import ClearSearchButton from "../../components/Expedition/ClearSearchButton.jsx";
+import CreateNamedButton from "../../components/Expedition/CreateNamedButton.jsx";
+import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import PlayerDialog from "../../components/Expedition/PlayerDialog.jsx";
@@ -12,7 +16,7 @@ import { useI18n } from "../../i18n";
 import { playerService } from "../../services/playerService";
 import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
-import { byName, listAll, matchesText } from "../../utils/listing.js";
+import { byName, listAll, matchesText, shorten } from "../../utils/listing.js";
 import { objectivesOf } from "../../utils/records.js";
 import PlayerCard from "./PlayerCard.jsx";
 
@@ -79,11 +83,6 @@ export default function PlayersPage() {
     load();
   }
 
-  function clearFilters() {
-    setSearchTerm("");
-    showChallenge(null);
-  }
-
   function showSaved(saved) {
     const created = !form.player;
     setForm(null);
@@ -145,6 +144,61 @@ export default function PlayersPage() {
     );
   }
 
+  function renderNoResults() {
+    const query = searchTerm.trim();
+    const names = { query: shorten(query) };
+    const outside = players.filter((player) => matchesText(player.name, query)).length;
+    const clearSearch = <ClearSearchButton onClick={() => setSearchTerm("")} />;
+
+    if (!query) {
+      return (
+        <BlankScene
+          section="players"
+          unknown
+          title={t("playersPage.blank.emptyRun")}
+          text={t("playersPage.blank.emptyRunHint")}
+        >
+          <button type="button" className="outline" onClick={() => showChallenge(null)}>
+            {t("playersPage.blank.showAll")}
+          </button>
+        </BlankScene>
+      );
+    }
+
+    if (selectedRecord && outside) {
+      return (
+        <BlankScene
+          section="players"
+          unknown
+          title={t("playersPage.blank.notInRun", names)}
+          text={countLabel(
+            t,
+            outside,
+            "playersPage.blank.elsewhereOne",
+            "playersPage.blank.elsewhereMany"
+          )}
+        >
+          <button type="button" className="primary" onClick={() => showChallenge(null)}>
+            {t("common.searchAll")}
+          </button>
+          {clearSearch}
+        </BlankScene>
+      );
+    }
+
+    return (
+      <BlankScene
+        section="players"
+        unknown
+        title={t("playersPage.blank.noMatch", names)}
+        text={t("playersPage.blank.noMatchHint")}
+      >
+        {clearSearch}
+        <CreateNamedButton query={query} onCreate={(name) => setForm({ player: null, name })} />
+      </BlankScene>
+    );
+  }
+
   function renderResults() {
     if (loadError !== null) {
       return (
@@ -163,24 +217,20 @@ export default function PlayersPage() {
 
     if (!players.length) {
       return (
-        <StateNotice
-          kind="empty"
-          message={t("playersPage.empty")}
-          actionLabel={t("playersPage.newPlayer")}
-          onAction={() => setForm({ player: null })}
-        />
+        <BlankScene
+          section="players"
+          title={t("playersPage.blank.title")}
+          text={t("playersPage.blank.text")}
+        >
+          <button type="button" className="primary" onClick={() => setForm({ player: null })}>
+            <ExpeditionIcon name="plus" /> {t("playersPage.newPlayer")}
+          </button>
+        </BlankScene>
       );
     }
 
     if (!visible.length) {
-      return (
-        <StateNotice
-          kind="empty"
-          message={t("common.noMatches")}
-          actionLabel={t("common.clearFilters")}
-          onAction={clearFilters}
-        />
-      );
+      return renderNoResults();
     }
 
     return (
@@ -229,6 +279,7 @@ export default function PlayersPage() {
       <PlayerDialog
         open={Boolean(form)}
         player={form?.player}
+        defaultName={form?.name}
         onSaved={showSaved}
         onDeleted={removeDeleted}
         onClose={() => setForm(null)}
