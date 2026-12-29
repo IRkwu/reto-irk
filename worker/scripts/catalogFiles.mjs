@@ -13,7 +13,7 @@ export function nameKey(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
-export function assetFileName(name) {
+export function assetFileName(name, extension = "webp") {
   const slug = name
     .trim()
     .toLowerCase()
@@ -21,7 +21,7 @@ export function assetFileName(name) {
     .replace(/\p{M}/gu, "")
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
-  return `${slug}.webp`;
+  return `${slug}.${extension}`;
 }
 
 export function parseCsv(content, file) {
@@ -49,7 +49,7 @@ export function parseCsv(content, file) {
   return rows;
 }
 
-function readRows(folder, { file, columns }) {
+export function readRows(folder, { file, columns }) {
   const location = path.join(folder, file);
   if (!existsSync(location)) {
     throw new Error(`Archivo CSV no encontrado: ${location}`);
@@ -147,7 +147,7 @@ export function findWarnings(catalog, assetsFolder) {
     return names.filter((name) => !used.has(nameKey(name)));
   };
   const missingImages = (folder, names) =>
-    names.map(assetFileName).filter((file) => !existsSync(path.join(assetsFolder, folder, file)));
+    names.map((name) => assetFileName(name)).filter((file) => !existsSync(path.join(assetsFolder, folder, file)));
 
   const found = {
     "Dinos sin mapa": without(dinos, catalog.mapDinos, "dino_name"),

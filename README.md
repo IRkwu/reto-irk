@@ -51,6 +51,29 @@ formas:
 - **URLs:** desde el panel de administración puedes indicar una URL de imagen
   para cada dino, mapa o jugador.
 
+## Sonidos
+
+El repositorio **tampoco incluye audios**: ni los rugidos de los dinos ni los
+sonidos de los avisos. Si tienes ARK: Survival Evolved instalado y `ffmpeg` en
+el `PATH`, este comando los saca del juego y los deja como mp3 en
+`web/public/assets/sounds/`. Se ejecuta desde `worker/`:
+
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm import-sounds --check` | Solo revisa las listas y que existan sus audios |
+| `pnpm import-sounds` | Busca el juego en las bibliotecas de Steam e importa |
+| `pnpm import-sounds "D:\SteamLibrary\steamapps\common\ARK"` | Importa desde esa carpeta |
+
+Las listas son `worker/catalog/dino_sounds.csv` y `alert_sounds.csv`. Para dar
+sonido a un dino, rellena su fila en `dino_sounds.csv` con una ruta dentro de
+`ShooterGame/Content` (con `/` y sin `.uasset`) o con el nombre de un audio
+propio (`.mp3`, `.ogg` o `.wav`) guardado en `worker/catalog/sounds/`, que git
+ignora, y repite la importación. Los dinos sin sonido usan la música de tameo.
+Si vacías la fila de un dino, borra también su mp3 de
+`web/public/assets/sounds/dinos/`: el importador no borra archivos.
+
+Como las imágenes, los audios van antes de compilar o publicar.
+
 ## Licencia
 
 Código bajo licencia [MIT](LICENSE) © 2026 IRkwu. La licencia cubre solo el
