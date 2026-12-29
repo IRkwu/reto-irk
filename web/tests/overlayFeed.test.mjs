@@ -65,25 +65,31 @@ test("tras un corte largo no se repiten avisos viejos", () => {
   assert.deepEqual([lastId, fresh.map((item) => item.id_event)], [12, [12]]);
 });
 
-test("al terminar suena solo el final", () => {
-  assert.equal(soundKindOf([event(1, "dino_tamed"), event(2, "challenge_completed")]), "challenge_completed");
-  assert.equal(soundKindOf([event(1, "life_decreased", { lives_after: 0 })]), "challenge_lost");
-  assert.equal(soundKindOf([event(1, "dino_untamed", { lives_after: 0 })]), "challenge_lost");
-  assert.equal(soundKindOf([event(1, "dino_untamed")]), "dino_untamed");
-  assert.equal(soundKindOf([event(1, "life_decreased"), event(2, "dino_tamed")]), "dino_tamed");
-  assert.equal(soundKindOf([]), null);
+const withSounds = (sounds) => {
+  const base = createLayout().blocks.alerts;
+  return { ...base, sound: true, sounds: { ...base.sounds, ...sounds } };
+};
+
+test("el final suena en lugar del último tameo o la última vida", () => {
+  const own = withSounds({ dino_tamed: "steel", life_decreased: "low_health", challenge_completed: "win", challenge_lost: "defeat" });
+  const won = [event(1, "dino_tamed"), event(2, "challenge_completed")];
+  const lost = [event(1, "life_decreased", { lives_after: 0 }), event(2, "challenge_cancelled", { lives_after: 0 })];
+  assert.equal(soundKindOf(won, own), "challenge_completed");
+  assert.equal(soundKindOf(lost, own), "challenge_lost");
+  assert.equal(soundKindOf([event(1, "dino_untamed", { lives_after: 0 })], own), "challenge_lost");
+  const plain = withSounds({ dino_tamed: "steel", life_decreased: "low_health" });
+  assert.equal(soundKindOf(won, plain), "dino_tamed");
+  assert.equal(soundKindOf(lost, plain), "life_decreased");
+  assert.equal(soundKindOf([event(1, "life_decreased"), event(2, "dino_tamed")], own), "dino_tamed");
+  assert.equal(soundKindOf([], own), null);
 });
 
-test("un aviso oculto, apagado o sin sonido no suena", () => {
-  const base = createLayout().blocks.alerts;
-  const own = { ...base, sound: true, sounds: { ...base.sounds, dino_tamed: "steel", challenge_lost: "steel" } };
-  assert.equal(soundFor("dino_tamed", own), "steel");
-  assert.equal(soundFor("challenge_lost", own), "steel");
-  assert.equal(soundFor("challenge_started", own), "none");
-  assert.equal(soundFor(null, own), "none");
+test("los sonidos no dependen de que se vea el aviso", () => {
+  const own = withSounds({ dino_tamed: "steel" });
+  assert.equal(soundFor("dino_tamed", { ...own, visible: false, kinds: { ...own.kinds, dino_tamed: false } }), "steel");
   assert.equal(soundFor("dino_tamed", { ...own, sound: false }), "none");
-  assert.equal(soundFor("dino_tamed", { ...own, visible: false }), "none");
-  assert.equal(soundFor("dino_tamed", { ...own, kinds: { ...own.kinds, dino_tamed: false } }), "none");
+  assert.equal(soundFor("dino_untamed", own), "none");
+  assert.equal(soundFor(null, own), "none");
 });
 
 test("el rugido usa el dino tameado y si falta la música de tameo", () => {

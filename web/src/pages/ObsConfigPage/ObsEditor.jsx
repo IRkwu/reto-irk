@@ -230,6 +230,8 @@ export default function ObsEditor({ data, mustParticipate }) {
         onBackdrop={changeBackdrop}
         onChangeImage={() => fileRef.current.click()}
         onRemoveImage={removeImage}
+        onChangeSound={(sound) => editor.changeBlock("alerts", { sound })}
+        onOpenSounds={() => setIsSoundsOpen(true)}
       />
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={chooseFile} />
       <div className="obsStage">
@@ -260,7 +262,6 @@ export default function ObsEditor({ data, mustParticipate }) {
             playerId={playerId}
             playerName={playerName}
             onChange={changeSelected}
-            onOpenSounds={() => setIsSoundsOpen(true)}
             onHide={() => hideBlock(selectedId)}
             onClose={() => setSelectedId(null)}
           />

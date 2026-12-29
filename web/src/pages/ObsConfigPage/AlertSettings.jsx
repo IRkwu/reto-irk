@@ -1,5 +1,4 @@
 import Checkbox from "../../components/Expedition/Checkbox.jsx";
-import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import Stepper from "../../components/Expedition/Stepper.jsx";
 import Switch from "../../components/Expedition/Switch.jsx";
 import { useI18n } from "../../i18n";
@@ -13,7 +12,7 @@ const ENTRIES = { left: "left", right: "right", top: "top", bottom: "bottom" };
 const STRIPES = { left: "shortLeft", right: "shortRight", top: "top", bottom: "bottom", none: "none" };
 const NEWEST = { first: "first", last: "lastPlace" };
 
-export default function AlertSettings({ layout, onChange, onOpenSounds }) {
+export default function AlertSettings({ layout, onChange }) {
   const { t } = useI18n();
   const own = layout.blocks.alerts;
 
@@ -69,22 +68,6 @@ export default function AlertSettings({ layout, onChange, onOpenSounds }) {
       <Switch checked={own.lives} onChange={(lives) => onChange({ lives }, RELOCATE)}>
         {t("obsConfig.livesLeft")}
       </Switch>
-      <Switch checked={own.sound} onChange={(sound) => onChange({ sound }, RELOCATE)}>
-        {t("obsConfig.sound")}
-      </Switch>
-      {own.sound ? (
-        <button
-          type="button"
-          className="pickButton"
-          aria-haspopup="dialog"
-          aria-label={t("obsConfig.chooseSounds")}
-          onClick={onOpenSounds}
-        >
-          <ExpeditionIcon name="sound" />
-          <span>{t("obsConfig.chooseSounds")}</span>
-          <ExpeditionIcon name="down" />
-        </button>
-      ) : null}
       <fieldset className="obsKinds">
         <legend>{t("obsConfig.whatAlerts")}</legend>
         {ALERT_KINDS.map((kind) => (

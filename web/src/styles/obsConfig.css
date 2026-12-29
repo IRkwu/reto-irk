@@ -584,6 +584,11 @@
   font-size: 14px;
 }
 
+[data-expedition] .obsHeading .prefSwitch {
+  min-height: 0;
+  padding: 0;
+}
+
 [data-expedition] .obsStage {
   display: flex;
   flex-direction: column;
@@ -643,7 +648,7 @@
     overflow: visible;
     padding: 16px 14px 0;
   }
-  [data-expedition] .obsHeading :is(button,a) {
+  [data-expedition] .obsHeading :is(button,a),[data-expedition] .obsHeading .prefSwitch {
     min-height: 44px;
   }
   [data-expedition] .obsSide .obsBlocksSection {
@@ -775,7 +780,7 @@
   }
 }
 
-[data-expedition] .obsFloat .pickButton {
+[data-expedition] .obsSounds .pickButton {
   min-height: 40px;
   padding: 4px 10px;
   gap: 9px;

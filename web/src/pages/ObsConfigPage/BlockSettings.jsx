@@ -13,7 +13,6 @@ export default function BlockSettings({
   playerId,
   playerName,
   onChange,
-  onOpenSounds,
   onHide,
   onClose,
 }) {
@@ -38,7 +37,7 @@ export default function BlockSettings({
         </button>
       </div>
       {id === "alerts" ? (
-        <AlertSettings layout={layout} onChange={onChange} onOpenSounds={onOpenSounds} />
+        <AlertSettings layout={layout} onChange={onChange} />
       ) : (
         <BlockOwnSettings
           id={id}

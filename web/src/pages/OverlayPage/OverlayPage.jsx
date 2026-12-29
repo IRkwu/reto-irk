@@ -93,7 +93,10 @@ export default function OverlayPage() {
     },
     [announce]
   );
-  const handleEvents = useCallback((events) => announce(events, soundKindOf(events)), [announce]);
+  const handleEvents = useCallback(
+    (events) => announce(events, soundKindOf(events, layoutRef.current.blocks.alerts)),
+    [announce]
+  );
 
   const { overlay, layout: savedLayout, isReady } = useOverlayFeed({
     challengeId,

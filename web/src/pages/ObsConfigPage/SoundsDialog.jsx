@@ -19,7 +19,7 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
     ALERT_SOUNDS[alertKind].includes(own.sounds[alertKind]) ? own.sounds[alertKind] : "none";
   const soundName = (id) => (id === "none" ? t("obsConfig.noSound") : t(`obsConfig.sounds.${id}`));
   const soundId = soundOf(kind);
-  const canTest = isConnected && soundId !== "none" && own.kinds[kind] !== false;
+  const canTest = isConnected && soundId !== "none";
 
   useEffect(() => {
     firstKindRef.current.focus();
@@ -56,7 +56,7 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
         </button>
       </div>
       <OptionGroup
-        label={t("obsConfig.blocks.alerts")}
+        label={t("obsConfig.soundsTitle")}
         className="soundKinds"
         options={SOUND_KINDS.map((id) => ({
           id,
@@ -64,7 +64,7 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
           content: (
             <>
               <b>{t(`overlay.kinds.${id}`)}</b>
-              <small>{own.kinds[id] === false ? t("obsConfig.alertOff") : soundName(soundOf(id))}</small>
+              <small>{soundName(soundOf(id))}</small>
             </>
           ),
         }))}

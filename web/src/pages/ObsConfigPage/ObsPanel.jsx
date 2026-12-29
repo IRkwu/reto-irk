@@ -5,6 +5,7 @@ import ChooserField from "../../components/Expedition/ChooserField.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
+import Switch from "../../components/Expedition/Switch.jsx";
 import ThemeSwatch from "../../components/Expedition/ThemeSwatch.jsx";
 import { useI18n } from "../../i18n";
 import { buildOverlayPath } from "../../utils/obsLink.js";
@@ -65,6 +66,8 @@ export default function ObsPanel({
   onBackdrop,
   onChangeImage,
   onRemoveImage,
+  onChangeSound,
+  onOpenSounds,
 }) {
   const { language, t } = useI18n();
   const [copyAnchor, setCopyAnchor] = useState(null);
@@ -232,6 +235,26 @@ export default function ObsPanel({
             onChange={(format) => change((current) => ({ ...current, format }), { relocate: true })}
           />
         </div>
+      </section>
+
+      <section className="obsSounds">
+        <div className="obsHeading">
+          <h2>{t("obsConfig.soundsTitle")}</h2>
+          <Switch label={t("obsConfig.soundsTitle")} checked={layout.blocks.alerts.sound} onChange={onChangeSound} />
+        </div>
+        {layout.blocks.alerts.sound ? (
+          <button
+            type="button"
+            className="pickButton"
+            aria-haspopup="dialog"
+            aria-label={t("obsConfig.chooseSounds")}
+            onClick={onOpenSounds}
+          >
+            <ExpeditionIcon name="sound" />
+            <span>{t("obsConfig.chooseSounds")}</span>
+            <ExpeditionIcon name="down" />
+          </button>
+        ) : null}
       </section>
 
       <section className="obsPreview">

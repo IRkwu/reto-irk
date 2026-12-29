@@ -676,10 +676,9 @@ export const dictionaries = {
       sound: "Sonido",
       chooseSounds: "Elegir y probar sonidos",
       whatAlerts: "Qué avisa",
-      soundsTitle: "Sonidos de los avisos",
+      soundsTitle: "Sonidos",
       noSound: "Sin sonido",
       playSound: "Escuchar {name}",
-      alertOff: "Aviso apagado",
       sounds: {
         roar: "Rugido del dino",
         tame_small: "Tameo de un dino pequeño",
@@ -1466,10 +1465,9 @@ export const dictionaries = {
       sound: "Sound",
       chooseSounds: "Choose and test sounds",
       whatAlerts: "What triggers alerts",
-      soundsTitle: "Alert sounds",
+      soundsTitle: "Sounds",
       noSound: "No sound",
       playSound: "Play {name}",
-      alertOff: "Alert off",
       sounds: {
         roar: "The dino's roar",
         tame_small: "Small dino tamed",
