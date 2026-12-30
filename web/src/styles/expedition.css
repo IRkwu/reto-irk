@@ -8293,3 +8293,42 @@ body:has([data-expedition]) {
   padding: 28px 20px;
   margin-top: 12px;
 }
+
+[data-expedition] .spotlight.brief .lastCatch {
+  min-height: 118px;
+  padding: 14px 22px;
+  align-items: center;
+}
+
+[data-expedition] .spotlight.brief .lastCatch>div {
+  column-gap: 14px;
+}
+
+[data-expedition] .spotlight.brief .lastCatch .avatar {
+  grid-row: 1/span 3;
+  align-self: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+}
+
+[data-expedition] .spotlight.brief .lastCatch .avatar~* {
+  grid-column: 2;
+}
+
+[data-expedition] .spotlight.brief .lastCatch h4 {
+  font-size: 23px;
+}
+
+[data-expedition] .spotlight.brief .catchIcon svg {
+  width: 58px;
+  height: 58px;
+}
+
+[data-expedition] .spotlight.brief>:only-child {
+  grid-column: 1/-1;
+}
+
+[data-expedition] .spotlight.brief>:only-child .catchArt {
+  width: 26%;
+}

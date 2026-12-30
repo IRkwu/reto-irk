@@ -26,9 +26,11 @@ const CARD_ICONS = {
   lost: "close",
 };
 
+const FULL_COUNT = 4;
+
 export default function ActivitySpotlight({ events, participants, dinosById, map }) {
   const { t } = useI18n();
-  const recent = recentEvents(events);
+  const recent = recentEvents(events, FULL_COUNT);
   const [latest] = recent;
 
   if (!latest) {
@@ -41,7 +43,7 @@ export default function ActivitySpotlight({ events, participants, dinosById, map
   const tone = participant ? bannerOf(participant.player).tone : CARD_TONES[kind];
 
   return (
-    <div className="spotlight">
+    <div className={recent.length < FULL_COUNT ? "spotlight brief" : "spotlight"}>
       <article className={["lastCatch", kind, tone].filter(Boolean).join(" ")}>
         <MapPicture map={map} className="catchMap" />
         {latest.dino_id ? (
@@ -64,11 +66,18 @@ export default function ActivitySpotlight({ events, participants, dinosById, map
           <EventTime value={latest.created_at} />
         </div>
       </article>
-      <ol className="logRows">
-        {recent.map((event) => (
-          <LogRow key={event.id} event={event} participants={participants} dinosById={dinosById} />
-        ))}
-      </ol>
+      {recent.length > 1 ? (
+        <ol className="logRows">
+          {recent.map((event) => (
+            <LogRow
+              key={event.id}
+              event={event}
+              participants={participants}
+              dinosById={dinosById}
+            />
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
 }
