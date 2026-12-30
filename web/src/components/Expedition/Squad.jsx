@@ -5,6 +5,7 @@ import Avatar from "./Avatar.jsx";
 import BannerArt from "./BannerArt.jsx";
 import DinoName from "./DinoName.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import LoadoutBlank from "./LoadoutBlank.jsx";
 import Meter from "./Meter.jsx";
 import Picture from "./Picture.jsx";
 
@@ -81,11 +82,19 @@ export default function Squad({
       : []),
   ];
 
-  function emptyText() {
-    if (editing) {
-      return t("play.noDinos");
+  function renderBlank(owned, banner) {
+    if (!owned.length) {
+      return <LoadoutBlank title={t("play.noDinos")} dinos={banner ? [banner.dino] : []} />;
     }
-    return t(filter === "pending" ? "play.allTamed" : "play.noTames");
+
+    const caught = filter === "pending";
+    return (
+      <LoadoutBlank
+        title={t(caught ? "play.allTamed" : "play.noTames")}
+        dinos={owned.map(({ dino }) => dino)}
+        caught={caught}
+      />
+    );
   }
 
   return (
@@ -153,7 +162,7 @@ export default function Squad({
                   ))}
                 </ul>
               ) : (
-                <p className="muted blankLoadout">{emptyText()}</p>
+                renderBlank(owned, banner)
               )}
             </div>
           </article>
