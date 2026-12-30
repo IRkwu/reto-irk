@@ -8,7 +8,6 @@ import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
 import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
-import Note from "../../components/Expedition/Note.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import PlayerDialog from "../../components/Expedition/PlayerDialog.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -22,6 +21,7 @@ import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
 import { bannerOf } from "../../utils/playerBanner.js";
 import { countShown, playerStats, roundsWith, TAMING_STATES } from "../../utils/records.js";
+import HistoryBlank from "./HistoryBlank.jsx";
 import RoundCard from "./RoundCard.jsx";
 
 const DINO_FILTERS = ["all", "pending", "lost"];
@@ -106,7 +106,7 @@ function ProfileSummary({ player, stats }) {
 }
 
 function PlayerProfile({ playerId }) {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [player, setPlayer] = useState(null);
@@ -165,6 +165,71 @@ function PlayerProfile({ playerId }) {
     navigate("/players", { replace: true });
   }
 
+  function showAllDinos() {
+    setDinoFilter("all");
+    document.querySelector(".historyTools .prefOptions button")?.focus({ preventScroll: true });
+  }
+
+  function renderNoRounds() {
+    return (
+      <HistoryBlank
+        companion={bannerOf(player).dino}
+        title={t("profile.noRounds")}
+        text={t("profile.noRoundsHint", { name: player.name })}
+      >
+        <Link to="/" className="primary">
+          {t("notFound.goToChallenges")}
+        </Link>
+      </HistoryBlank>
+    );
+  }
+
+  function renderNoShownDinos() {
+    const tames = scope.flatMap(({ objectives }) =>
+      objectives.filter(({ state }) => state === "tamed")
+    );
+    const pendingCount = countShown(filtered.pending, "pending");
+    const lostCount = countShown(filtered.lost, "lost");
+    const facts = [
+      `${tames.length} ${countLabel(t, tames.length, "playersPage.oneTamed", "playersPage.manyTamed")}`,
+    ];
+    if (pendingCount) {
+      facts.push(
+        `${pendingCount} ${countLabel(t, pendingCount, "playersPage.onePending", "playersPage.manyPending")}`
+      );
+    }
+    if (lostCount) {
+      facts.push(
+        `${lostCount} ${countLabel(t, lostCount, "playersPage.oneLost", "playersPage.manyLost")}`
+      );
+    }
+    const [{ record }] = scope;
+
+    return (
+      <HistoryBlank
+        companion={bannerOf(player).dino}
+        map={mapsById.get(record.challenge.map_id)}
+        tames={tames}
+        title={t(dinoFilter === "pending" ? "profile.noPending" : "profile.noLost")}
+        text={
+          <>
+            {t("profile.factsIn", { facts: new Intl.ListFormat(language).format(facts) })}{" "}
+            {scope.length === 1 ? (
+              <b>{record.challenge.name}</b>
+            ) : (
+              t("playersPage.manyChallenges", { count: scope.length })
+            )}
+            .
+          </>
+        }
+      >
+        <button type="button" className="outline" onClick={showAllDinos}>
+          {t("profile.showAllDinos")}
+        </button>
+      </HistoryBlank>
+    );
+  }
+
   function renderRounds() {
     if (!stats) {
       return error ? (
@@ -180,16 +245,7 @@ function PlayerProfile({ playerId }) {
     }
 
     if (!rounds.length) {
-      return dinoFilter === "all" ? (
-        <Note icon="challenges" title={t("profile.noRounds")} text={t("profile.noRoundsHint")}>
-          <Link to="/">{t("notFound.goToChallenges")}</Link>
-        </Note>
-      ) : (
-        <Note
-          icon="check"
-          title={t(dinoFilter === "pending" ? "profile.noPending" : "profile.noLost")}
-        />
-      );
+      return history.length ? renderNoShownDinos() : renderNoRounds();
     }
 
     return rounds.map(({ record, objectives, shown }) => (
