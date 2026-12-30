@@ -81,7 +81,7 @@ export default function BannerPicker({ value, onChange }) {
           selectedId={selectedId}
           keywordsOf={(dino) => dino.name}
           renderItem={(dino) => <DinoOption dino={dino} />}
-          emptyMessage={dinos ? undefined : t("common.loading")}
+          loading={!dinos}
           error={loadError === null ? null : loadError || t("playersPage.dinosError")}
           onRetry={loadDinos}
           onChoose={chooseDino}

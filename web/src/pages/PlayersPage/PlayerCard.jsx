@@ -69,7 +69,7 @@ function PlayerSummary({ playerId, records, selectedRecord }) {
   );
 }
 
-export default function PlayerCard({ player, records, selectedRecord, notice, onEdit }) {
+export default function PlayerCard({ player, records, selectedRecord, onEdit }) {
   const { t } = useI18n();
   const { id, name } = player;
   const banner = bannerOf(player);
@@ -87,9 +87,7 @@ export default function PlayerCard({ player, records, selectedRecord, notice, on
       <div className="summaryStats">
         {records ? (
           <PlayerSummary playerId={id} records={records} selectedRecord={selectedRecord} />
-        ) : (
-          notice
-        )}
+        ) : null}
       </div>
       <div className="profileActions">
         <Link

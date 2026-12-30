@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import Avatar from "./Avatar.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import Skeleton, { Bone } from "./Skeleton.jsx";
 
 const PREVIEW_CLASSES = { players: "jugadores", dinos: "dinos", maps: "mapas" };
 const LOCAL_PATH = /^\/(assets|static)\//;
@@ -94,7 +95,13 @@ export default function ImageField({ kind, value, onChange, player }) {
         aria-live="polite"
         className={isInvalid || result === "failed" ? "problem" : undefined}
       >
-        {t(`imageField.${statusKey()}`)}
+        {statusKey() === "loading" ? (
+          <Skeleton>
+            <Bone width="96px" />
+          </Skeleton>
+        ) : (
+          t(`imageField.${statusKey()}`)
+        )}
       </small>
     </div>
   );

@@ -109,7 +109,6 @@ export default function ObsPanel({
       <ObsTitle className="obsTitle" heading="h1" canUndo={editor.canUndo} onBack={onBack} onUndo={editor.undo} />
       {editor.hasSaveFailed ? (
         <StateNotice
-          kind="error"
           message={t("obsConfig.saveError")}
           actionLabel={t("common.retry")}
           onAction={editor.retrySave}

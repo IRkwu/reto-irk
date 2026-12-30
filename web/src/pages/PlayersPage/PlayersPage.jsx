@@ -20,6 +20,7 @@ import { byName, listAll, matchesText, shorten } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
 import { objectivesOf } from "../../utils/records.js";
 import PlayerCard from "./PlayerCard.jsx";
+import PlayersSkeleton from "./PlayersSkeleton.jsx";
 
 const fetchPlayers = () => listAll(playerService.list);
 
@@ -214,7 +215,6 @@ export default function PlayersPage() {
     if (loadError !== null) {
       return (
         <StateNotice
-          kind="error"
           message={loadError || t("playersPage.loadError")}
           actionLabel={t("common.retry")}
           onAction={retryPlayers}
@@ -222,8 +222,8 @@ export default function PlayersPage() {
       );
     }
 
-    if (!players || findingRecord) {
-      return <StateNotice kind="loading" />;
+    if (!players || busy) {
+      return <PlayersSkeleton byChallenge={Boolean(challengeId)} />;
     }
 
     if (!players.length) {
@@ -248,7 +248,6 @@ export default function PlayersPage() {
       <>
         {error ? (
           <StateNotice
-            kind="error"
             message={t("playersPage.statsError")}
             actionLabel={t("common.retry")}
             onAction={reload}
@@ -265,7 +264,6 @@ export default function PlayersPage() {
               player={player}
               records={loadedRecords}
               selectedRecord={selectedRecord}
-              notice={busy ? <StateNotice kind="loading" /> : null}
               onEdit={(edited) => setForm({ player: edited })}
             />
           ))}

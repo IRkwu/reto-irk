@@ -23,6 +23,7 @@ import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
 import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
 import MapDetail from "./MapDetail.jsx";
 import MapDialog from "./MapDialog.jsx";
+import MapsSkeleton from "./MapsSkeleton.jsx";
 
 const HORIZONTAL_LIST_QUERY =
   "(max-width: 900px), (max-width: 1200px) and (orientation: portrait)";
@@ -287,7 +288,6 @@ export default function MapsPage() {
     if (loadError !== null) {
       return (
         <StateNotice
-          kind="error"
           message={loadError || t("mapsPage.loadError")}
           actionLabel={t("common.retry")}
           onAction={retryMaps}
@@ -296,7 +296,7 @@ export default function MapsPage() {
     }
 
     if (!maps) {
-      return <StateNotice kind="loading" />;
+      return <MapsSkeleton />;
     }
 
     if (!maps.length) {

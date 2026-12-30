@@ -22,6 +22,7 @@ import { indexById } from "../../utils/formatters";
 import { bannerOf } from "../../utils/playerBanner.js";
 import { countShown, playerStats, roundsWith, TAMING_STATES } from "../../utils/records.js";
 import HistoryBlank from "./HistoryBlank.jsx";
+import ProfileSkeleton from "./ProfileSkeleton.jsx";
 import RoundCard from "./RoundCard.jsx";
 
 const DINO_FILTERS = ["all", "pending", "lost"];
@@ -231,16 +232,13 @@ function PlayerProfile({ playerId }) {
   }
 
   function renderRounds() {
-    if (!stats) {
-      return error ? (
+    if (error) {
+      return (
         <StateNotice
-          kind="error"
           message={t("playersPage.statsError")}
           actionLabel={t("common.retry")}
           onAction={reload}
         />
-      ) : (
-        <StateNotice kind="loading" />
       );
     }
 
@@ -263,7 +261,6 @@ function PlayerProfile({ playerId }) {
     if (loadError) {
       return (
         <StateNotice
-          kind="error"
           message={loadError.message || t("profile.loadError")}
           actionLabel={t("common.retry")}
           onAction={retryPlayer}
@@ -271,8 +268,8 @@ function PlayerProfile({ playerId }) {
       );
     }
 
-    if (!player) {
-      return <StateNotice kind="loading" />;
+    if (!player || (!stats && !error)) {
+      return <ProfileSkeleton />;
     }
 
     return (

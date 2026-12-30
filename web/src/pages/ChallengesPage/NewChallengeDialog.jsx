@@ -18,6 +18,7 @@ import { playerService } from "../../services/playerService";
 import { countLabel, mapCountsLabel } from "../../utils/countLabel.js";
 import { byName, listAll } from "../../utils/listing.js";
 import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
+import LineupSkeleton from "./LineupSkeleton.jsx";
 
 const MAX_PLAYERS = 4;
 
@@ -145,7 +146,6 @@ function NewRunDialog({ maps, defaultName, onClose }) {
     if (playersError !== null) {
       return (
         <StateNotice
-          kind="error"
           message={playersError || t("challenges.modal.playersError")}
           actionLabel={t("common.retry")}
           onAction={loadPlayers}
@@ -154,7 +154,7 @@ function NewRunDialog({ maps, defaultName, onClose }) {
     }
 
     if (!players) {
-      return <StateNotice kind="loading" />;
+      return <LineupSkeleton />;
     }
 
     if (!players.length) {

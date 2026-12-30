@@ -18,6 +18,7 @@ import { createLayout } from "../../utils/overlayLayout.js";
 import { sampleEvents, stillAlerts } from "../../utils/overlaySamples.js";
 import BlockSettings from "./BlockSettings.jsx";
 import ObsPanel, { ObsTitle } from "./ObsPanel.jsx";
+import ObsSkeleton from "./ObsSkeleton.jsx";
 import ObsStage from "./ObsStage.jsx";
 import SoundsDialog from "./SoundsDialog.jsx";
 
@@ -194,19 +195,16 @@ export default function ObsEditor({ data, mustParticipate }) {
   }, [undo]);
 
   if (!layout) {
-    return (
+    return editor.hasLoadFailed ? (
       <ExpeditionLayout>
-        {editor.hasLoadFailed ? (
-          <StateNotice
-            kind="error"
-            message={t("obsConfig.loadError")}
-            actionLabel={t("common.retry")}
-            onAction={editor.reload}
-          />
-        ) : (
-          <StateNotice kind="loading" />
-        )}
+        <StateNotice
+          message={t("obsConfig.loadError")}
+          actionLabel={t("common.retry")}
+          onAction={editor.reload}
+        />
       </ExpeditionLayout>
+    ) : (
+      <ObsSkeleton />
     );
   }
 

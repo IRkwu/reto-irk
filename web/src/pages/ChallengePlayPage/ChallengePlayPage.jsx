@@ -9,6 +9,7 @@ import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
 import ObsButton from "../../components/Expedition/ObsButton.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import RunHeading from "../../components/Expedition/RunHeading.jsx";
+import RunSkeleton from "../../components/Expedition/RunSkeleton.jsx";
 import Squad from "../../components/Expedition/Squad.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useNotifications } from "../../components/Notifications";
@@ -32,6 +33,7 @@ import { listAll, newestFirst } from "../../utils/listing.js";
 import { statusOf } from "../../utils/records.js";
 import ActivitySpotlight from "./ActivitySpotlight.jsx";
 import HistoryDialog from "./HistoryDialog.jsx";
+import SpotlightSkeleton from "./SpotlightSkeleton.jsx";
 
 const FILTERS = ["all", "pending", "tamed"];
 
@@ -275,13 +277,12 @@ export default function ChallengePlayPage() {
       </div>
       {loadError !== null ? (
         <StateNotice
-          kind="error"
           message={loadError.message || t("play.loadError")}
           actionLabel={t("common.retry")}
           onAction={load}
         />
       ) : null}
-      {!record && loadError === null ? <StateNotice kind="loading" /> : null}
+      {!record && loadError === null ? <RunSkeleton /> : null}
       {record ? (
         <>
           <RunHeading
@@ -320,13 +321,12 @@ export default function ChallengePlayPage() {
             <h3>{t("activity.title")}</h3>
             {activity.error !== null ? (
               <StateNotice
-                kind="error"
                 message={activity.error || t("activity.loadError")}
                 actionLabel={t("common.retry")}
                 onAction={loadActivity}
               />
             ) : null}
-            {!activity.events && activity.error === null ? <StateNotice kind="loading" /> : null}
+            {!activity.events && activity.error === null ? <SpotlightSkeleton /> : null}
             {activity.events ? (
               <ActivitySpotlight
                 events={activity.events}

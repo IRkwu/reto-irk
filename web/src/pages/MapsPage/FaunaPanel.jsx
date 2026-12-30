@@ -24,6 +24,7 @@ import { restoreFocus } from "../../utils/focus.js";
 import { byName, listAll, matchesText, shorten } from "../../utils/listing.js";
 import { itemsInGame } from "../../utils/records.js";
 import { shouldConfirmDangerousActions } from "../../utils/settings";
+import { FaunaSkeleton } from "./MapsSkeleton.jsx";
 
 const fetchDinos = async () => (await listAll(dinoService.list)).sort(byName);
 
@@ -209,7 +210,6 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
     if (failed) {
       return (
         <StateNotice
-          kind="error"
           message={t("dinosPage.loadError")}
           actionLabel={t("common.retry")}
           onAction={() => onRetry(map.id)}
@@ -218,7 +218,7 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
     }
 
     if (!dinos) {
-      return <StateNotice kind="loading" />;
+      return <FaunaSkeleton />;
     }
 
     const visible = dinos
@@ -294,7 +294,6 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
         </div>
         {catalogFailed ? (
           <StateNotice
-            kind="error"
             message={t("dinosPage.loadError")}
             actionLabel={t("common.retry")}
             onAction={retryCatalog}

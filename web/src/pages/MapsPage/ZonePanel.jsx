@@ -24,6 +24,7 @@ import {
   stockSpotOf,
 } from "../../utils/spawnSpots.js";
 import { hasZoneNamed, ZONE_LEVELS } from "../../utils/zones.js";
+import { ZonesSkeleton } from "./MapsSkeleton.jsx";
 
 const NAME_INPUT = ".zoneForm input";
 const ADD_BUTTON = ".keyHead button";
@@ -335,7 +336,6 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
     if (failed) {
       return (
         <StateNotice
-          kind="error"
           message={t("mapsPage.zonesError")}
           actionLabel={t("common.retry")}
           onAction={() => onRetry(map.id)}
@@ -343,7 +343,7 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
       );
     }
     if (!zones) {
-      return <StateNotice kind="loading" />;
+      return <ZonesSkeleton />;
     }
     if (!zones.length) {
       return (

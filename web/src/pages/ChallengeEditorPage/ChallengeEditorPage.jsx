@@ -8,6 +8,7 @@ import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import NotFoundNotice from "../../components/Expedition/NotFoundNotice.jsx";
 import RunHeading from "../../components/Expedition/RunHeading.jsx";
+import RunSkeleton from "../../components/Expedition/RunSkeleton.jsx";
 import Squad from "../../components/Expedition/Squad.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import ZoneChooser from "../../components/Expedition/ZoneChooser.jsx";
@@ -461,13 +462,12 @@ export default function ChallengeEditorPage() {
       </div>
       {loadError !== null ? (
         <StateNotice
-          kind="error"
           message={loadError.message || t("play.loadError")}
           actionLabel={t("common.retry")}
           onAction={load}
         />
       ) : null}
-      {!record && loadError === null ? <StateNotice kind="loading" /> : null}
+      {!record && loadError === null ? <RunSkeleton editing /> : null}
       {record ? (
         <>
           <RunHeading

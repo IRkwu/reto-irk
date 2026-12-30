@@ -1,13 +1,7 @@
-import { useI18n } from "../../i18n";
-
-const ROLES = { loading: "status", error: "alert" };
-
-export default function StateNotice({ kind, message, actionLabel, onAction }) {
-  const { t } = useI18n();
-
+export default function StateNotice({ message, actionLabel, onAction }) {
   return (
-    <p className="empty" role={ROLES[kind]}>
-      {message || (kind === "loading" ? t("common.loading") : null)}
+    <p className="empty" role="alert">
+      {message}
       {onAction ? (
         <>
           {" "}

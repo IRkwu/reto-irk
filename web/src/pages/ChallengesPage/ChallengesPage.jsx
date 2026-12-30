@@ -23,6 +23,7 @@ import { listAll, mapWithLimit, matchesText, newestFirst, shorten } from "../../
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
 import { latestTame, statusOf } from "../../utils/records.js";
 import { ExpeditionCard, FeaturedChallenge } from "./ChallengeCards.jsx";
+import ChallengesSkeleton from "./ChallengesSkeleton.jsx";
 import NewChallengeDialog from "./NewChallengeDialog.jsx";
 
 const STATUS_FILTERS = ["all", "active", "draft", "completed"];
@@ -230,7 +231,6 @@ export default function ChallengesPage() {
     if (loadError !== null) {
       return (
         <StateNotice
-          kind="error"
           message={loadError || t("challenges.loadError")}
           actionLabel={t("common.retry")}
           onAction={load}
@@ -239,7 +239,7 @@ export default function ChallengesPage() {
     }
 
     if (!records) {
-      return <StateNotice kind="loading" />;
+      return <ChallengesSkeleton />;
     }
 
     if (!challenges.length) {

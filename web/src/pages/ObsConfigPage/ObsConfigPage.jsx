@@ -4,6 +4,7 @@ import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useI18n } from "../../i18n";
 import ObsEditor from "./ObsEditor.jsx";
+import ObsSkeleton from "./ObsSkeleton.jsx";
 import { useObsData } from "./useObsData.js";
 
 export default function ObsConfigPage() {
@@ -21,19 +22,19 @@ export default function ObsConfigPage() {
     );
   }
 
+  if (!hasFailed && !data) {
+    return <ObsSkeleton />;
+  }
+
   function renderNotice() {
     if (hasFailed) {
       return (
         <StateNotice
-          kind="error"
           message={t("obsConfig.loadError")}
           actionLabel={t("common.retry")}
           onAction={load}
         />
       );
-    }
-    if (!data) {
-      return <StateNotice kind="loading" />;
     }
     return (
       <BlankScene

@@ -9,6 +9,7 @@ import Picture from "../../components/Expedition/Picture.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useI18n } from "../../i18n";
 import { getGameLabel } from "../../utils/gameLabels";
+import { HabitatsSkeleton } from "./DinosSkeleton.jsx";
 
 export function Habitats({ maps, game, failed, onRetry }) {
   const { t } = useI18n();
@@ -42,11 +43,10 @@ export function Habitats({ maps, game, failed, onRetry }) {
           ) : null}
         </div>
       ) : (
-        <StateNotice kind="loading" message={t("dinosPage.loadingMaps")} />
+        <HabitatsSkeleton />
       )}
       {failed ? (
         <StateNotice
-          kind="error"
           message={t("dinosPage.mapsError")}
           actionLabel={t("common.retry")}
           onAction={onRetry}

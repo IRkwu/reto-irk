@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
 import { matchesText, normalizeText, shorten } from "../../utils/listing.js";
+import ChoicesSkeleton from "./ChoicesSkeleton.jsx";
 import Dialog from "./Dialog.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import Note from "./Note.jsx";
@@ -38,7 +39,7 @@ function ChooserContent({
   minWidth,
   keywordsOf,
   renderItem,
-  emptyMessage,
+  loading = false,
   error,
   onRetry,
   onChoose,
@@ -125,7 +126,7 @@ function ChooserContent({
         <h2>{label}</h2>
         <span aria-live="polite">
           {limitReached ? t("chooser.limit", { count: limit }) : null}
-          {hint && !limitReached && !error
+          {hint && !limitReached && !error && !loading
             ? t("chooser.count", { shown: hits.length, total: items.length })
             : null}
         </span>
@@ -143,7 +144,7 @@ function ChooserContent({
         />
       ) : null}
       {error ? (
-        <StateNotice kind="error" message={error} actionLabel={t("common.retry")} onAction={retry} />
+        <StateNotice message={error} actionLabel={t("common.retry")} onAction={retry} />
       ) : null}
       <div className="choices" ref={listRef} onKeyDown={moveFocus}>
         {hits.length ? (
@@ -163,8 +164,8 @@ function ChooserContent({
               </button>
             );
           })
-        ) : error ? null : emptyMessage ? (
-          <p className="muted">{emptyMessage}</p>
+        ) : error ? null : loading ? (
+          <ChoicesSkeleton />
         ) : query.trim() ? (
           <Note
             icon="search"

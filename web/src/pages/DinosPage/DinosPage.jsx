@@ -23,6 +23,7 @@ import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
 import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
 import DinoDialog from "./DinoDialog.jsx";
 import DinoDossier, { Habitats } from "./DinoDossier.jsx";
+import DinosSkeleton from "./DinosSkeleton.jsx";
 
 const INLINE_MAPS_QUERY = "(max-width: 900px)";
 
@@ -278,7 +279,6 @@ export default function DinosPage() {
     if (loadError !== null) {
       return (
         <StateNotice
-          kind="error"
           message={loadError || t("dinosPage.loadError")}
           actionLabel={t("common.retry")}
           onAction={retryDinos}
@@ -287,7 +287,7 @@ export default function DinosPage() {
     }
 
     if (!dinos) {
-      return <StateNotice kind="loading" />;
+      return <DinosSkeleton />;
     }
 
     if (!dinos.length) {
