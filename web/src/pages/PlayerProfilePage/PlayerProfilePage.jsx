@@ -233,7 +233,7 @@ function PlayerProfile({ playerId }) {
                 onChange={chooseChallenge}
               />
               <OptionGroup
-                className="tabs states"
+                className="prefOptions states"
                 label={t("profile.historyFilter")}
                 options={DINO_FILTERS.map((id) => ({
                   id,

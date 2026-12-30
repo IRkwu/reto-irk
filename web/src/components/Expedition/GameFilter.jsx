@@ -8,6 +8,7 @@ export default function GameFilter({ value, onChange }) {
 
   return (
     <OptionGroup
+      className="prefOptions"
       label={t("gameChoice.game")}
       options={Object.entries(GAME_LABELS).map(([game, label]) => ({
         id: game,

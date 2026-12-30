@@ -140,6 +140,7 @@ export const dictionaries = {
         },
       },
       loadError: "No se pudieron cargar los retos",
+      filterLabel: "Mostrar retos",
       filters: {
         all: "Todos",
         active: "Activos",
@@ -895,6 +896,7 @@ export const dictionaries = {
         },
       },
       loadError: "Could not load the challenges",
+      filterLabel: "Show challenges",
       filters: {
         all: "All",
         active: "Active",

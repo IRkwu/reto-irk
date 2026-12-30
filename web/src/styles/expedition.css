@@ -293,7 +293,7 @@
   flex: 1;
 }
 
-[data-expedition] .filterGroup .tabs,
+[data-expedition] .filterGroup .prefOptions,
 [data-expedition] .filterActions .primary {
   flex: none;
   white-space: nowrap;
@@ -1251,7 +1251,6 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 35%,transparent);
 }
 
-[data-expedition] .tabs .gameLogo,
 [data-expedition] .meta .gameLogo,
 [data-expedition] .gameLogo {
   width: 27px;
@@ -2022,10 +2021,6 @@
 
 [data-expedition] .historyTools h2 {
   font-size: 24px;
-}
-
-[data-expedition] .historyTools .tabs {
-  flex-wrap: wrap;
 }
 
 [data-expedition] .check {
@@ -3058,11 +3053,7 @@
     gap: 6px;
   }
 
-  [data-expedition] .filters .tabs {
-    gap: 2px;
-  }
-
-  [data-expedition] .tabs .gameLogo {
+  [data-expedition] .prefOptions .gameLogo {
     width: 24px;
     height: 24px;
   }
@@ -3204,7 +3195,7 @@
     gap: 10px;
   }
 
-  [data-expedition] .tabs .gameLogo {
+  [data-expedition] .prefOptions .gameLogo {
     width: 20px;
   }
 
@@ -3393,7 +3384,7 @@
   height: 22px;
 }
 
-[data-expedition] .mapHeading .tabs {
+[data-expedition] .mapHeading .prefOptions {
   flex: none;
 }
 
@@ -3600,7 +3591,6 @@
     gap: 8px;
   }
 
-  [data-expedition] .filters .tabs button,
   [data-expedition] .filterActions .primary {
     padding-inline: 11px;
   }
@@ -3626,10 +3616,6 @@
 
   [data-expedition] .mapHeading {
     padding: 14px;
-  }
-
-  [data-expedition] .mapHeading .tabs button {
-    padding: 0 10px;
   }
 
   [data-expedition] .habitats .thumb {
@@ -3666,10 +3652,6 @@
 
   [data-expedition] .filterGroup .states {
     width: 100%;
-  }
-
-  [data-expedition] .filterGroup .states button {
-    flex: 1;
   }
 
   [data-expedition] .inlineMaps {
@@ -3731,15 +3713,6 @@
     order: 3;
   }
 
-  [data-expedition] .filterGroup .tabs button {
-    padding-inline: 7px;
-  }
-
-  [data-expedition] .filterGroup .states button {
-    flex: auto;
-    padding-inline: 4px;
-  }
-
   [data-expedition] .mapHeading {
     align-items: stretch;
     flex-direction: column;
@@ -3747,14 +3720,6 @@
 
   [data-expedition] .mapHeading h2 {
     font-size: 22px;
-  }
-
-  [data-expedition] .mapHeading .tabs button {
-    padding: 0 4px;
-  }
-
-  [data-expedition] .mapHeading .tabs {
-    gap: 4px;
   }
 
   [data-expedition] .sheet .mapImage img {
@@ -3817,33 +3782,8 @@
   }
 }
 
-@media (max-width:470px) {
-  [data-expedition] .filterGroup .states button {
-    flex-direction: column;
-    gap: 1px;
-    line-height: 1.25;
-  }
-
-  [data-expedition] .filterGroup .states button span {
-    font-size: 12px;
-  }
-
-  [data-expedition] .filterGroup .tabs {
-    gap: 0;
-  }
-
-  [data-expedition] .filterGroup .tabs button {
-    padding-inline: 5px;
-  }
-}
-
 @media (max-width:370px) {
-  [data-expedition] .filterGroup .tabs button {
-    padding-inline: 3px;
-    font-size: 12px;
-  }
-
-  [data-expedition] .filterGroup .tabs .gameLogo {
+  [data-expedition] .filterGroup .prefOptions .gameLogo {
     width: 18px;
   }
 
@@ -4716,10 +4656,6 @@
     right: 24%;
     width: 23%;
   }
-
-  [data-expedition] .filters .states:has([data-filter=ended]) {
-    flex-wrap: wrap;
-  }
 }
 
 @media (max-width:700px) {
@@ -4812,10 +4748,6 @@
     justify-content: space-between;
   }
 
-  [data-expedition] .runTools .tabs button {
-    padding-inline: 7px;
-  }
-
   [data-expedition] .runTools small {
     font-size: 13px;
   }
@@ -4854,16 +4786,6 @@
   [data-expedition] .lineup label svg {
     display: none;
   }
-
-  [data-expedition] .filters .states:has([data-filter=ended]) {
-    overflow: auto;
-    flex-wrap: nowrap;
-  }
-
-  [data-expedition] .filters .states:has([data-filter=ended]) button {
-    flex: 1 0 auto;
-    padding-inline: 10px;
-  }
 }
 
 @media (max-width:385px) {
@@ -4871,8 +4793,7 @@
     padding-inline: 4px;
   }
 
-  [data-expedition] .runTools .historyButton,
-  [data-expedition] .runTools .tabs button {
+  [data-expedition] .runTools .historyButton {
     padding-inline: 4px;
     font-size: 12px;
   }
@@ -5023,6 +4944,43 @@
   background: var(--soft);
   color: var(--moss);
   box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--moss) 36%,transparent);
+}
+
+[data-expedition] :is(.runTools,.historyTools,.filters,.mapHeading) .prefOptions button {
+  flex: 1 0 auto;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+@media (max-width:1200px) {
+  [data-expedition] .filters .states button {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width:690px) {
+  [data-expedition] :is(.runTools,.historyTools) .prefOptions {
+    flex: 1 1 auto;
+  }
+
+  [data-expedition] :is(.runTools,.historyTools,.mapHeading) .prefOptions button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  [data-expedition] .filters .prefOptions button {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width:370px) {
+  [data-expedition] .filters .prefOptions button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
 }
 
 [data-expedition] .preferences section:has(.prefSwitch) {
@@ -5860,6 +5818,16 @@
   margin-top: 12px;
   font-weight: 600;
   font-size: 14px;
+}
+
+[data-expedition] .pickButton>.pickCount,
+[data-expedition] .challengeMenu .choices button>.pickCount {
+  flex: none;
+  color: var(--dim);
+}
+
+[data-expedition] .challengeMenu .choices .pickCount+svg {
+  display: none;
 }
 
 [data-expedition] .menuList {

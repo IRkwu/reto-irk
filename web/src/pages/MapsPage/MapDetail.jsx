@@ -36,6 +36,7 @@ export default function MapDetail({
           <InactiveTag entity={map} />
         </div>
         <OptionGroup
+          className="prefOptions"
           label={t("mapsPage.viewLabel")}
           options={[
             {

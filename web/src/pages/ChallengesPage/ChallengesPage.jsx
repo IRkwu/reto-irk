@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import ChooserField from "../../components/Expedition/ChooserField.jsx";
 import ClearSearchButton from "../../components/Expedition/ClearSearchButton.jsx";
 import CreateNamedButton from "../../components/Expedition/CreateNamedButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
@@ -7,6 +8,7 @@ import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import Toolbar from "../../components/Expedition/Toolbar.jsx";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
 import { assignmentService } from "../../services/assignmentService";
@@ -25,6 +27,7 @@ import NewChallengeDialog from "./NewChallengeDialog.jsx";
 
 const STATUS_FILTERS = ["all", "active", "draft", "completed"];
 const ENDED_FILTERS = ["lost", "cancelled"];
+const PHONE_QUERY = "(max-width: 690px)";
 
 function byStatus(items, status) {
   return status === "all" ? items : items.filter((challenge) => statusOf(challenge) === status);
@@ -43,6 +46,7 @@ export default function ChallengesPage() {
   const [searchTerm, setSearchTerm] = useState(rememberedFilters.searchTerm);
   const [statusFilter, setStatusFilter] = useState(rememberedFilters.statusFilter);
   const [newRun, setNewRun] = useState(null);
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const pageGuard = useStaleRequestGuard();
   const rosterGuard = useStaleRequestGuard();
 
@@ -138,6 +142,35 @@ export default function ChallengesPage() {
     ),
     ...(ENDED_FILTERS.includes(id) ? { "data-filter": "ended" } : {}),
   }));
+
+  function renderFilters() {
+    if (!isPhone) {
+      return (
+        <OptionGroup
+          className="prefOptions states"
+          options={filterOptions}
+          value={filter}
+          onChange={setStatusFilter}
+        />
+      );
+    }
+
+    return (
+      <ChooserField
+        label={t("challenges.filterLabel")}
+        items={filterIds.map((id) => ({ id }))}
+        selectedId={filter}
+        nameOf={({ id }) => t(`challenges.filters.${id}`)}
+        renderItem={({ id }) => (
+          <>
+            <span>{t(`challenges.filters.${id}`)}</span>
+            {records ? <span className="pickCount">{byStatus(matching, id).length}</span> : null}
+          </>
+        )}
+        onChange={setStatusFilter}
+      />
+    );
+  }
 
   function renderNoResults() {
     const query = searchTerm.trim();
@@ -257,14 +290,7 @@ export default function ChallengesPage() {
     <ExpeditionLayout>
       <Toolbar
         title={t("challenges.title")}
-        filters={
-          <OptionGroup
-            className="tabs states"
-            options={filterOptions}
-            value={filter}
-            onChange={setStatusFilter}
-          />
-        }
+        filters={renderFilters()}
         search={searchTerm}
         searchLabel={t("challenges.searchLabel")}
         onSearch={setSearchTerm}

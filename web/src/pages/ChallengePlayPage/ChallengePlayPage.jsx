@@ -294,6 +294,7 @@ export default function ChallengePlayPage() {
           />
           <div className="runTools">
             <OptionGroup
+              className="prefOptions"
               options={FILTERS.map((id) => ({ id, content: t(`play.filters.${id}`) }))}
               value={filter}
               onChange={setFilter}

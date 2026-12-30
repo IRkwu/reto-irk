@@ -109,6 +109,7 @@ export default function PlayersPage() {
     return (
       <>
         <OptionGroup
+          className="prefOptions"
           label={t("playersPage.statsLabel")}
           options={[
             { id: "general", content: t("playersPage.general") },
