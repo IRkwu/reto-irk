@@ -7604,6 +7604,75 @@ body:has([data-expedition]) {
   max-height: none;
 }
 
+@media (max-width:690px), (min-width:901px) and (max-width:1200px) and (orientation:landscape) {
+  [data-expedition] .atlas .mapRow {
+    display: block;
+    padding: 0;
+  }
+
+  [data-expedition] .atlas .mapRow .selectEntry {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    justify-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 4px;
+    text-align: center;
+  }
+
+  [data-expedition] .atlas .mapRow .thumb {
+    width: 78px;
+    height: 62px;
+    object-fit: cover;
+  }
+
+  [data-expedition] .atlas .mapRow strong {
+    font-size: 13px;
+  }
+
+  [data-expedition] .atlas .mapRow small,
+  [data-expedition] .atlas .mapRow:not(.chosen) .edit {
+    display: none;
+  }
+
+  [data-expedition] .atlas .mapRow .edit {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    min-height: 36px;
+    background: var(--base);
+  }
+}
+
+@media (max-width:690px) {
+  [data-expedition] .atlas .mapRow {
+    width: 98px;
+  }
+
+  [data-expedition] .atlas .mapRow .selectEntry {
+    gap: 4px;
+    padding: 6px 3px;
+  }
+
+  [data-expedition] .atlas .mapRow .thumb {
+    height: 52px;
+  }
+
+  [data-expedition] .atlas .mapRow strong {
+    font-size: 12px;
+  }
+}
+
+@media (min-width:901px) and (max-width:1200px) and (orientation:landscape) {
+  [data-expedition] .atlas {
+    grid-template-columns: 118px minmax(0,1fr);
+  }
+
+  [data-expedition] .mapDetail .sheet {
+    grid-template-columns: min(61%,calc(var(--panel) - 88px)) minmax(0,1fr);
+  }
+}
+
 [data-expedition] .zoneKey {
   display: flex;
   flex-direction: column;
