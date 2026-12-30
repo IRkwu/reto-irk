@@ -6,6 +6,7 @@ import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import { useAuth } from "../../hooks/useAuth";
 import { useReturnTarget } from "../../hooks/useReturnTarget";
 import { useI18n } from "../../i18n";
+import { focusWithoutKeyboard, isTouchScreen } from "../../utils/focus.js";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -35,7 +36,7 @@ export default function LoginPage() {
     } catch (err) {
       setError(err.status === 401 ? t("login.invalid") : err.message || t("login.error"));
       setBusy(false);
-      passwordRef.current?.focus();
+      focusWithoutKeyboard(passwordRef.current);
     }
   }
 
@@ -65,7 +66,7 @@ export default function LoginPage() {
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck="false"
-                autoFocus
+                autoFocus={!isTouchScreen()}
                 onChange={changeField}
               />
             </label>

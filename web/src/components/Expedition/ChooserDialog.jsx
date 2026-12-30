@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
+import { focusWithoutKeyboard, isTouchScreen } from "../../utils/focus.js";
 import { matchesText, normalizeText, shorten } from "../../utils/listing.js";
 import ChoicesSkeleton from "./ChoicesSkeleton.jsx";
 import Dialog from "./Dialog.jsx";
@@ -12,7 +13,6 @@ import StateNotice from "./StateNotice.jsx";
 const MOBILE_WIDTH = 690;
 const MENU_WIDTH = 390;
 const EDGE = 12;
-const TOUCH_QUERY = "(pointer: coarse)";
 
 function placeBelow(anchor, dialog, minWidth) {
   if (!anchor || !dialog || window.innerWidth <= MOBILE_WIDTH) {
@@ -63,7 +63,7 @@ function ChooserContent({
   useEffect(() => {
     const list = listRef.current;
     placeBelow(anchor, headRef.current.closest("dialog"), minWidth);
-    const searchField = window.matchMedia(TOUCH_QUERY).matches ? null : queryRef.current;
+    const searchField = isTouchScreen() ? null : queryRef.current;
     const target = searchField || list.querySelector('[aria-pressed="true"]') || list.querySelector("button");
     target?.focus();
   }, [anchor, minWidth]);
@@ -87,9 +87,7 @@ function ChooserContent({
   }
 
   function retry() {
-    if (!window.matchMedia(TOUCH_QUERY).matches) {
-      queryRef.current?.focus();
-    }
+    focusWithoutKeyboard(queryRef.current);
     onRetry();
   }
 

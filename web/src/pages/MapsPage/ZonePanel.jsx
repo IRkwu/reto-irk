@@ -14,6 +14,7 @@ import { prefersCalm } from "../../components/Roulette/wheel.js";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
 import { spawnZoneService } from "../../services/mapService";
+import { focusWithoutKeyboard } from "../../utils/focus.js";
 import { shouldConfirmDangerousActions } from "../../utils/settings";
 import {
   buildSpots,
@@ -62,7 +63,7 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
     }
 
     focusRef.current = null;
-    target.focus({ preventScroll: true });
+    focusWithoutKeyboard(target);
   }, [draft, zones, busy]);
 
   useEffect(() => {

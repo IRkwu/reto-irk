@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { useI18n } from "../../i18n";
-import { restoreFocus } from "../../utils/focus.js";
+import { hideKeyboard, restoreFocus } from "../../utils/focus.js";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 
 function isOutside(event) {
@@ -33,6 +33,7 @@ export default function Dialog({
     }
 
     const dialog = dialogRef.current;
+    hideKeyboard();
     const previousFocus = document.activeElement;
     dialog.showModal();
 
