@@ -1,18 +1,8 @@
-import { oneOf, readBody, required, smallObject, text } from "./fields.js";
+import { readBody, required, smallObject, text } from "./fields.js";
 import { requirePlayer } from "./players.js";
 
 const MAX_LAYOUT_BYTES = 16384;
-const ALERTS = [
-  "dino_tamed",
-  "dino_untamed",
-  "life_increased",
-  "life_decreased",
-  "challenge_completed",
-  "challenge_lost",
-];
-
 const LAYOUT = { layout: required(smallObject(MAX_LAYOUT_BYTES)), source: required(text(64, 1)) };
-const ALERT_TEST = { kind: required(oneOf(ALERTS)) };
 
 function toLayout(row) {
   return { player_id: row.player_id, revision: row.revision, layout: JSON.parse(row.layout) };
@@ -37,11 +27,6 @@ export async function saveLayout({ db, live, request, params: [playerId] }) {
   );
   live.sendLayout(saved, source);
   return saved;
-}
-
-export async function testAlert({ live, request, params: [playerId] }) {
-  const { kind } = await readBody(request, ALERT_TEST);
-  return { delivered: live.sendTest(playerId, kind) };
 }
 
 export async function getPublicLayout({ db, params: [playerId] }) {

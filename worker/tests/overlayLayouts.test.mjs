@@ -46,22 +46,18 @@ test("un cambio llega solo a ese jugador y a las ventanas de edición", async ()
   assert.deepEqual(editor.received.at(-1), { ...message, source: "ventana" });
 });
 
-test("la presencia espera a la última ventana del jugador y la prueba dice si llegó", async () => {
-  const { call, ids, join, sockets } = await createPlayers();
+test("la presencia espera a la última ventana del jugador", async () => {
+  const { ids, join, sockets } = await createPlayers();
   const editor = join("editors");
   const [first, second] = [join(`overlay:${ids[0]}`), join(`overlay:${ids[0]}`)];
   const connected = () => editor.received.at(-1).connected;
-  const testAlert = async () =>
-    (await call("POST", `/overlay-layouts/${ids[0]}/test`, { kind: "dino_tamed" })).body.delivered;
   assert.deepEqual(connected(), [ids[0]]);
   first.readyState = 3;
   sockets.leave(first);
   assert.deepEqual(connected(), [ids[0]]);
-  assert.equal(await testAlert(), true);
   sockets.leave(second);
   second.readyState = 3;
   assert.deepEqual(connected(), []);
-  assert.equal(await testAlert(), false);
 });
 
 test("solo el canal de edición es privado", () => {

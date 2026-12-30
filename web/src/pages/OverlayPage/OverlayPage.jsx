@@ -11,7 +11,6 @@ import { openOverlayChannel } from "../../services/overlayChannel";
 import { soundFor, soundKindOf, tamedDinoOf } from "../../utils/overlayFeed.js";
 import { clearOverlaps, fitStage, measureBlocks } from "../../utils/overlayGeometry.js";
 import { createLayout } from "../../utils/overlayLayout.js";
-import { sampleEvents } from "../../utils/overlaySamples.js";
 import { playOverlaySound, soundFileFor } from "../../utils/overlaySounds.js";
 import { SOUND_FILES } from "../../utils/soundFiles.js";
 import "./OverlayPage.css";
@@ -75,29 +74,16 @@ export default function OverlayPage() {
   const requestedLanguage = searchParams.get("lang");
   const layoutRef = useRef(initial);
 
-  const announce = useCallback(
-    (events, soundKind) => {
+  const handleEvents = useCallback(
+    (events) => {
       const own = layoutRef.current.blocks.alerts;
       show(events, own);
       if (!isPreview) {
-        const soundId = soundFor(soundKind, own, SOUND_FILES);
+        const soundId = soundFor(soundKindOf(events, own, SOUND_FILES), own, SOUND_FILES);
         playOverlaySound(soundFileFor(soundId, tamedDinoOf(events), SOUND_FILES), own.volume);
       }
     },
     [isPreview, show]
-  );
-  const overlayRef = useRef(null);
-  const handleTest = useCallback(
-    (kind) => {
-      if (overlayRef.current) {
-        announce(sampleEvents(overlayRef.current).filter((event) => event.event_type === kind).slice(0, 1), kind);
-      }
-    },
-    [announce]
-  );
-  const handleEvents = useCallback(
-    (events) => announce(events, soundKindOf(events, layoutRef.current.blocks.alerts, SOUND_FILES)),
-    [announce]
   );
 
   const { overlay, layout: savedLayout, isReady } = useOverlayFeed({
@@ -105,7 +91,6 @@ export default function OverlayPage() {
     playerId,
     asEditor: isPreview,
     onEvents: handleEvents,
-    onTest: handleTest,
   });
   const layout = savedLayout || initial;
   const turn = useOverlayTurn(layout.blocks.pending.every);
@@ -113,8 +98,7 @@ export default function OverlayPage() {
 
   useEffect(() => {
     layoutRef.current = layout;
-    overlayRef.current = overlay;
-  }, [layout, overlay]);
+  }, [layout]);
 
   useEffect(() => {
     if (requestedLanguage && requestedLanguage !== language) {

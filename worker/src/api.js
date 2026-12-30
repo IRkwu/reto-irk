@@ -93,7 +93,6 @@ const ROUTES = [
 
   route("GET", "/overlay-layouts", layouts.listLayouts),
   route("PUT", "/overlay-layouts/:id", layouts.saveLayout),
-  route("POST", "/overlay-layouts/:id/test", layouts.testAlert),
 ];
 
 export function readPath(request) {

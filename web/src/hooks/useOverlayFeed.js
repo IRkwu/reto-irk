@@ -10,19 +10,19 @@ import { useStaleRequestGuard } from "./useStaleRequestGuard";
 const OFFLINE_REFRESH_MS = 10000;
 const LIVE_REFRESH_MS = 30000;
 
-export function useOverlayFeed({ challengeId, playerId, asEditor = false, onEvents, onTest }) {
+export function useOverlayFeed({ challengeId, playerId, asEditor = false, onEvents }) {
   const [overlay, setOverlay] = useState(null);
   const [saved, setSaved] = useState(null);
   const lastEventRef = useRef({ challengeId: null, id: null });
-  const handlersRef = useRef({ onEvents, onTest });
+  const onEventsRef = useRef(onEvents);
   const overlayGuard = useStaleRequestGuard();
   const layoutGuard = useStaleRequestGuard();
   const { isAuthenticated } = useAuth();
   const canEdit = asEditor && isAuthenticated;
 
   useEffect(() => {
-    handlersRef.current = { onEvents, onTest };
-  }, [onEvents, onTest]);
+    onEventsRef.current = onEvents;
+  }, [onEvents]);
 
   const receiveLayout = useCallback((next) => {
     setSaved((current) =>
@@ -51,7 +51,7 @@ export function useOverlayFeed({ challengeId, playerId, asEditor = false, onEven
       lastEventRef.current = { challengeId, id: lastId };
       setOverlay(next);
       if (fresh.length) {
-        handlersRef.current.onEvents(fresh);
+        onEventsRef.current(fresh);
       }
     } catch {
       return;
@@ -79,9 +79,6 @@ export function useOverlayFeed({ challengeId, playerId, asEditor = false, onEven
     (message) => {
       if (message.type === "layout" && message.player_id === playerId) {
         receiveLayout(message);
-      }
-      if (message.type === "test") {
-        handlersRef.current.onTest?.(message.kind);
       }
     },
     [playerId, receiveLayout]

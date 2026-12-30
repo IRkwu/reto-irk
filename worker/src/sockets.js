@@ -22,9 +22,8 @@ export function findRoom(path) {
 function send(socket, message) {
   try {
     socket.send(JSON.stringify(message));
-    return true;
   } catch {
-    return false;
+    return;
   }
 }
 
@@ -62,12 +61,8 @@ export class LiveSockets {
     this.broadcast(EDITORS, { ...message, source });
   }
 
-  sendTest(playerId, kind) {
-    return this.broadcast(`${OVERLAY}${playerId}`, { type: "test", kind }) > 0;
-  }
-
   broadcast(room, message) {
-    return this.openSockets(room).filter((socket) => send(socket, message)).length;
+    this.openSockets(room).forEach((socket) => send(socket, message));
   }
 
   openSockets(room) {

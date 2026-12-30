@@ -233,7 +233,6 @@ Todas van bajo `/api`.
 | Overlay público | `/api/public/challenges/{challenge_id}/overlay` |
 | Diseños de OBS | `/api/overlay-layouts` |
 | Guardado del diseño de un jugador | `/api/overlay-layouts/{player_id}` |
-| Prueba de avisos en OBS | `/api/overlay-layouts/{player_id}/test` |
 | Diseño público de un jugador | `/api/public/overlay-layouts/{player_id}` |
 | WebSocket de un desafío | `/api/ws/challenges/{challenge_id}` |
 | WebSocket del OBS de un jugador | `/api/ws/overlay-layouts/{player_id}` |
