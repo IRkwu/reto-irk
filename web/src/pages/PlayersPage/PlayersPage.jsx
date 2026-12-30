@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
 import ChallengeChoice from "../../components/Expedition/ChallengeChoice.jsx";
@@ -17,6 +17,7 @@ import { playerService } from "../../services/playerService";
 import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
 import { byName, listAll, matchesText, shorten } from "../../utils/listing.js";
+import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
 import { objectivesOf } from "../../utils/records.js";
 import PlayerCard from "./PlayerCard.jsx";
 
@@ -25,18 +26,24 @@ const fetchPlayers = () => listAll(playerService.list);
 export default function PlayersPage() {
   const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [storedFilters] = useState(() =>
+    getStoredPageFilters("players", { search: "", challengeId: null })
+  );
+  const [restoredId, setRestoredId] = useState(storedFilters.challengeId);
+  const linkedId = searchParams.get("challenge");
+  const challengeId = linkedId ?? restoredId;
   const [players, setPlayers] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(storedFilters.search);
   const [form, setForm] = useState(null);
-  const focusGeneralRef = useRef(false);
   const { records, maps, busy, error, reload } = useChallengeRecords();
 
   const mapsById = useMemo(() => indexById(maps), [maps]);
   const loadedRecords = busy || error ? null : records;
   const selectedRecord = records.find(
-    ({ challenge }) => String(challenge.id) === searchParams.get("challenge")
+    ({ challenge }) => String(challenge.id) === challengeId
   );
+  const findingRecord = busy && Boolean(challengeId);
   const visible = (players || []).filter(
     (player) =>
       matchesText(player.name, searchTerm) &&
@@ -55,25 +62,24 @@ export default function PlayersPage() {
   }, [load]);
 
   useEffect(() => {
-    if (focusGeneralRef.current && !selectedRecord) {
-      focusGeneralRef.current = false;
-      document.querySelector('.filterGroup [aria-pressed="true"]')?.focus({ preventScroll: true });
+    if (!linkedId && restoredId) {
+      setSearchParams({ challenge: restoredId }, { replace: true });
     }
-  }, [selectedRecord]);
+  }, [linkedId, restoredId, setSearchParams]);
+
+  useEffect(() => {
+    savePageFilters("players", { search: searchTerm, challengeId });
+  }, [searchTerm, challengeId]);
 
   function showChallenge(id) {
+    setRestoredId(null);
     setSearchParams(id === null ? {} : { challenge: String(id) }, { replace: true });
-  }
-
-  function chooseChallenge(id) {
-    focusGeneralRef.current = id === null;
-    showChallenge(id);
   }
 
   function changeScope(scope) {
     if (scope === "general") {
       showChallenge(null);
-    } else if (!selectedRecord) {
+    } else if (!selectedRecord && records.length) {
       showChallenge(records[0].challenge.id);
     }
   }
@@ -113,12 +119,16 @@ export default function PlayersPage() {
           label={t("playersPage.statsLabel")}
           options={[
             { id: "general", content: t("playersPage.general") },
-            { id: "challenge", content: t("playersPage.byChallenge"), disabled: !records.length },
+            {
+              id: "challenge",
+              content: t("playersPage.byChallenge"),
+              disabled: !records.length && !findingRecord,
+            },
           ]}
-          value={selectedRecord ? "challenge" : "general"}
+          value={selectedRecord || findingRecord ? "challenge" : "general"}
           onChange={changeScope}
         />
-        {players ? (
+        {players && !findingRecord ? (
           <small className="resultCount">
             {countLabel(t, visible.length, "playersPage.oneProfile", "playersPage.manyProfiles")}
             {!selectedRecord && loadedRecords ? (
@@ -138,7 +148,7 @@ export default function PlayersPage() {
             records={records}
             mapsById={mapsById}
             selectedId={selectedRecord.challenge.id}
-            onChange={chooseChallenge}
+            onChange={showChallenge}
           />
         ) : null}
       </>
@@ -212,7 +222,7 @@ export default function PlayersPage() {
       );
     }
 
-    if (!players) {
+    if (!players || findingRecord) {
       return <StateNotice kind="loading" />;
     }
 
