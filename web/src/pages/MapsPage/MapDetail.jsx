@@ -1,3 +1,4 @@
+import EditButton from "../../components/Expedition/EditButton.jsx";
 import Editions from "../../components/Expedition/Editions.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import InactiveTag from "../../components/Expedition/InactiveTag.jsx";
@@ -12,6 +13,7 @@ export default function MapDetail({
   game,
   relations,
   view,
+  onEdit,
   onViewChange,
   onChanged,
   onRetry,
@@ -23,7 +25,13 @@ export default function MapDetail({
     <article className="mapDetail">
       <div className="mapHeading">
         <div>
-          <h2>{map.name}</h2>
+          <div className="mapTitle">
+            <h2>{map.name}</h2>
+            <EditButton
+              label={t("mapsPage.editItem", { name: map.name })}
+              onClick={() => onEdit(map)}
+            />
+          </div>
           <Editions game={map.game} />
           <InactiveTag entity={map} />
         </div>

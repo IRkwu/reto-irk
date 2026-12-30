@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useSearchParams } from "react-router-dom";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
 import CatalogBlank from "../../components/Expedition/CatalogBlank.jsx";
-import EditButton from "../../components/Expedition/EditButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import GameFilter from "../../components/Expedition/GameFilter.jsx";
@@ -25,7 +24,8 @@ import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
 import MapDetail from "./MapDetail.jsx";
 import MapDialog from "./MapDialog.jsx";
 
-const HORIZONTAL_LIST_QUERY = "(max-width: 900px)";
+const HORIZONTAL_LIST_QUERY =
+  "(max-width: 900px), (max-width: 1200px) and (orientation: portrait)";
 
 const fetchMaps = async () => (await listAll(mapService.list)).sort(byName);
 
@@ -169,7 +169,7 @@ export default function MapsPage() {
     }
 
     savedIdRef.current = null;
-    const editButton = listRef.current?.querySelector(".chosen .edit");
+    const editButton = document.querySelector(".mapTitle .edit");
     editButton?.focus({ preventScroll: true });
     editButton?.scrollIntoView({ block: "nearest" });
   }, [selected]);
@@ -279,10 +279,6 @@ export default function MapsPage() {
             </small>
           </span>
         </button>
-        <EditButton
-          label={t("mapsPage.editItem", { name: map.name })}
-          onClick={() => setForm({ map })}
-        />
       </div>
     );
   }
@@ -335,7 +331,9 @@ export default function MapsPage() {
     return (
       <div className="atlas">
         <div className="mapList" ref={listRef} aria-label={t("mapsPage.title")}>
-          {visible.map(renderRow)}
+          <div className="mapRows" style={{ "--half": Math.ceil(visible.length / 2) }}>
+            {visible.map(renderRow)}
+          </div>
         </div>
         <MapDetail
           key={selected.id}
@@ -343,6 +341,7 @@ export default function MapsPage() {
           game={gameFilter}
           relations={relations.get(selected.id)}
           view={view}
+          onEdit={(map) => setForm({ map })}
           onViewChange={setView}
           onChanged={refreshRelations}
           onRetry={retryRelations}
