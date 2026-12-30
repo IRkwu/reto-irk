@@ -4,6 +4,7 @@ export const DINO_ROAR = "roar";
 export const ROAR_FOLDER = "dinos";
 export const SPARE_ROAR = `${ROAR_FOLDER}/otros`;
 const SAMPLE_DINO = "Rex";
+export const SHAPE_BARS = 60;
 
 export const SOUND_FOLDERS = {
   dino_tamed: "dino_tameado",
@@ -58,7 +59,25 @@ function load(file) {
   return loaded.get(file);
 }
 
-export function playOverlaySound(file, volume) {
+export function shapeOf(samples, bars) {
+  const size = samples.length / bars;
+  const peaks = Array.from({ length: bars }, (_, bar) => {
+    let peak = 0;
+    for (let index = Math.floor(bar * size); index < Math.floor((bar + 1) * size); index += 1) {
+      peak = Math.max(peak, Math.abs(samples[index]));
+    }
+    return peak;
+  });
+  const highest = Math.max(...peaks) || 1;
+  return peaks.map((peak) => peak / highest);
+}
+
+export async function loadSoundShape(file) {
+  const buffer = await load(file);
+  return shapeOf(buffer.getChannelData(0), SHAPE_BARS);
+}
+
+export function playOverlaySound(file, volume, { onStart, onEnd } = {}) {
   if (file === null) {
     return () => {};
   }
@@ -77,7 +96,13 @@ export function playOverlaySound(file, volume) {
       source = audio.createBufferSource();
       source.buffer = buffer;
       source.connect(output).connect(audio.destination);
+      source.onended = () => {
+        if (!stopped) {
+          onEnd?.();
+        }
+      };
       source.start();
+      onStart?.(buffer.duration);
     })
     .catch(() => {});
 

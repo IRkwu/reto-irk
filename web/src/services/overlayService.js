@@ -20,10 +20,4 @@ export const overlayService = {
       method: "PUT",
       body: data,
     }),
-
-  testAlert: (playerId, kind) =>
-    apiRequest(`/overlay-layouts/${playerId}/test`, {
-      method: "POST",
-      body: { kind },
-    }),
 };

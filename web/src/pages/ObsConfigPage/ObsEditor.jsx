@@ -12,7 +12,6 @@ import { useOwnImage } from "../../hooks/useOwnImage.js";
 import { useReturnTarget } from "../../hooks/useReturnTarget";
 import { useI18n } from "../../i18n";
 import { openOverlayChannel } from "../../services/overlayChannel.js";
-import { overlayService } from "../../services/overlayService.js";
 import { pickObsPlayer, readObsPlayer, storeObsPlayer } from "../../utils/obsLink.js";
 import { createLayout } from "../../utils/overlayLayout.js";
 import { sampleEvents, stillAlerts } from "../../utils/overlaySamples.js";
@@ -27,7 +26,7 @@ const EXAMPLE_FIELDS = ["animation", "enterFrom", "side", "align"];
 
 export default function ObsEditor({ data, mustParticipate }) {
   const { language, t } = useI18n();
-  const { error, info } = useNotifications();
+  const { error } = useNotifications();
   const navigate = useNavigate();
   const returnTarget = useReturnTarget();
   const { players, challengeId, overlay } = data;
@@ -91,17 +90,6 @@ export default function ObsEditor({ data, mustParticipate }) {
     exampleRef.current += 1;
     show([event], own);
     channelRef.current.postMessage({ type: "examples", playerId, events: [event] });
-  }
-
-  async function testSound(kind) {
-    try {
-      const { delivered } = await overlayService.testAlert(playerId, kind);
-      if (!delivered) {
-        info(t("obsConfig.notConnected", { name: playerName }));
-      }
-    } catch {
-      error(t("obsConfig.testError"));
-    }
   }
 
   function changeSelected(fields, options) {
@@ -277,9 +265,7 @@ export default function ObsEditor({ data, mustParticipate }) {
       {isSoundsOpen ? (
         <SoundsDialog
           own={layout.blocks.alerts}
-          isConnected={editor.connectedIds.includes(playerId)}
           onChange={(fields) => editor.changeBlock("alerts", fields)}
-          onTest={testSound}
           onClose={() => setIsSoundsOpen(false)}
         />
       ) : null}

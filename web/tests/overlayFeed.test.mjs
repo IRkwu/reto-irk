@@ -13,6 +13,7 @@ import { createLayout } from "../src/utils/overlayLayout.js";
 import {
   DINO_ROAR,
   sampleFileFor,
+  shapeOf,
   soundFileFor,
   soundsOf,
   soundTitle,
@@ -142,6 +143,11 @@ test("el rugido usa el del dino tameado y si falta el de reserva", () => {
 test("la prueba del rugido usa cualquiera que exista", () => {
   assert.equal(sampleFileFor(DINO_ROAR, ["dinos/dire_bear"]), "dinos/dire_bear");
   assert.equal(sampleFileFor("none", FILES), null);
+});
+
+test("la onda guarda el pico de cada tramo respecto al más alto", () => {
+  assert.deepEqual(shapeOf([0.1, -0.25, 0, 0.5, 0.05, 0], 3), [0.5, 1, 0.1]);
+  assert.deepEqual(shapeOf([0, 0], 2), [0, 0]);
 });
 
 test("el nombre de un sonido es el de su archivo", () => {

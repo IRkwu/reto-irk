@@ -646,7 +646,7 @@
     border-right: 0;
     border-top: 1px solid var(--line);
     overflow: visible;
-    padding: 16px 14px 0;
+    padding: 16px 14px 24px;
   }
   [data-expedition] .obsHeading :is(button,a),[data-expedition] .obsHeading .prefSwitch {
     min-height: 44px;
@@ -788,123 +788,235 @@
 }
 
 [data-expedition] .soundMenu {
-  width: min(590px,95vw);
+  width: min(680px,95vw);
   height: fit-content;
+}
+
+[data-expedition] .soundHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+[data-expedition] .soundHead h2 {
+  margin-right: auto;
+  font-size: 21px;
+}
+
+[data-expedition] .soundHead>svg {
+  display: none;
+  color: var(--dim);
 }
 
 [data-expedition] .soundKinds {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 4px;
 }
 
 [data-expedition] .soundKinds button {
   display: grid;
-  justify-items: start;
-  justify-content: start;
+  justify-items: center;
   align-content: center;
-  gap: 1px;
-  min-height: 58px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  text-align: left;
-}
-
-[data-expedition] .soundKinds button:hover {
-  border-color: var(--dim);
+  gap: 5px;
+  min-height: 64px;
+  padding: 0 2px;
+  font-size: 13px;
+  color: var(--dim);
 }
 
 [data-expedition] .soundKinds button[aria-pressed=true] {
-  border-color: var(--moss);
   background: var(--soft);
-}
-
-[data-expedition] .soundKinds b {
-  font-size: 14px;
-}
-
-[data-expedition] .soundKinds small {
-  margin: 0;
-  font-size: 13px;
-  color: var(--dim);
-  overflow-wrap: anywhere;
-}
-
-[data-expedition] .soundKinds [aria-pressed=true] b {
   color: var(--moss);
 }
 
-[data-expedition] .soundMenu .choices {
-  grid-template-columns: 1fr 1fr;
-  min-height: min(142px,20dvh);
-  padding: 0;
-}
-
-[data-expedition] .soundChoice {
-  position: relative;
+[data-expedition] .soundStage {
   display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 6px 18px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--bg);
 }
 
-[data-expedition] .soundMenu .choices button {
-  justify-content: flex-start;
-  min-height: 44px;
-  padding: 0 12px 0 46px;
+[data-expedition] .soundStage .soundAgain {
+  grid-row: 1/3;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--moss);
+  color: var(--deep);
+}
+
+[data-expedition] .soundStage .soundAgain:hover:not(:disabled) {
+  background: color-mix(in srgb,var(--moss) 85%,var(--ink));
+  color: var(--deep);
+}
+
+[data-expedition] .soundStage .soundAgain:disabled {
+  background: var(--soft);
+  color: var(--dim);
+}
+
+[data-expedition] .soundStage p {
+  display: grid;
+  margin: 0;
+}
+
+[data-expedition] .soundStage strong {
+  font-size: 17px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+[data-expedition] .soundStage small {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+[data-expedition] .soundWave {
+  display: block;
+  width: 100%;
+  height: 24px;
+}
+
+[data-expedition] .soundTrack {
+  position: relative;
+  color: var(--moss);
+}
+
+[data-expedition] .soundTrack .soundWave {
+  height: 46px;
+}
+
+[data-expedition] .soundTrack.isPlaying .soundWave:first-child {
+  opacity: .3;
+}
+
+[data-expedition] .soundTrack .soundPlayed {
+  position: absolute;
+  inset: 0;
+  animation: soundPlayed linear both;
+}
+
+@keyframes soundPlayed {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+[data-expedition] .soundCards {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-content: start;
+  gap: 8px;
+  min-height: min(196px,33dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+[data-expedition] .soundCards button {
+  display: grid;
+  align-content: space-between;
+  justify-content: stretch;
+  gap: 8px;
+  min-height: 94px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  line-height: 1.25;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
-[data-expedition] .soundMenu .choices .soundPlay {
-  position: absolute;
-  top: calc(50% - 18px);
-  left: 4px;
-  display: grid;
-  place-content: center;
-  width: 36px;
-  height: 36px;
-  min-height: 0;
-  padding: 0;
-  border-radius: 8px;
+[data-expedition] .soundCards .soundWave {
+  color: var(--dim);
+}
+
+[data-expedition] .soundMenu [aria-pressed=true]:is(.soundCards button,.soundNone) {
+  border-color: var(--moss);
   color: var(--moss);
 }
 
-[data-expedition] .soundMenu .choices .soundPlay:hover {
-  border-color: var(--moss);
-  background: var(--bg);
+[data-expedition] .soundCards [aria-pressed=true] .soundWave {
+  color: inherit;
 }
 
-[data-expedition] .soundFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
+[data-expedition] .soundNone {
+  flex: none;
+  min-height: 46px;
+  border: 1px solid var(--line);
 }
 
-[data-expedition] .soundFoot .outline {
-  min-height: 42px;
-  gap: 8px;
-}
+@media (max-width:690px) {
+  [data-expedition] .soundMenu {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+  }
 
-[data-expedition] .soundFoot .outline:disabled {
-  opacity: .45;
-  cursor: default;
-}
+  [data-expedition] .soundHead {
+    gap: 8px;
+    padding-left: 6px;
+  }
 
-@media (max-width:620px) {
+  [data-expedition] .soundHead>svg {
+    display: block;
+  }
+
+  [data-expedition] .soundHead .stepper span,
+  [data-expedition] .soundKinds span {
+    display: none;
+  }
+
   [data-expedition] .soundKinds button {
-    min-height: 73px;
+    min-height: 48px;
   }
 
-  [data-expedition] .soundMenu .choices {
-    min-height: min(161px,20dvh);
+  [data-expedition] .soundStage {
+    gap: 4px 14px;
+    padding: 14px;
   }
 
-  [data-expedition] .soundMenu .choices button[aria-pressed] {
-    padding: 0 6px 0 40px;
+  [data-expedition] .soundStage .soundAgain {
+    width: 54px;
+    height: 54px;
+  }
+
+  [data-expedition] .soundStage strong {
+    font-size: 16px;
+  }
+
+  [data-expedition] .soundStage small {
+    display: block;
+  }
+
+  [data-expedition] .soundTrack .soundWave {
+    height: 36px;
+  }
+
+  [data-expedition] .soundCards {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    min-height: min(298px,36dvh);
+  }
+}
+
+@media (max-height:600px) {
+  [data-expedition] .soundMenu[open] {
+    overflow: auto;
+  }
+
+  [data-expedition] .soundCards {
+    flex: none;
+    overflow: visible;
   }
 }
 

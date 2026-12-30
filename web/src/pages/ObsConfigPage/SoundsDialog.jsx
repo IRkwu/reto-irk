@@ -6,41 +6,98 @@ import Stepper from "../../components/Expedition/Stepper.jsx";
 import { useI18n } from "../../i18n";
 import { soundFor } from "../../utils/overlayFeed.js";
 import { SOUND_KINDS, stepValue } from "../../utils/overlayLayout.js";
-import { DINO_ROAR, playOverlaySound, sampleFileFor, soundsOf, soundTitle } from "../../utils/overlaySounds.js";
+import {
+  DINO_ROAR,
+  loadSoundShape,
+  playOverlaySound,
+  sampleFileFor,
+  soundsOf,
+  soundTitle,
+} from "../../utils/overlaySounds.js";
 import { SOUND_FILES } from "../../utils/soundFiles.js";
 import { percent } from "./obsOptions.js";
+import SoundWave from "./SoundWave.jsx";
 
-export default function SoundsDialog({ own, isConnected, onChange, onTest, onClose }) {
+const NO_SOUND = "none";
+const KIND_ICONS = {
+  dino_tamed: "dinos",
+  dino_untamed: "reset",
+  life_increased: "lifeUp",
+  life_decreased: "lifeDown",
+  challenge_completed: "challenges",
+  challenge_lost: "flag",
+};
+
+function useSoundShapes(kind) {
+  const [shapes, setShapes] = useState({});
+
+  useEffect(() => {
+    let isCurrent = true;
+    for (const id of soundsOf(kind, SOUND_FILES)) {
+      loadSoundShape(sampleFileFor(id, SOUND_FILES))
+        .then((shape) => {
+          if (isCurrent) {
+            setShapes((current) => ({ ...current, [id]: shape }));
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      isCurrent = false;
+    };
+  }, [kind]);
+
+  return shapes;
+}
+
+export default function SoundsDialog({ own, onChange, onClose }) {
   const { t } = useI18n();
   const [kind, setKind] = useState(SOUND_KINDS[0]);
+  const [playing, setPlaying] = useState(null);
   const firstKindRef = useRef(null);
   const stopRef = useRef(() => {});
-  const soundName = (id) => {
-    if (id === "none") {
-      return t("obsConfig.noSound");
-    }
-    return id === DINO_ROAR ? t("obsConfig.roar") : soundTitle(id);
-  };
+  const playCountRef = useRef(0);
+  const shapes = useSoundShapes(kind);
   const soundId = soundFor(kind, own, SOUND_FILES);
-  const canTest = isConnected && soundId !== "none";
+  const kindName = t(`overlay.kinds.${kind}`);
 
   useEffect(() => {
     firstKindRef.current.focus();
     return () => stopRef.current();
   }, []);
 
-  function play(nextId, volume) {
+  function soundName(id) {
+    if (id === NO_SOUND) {
+      return t("obsConfig.noSound");
+    }
+    return id === DINO_ROAR ? t("obsConfig.roar") : soundTitle(id);
+  }
+
+  function stop() {
     stopRef.current();
-    stopRef.current = playOverlaySound(sampleFileFor(nextId, SOUND_FILES), volume);
+    setPlaying(null);
+  }
+
+  function play(id, volume) {
+    stop();
+    playCountRef.current += 1;
+    const turn = playCountRef.current;
+    stopRef.current = playOverlaySound(sampleFileFor(id, SOUND_FILES), volume, {
+      onStart: (seconds) => setPlaying({ turn, seconds }),
+      onEnd: () => setPlaying(null),
+    });
   }
 
   function selectKind(nextKind) {
-    stopRef.current();
+    stop();
     setKind(nextKind);
   }
 
-  function toggle(id) {
-    onChange({ sounds: { ...own.sounds, [kind]: id === soundId ? "none" : id } });
+  function choose(id) {
+    if (id !== soundId) {
+      onChange({ sounds: { ...own.sounds, [kind]: id } });
+    }
+    play(id, own.volume);
   }
 
   function stepVolume(direction) {
@@ -51,9 +108,10 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
 
   return (
     <Dialog open bare dismissible title={t("obsConfig.soundsTitle")} className="chooser soundMenu" onClose={onClose}>
-      <div className="pickerHead">
+      <div className="soundHead">
         <h2>{t("obsConfig.soundsTitle")}</h2>
-        <span />
+        <ExpeditionIcon name="sound" size={20} />
+        <Stepper label={t("obsConfig.volume")} value={percent(own.volume)} onStep={stepVolume} />
         <button type="button" className="square" aria-label={t("common.close")} onClick={onClose}>
           <ExpeditionIcon name="close" />
         </button>
@@ -64,40 +122,60 @@ export default function SoundsDialog({ own, isConnected, onChange, onTest, onClo
         options={SOUND_KINDS.map((id) => ({
           id,
           ref: id === SOUND_KINDS[0] ? firstKindRef : undefined,
+          title: t(`overlay.kinds.${id}`),
+          "aria-label": t(`overlay.kinds.${id}`),
           content: (
             <>
-              <b>{t(`overlay.kinds.${id}`)}</b>
-              <small>{soundName(soundFor(id, own, SOUND_FILES))}</small>
+              <ExpeditionIcon name={KIND_ICONS[id]} size={20} />
+              <span>{t(`overlay.short.${id}`)}</span>
             </>
           ),
         }))}
         value={kind}
         onChange={selectKind}
       />
-      <div className="choices" role="group" aria-label={t("obsConfig.sound")}>
+      <div className="soundStage">
+        <button
+          type="button"
+          className="soundAgain"
+          disabled={soundId === NO_SOUND}
+          aria-label={t("obsConfig.replaySound", { name: soundName(soundId) })}
+          onClick={() => play(soundId, own.volume)}
+        >
+          <ExpeditionIcon name="replay" size={24} />
+        </button>
+        <p>
+          <strong>{soundName(soundId)}</strong>
+          <small>{kindName}</small>
+        </p>
+        <div className={playing ? "soundTrack isPlaying" : "soundTrack"}>
+          <SoundWave shape={shapes[soundId]} />
+          {playing ? (
+            <SoundWave
+              key={playing.turn}
+              className="soundPlayed"
+              shape={shapes[soundId]}
+              style={{ animationDuration: `${playing.seconds}s` }}
+            />
+          ) : null}
+        </div>
+      </div>
+      <div key={kind} className="soundCards" role="group" aria-label={kindName}>
         {soundsOf(kind, SOUND_FILES).map((id) => (
-          <div key={id} className="soundChoice">
-            <button
-              type="button"
-              className="soundPlay"
-              aria-label={t("obsConfig.playSound", { name: soundName(id) })}
-              onClick={() => play(id, own.volume)}
-            >
-              <ExpeditionIcon name="play" />
-            </button>
-            <button type="button" aria-pressed={id === soundId} onClick={() => toggle(id)}>
-              {soundName(id)}
-            </button>
-          </div>
+          <button key={id} type="button" aria-pressed={id === soundId} onClick={() => choose(id)}>
+            {soundName(id)}
+            <SoundWave shape={shapes[id]} />
+          </button>
         ))}
       </div>
-      <div className="soundFoot">
-        <Stepper label={t("obsConfig.volume")} value={percent(own.volume)} onStep={stepVolume} />
-        <button type="button" className="outline" disabled={!canTest} onClick={() => onTest(kind)}>
-          <ExpeditionIcon name="obs" />
-          {t("obsConfig.testInObs")}
-        </button>
-      </div>
+      <button
+        type="button"
+        className="soundNone"
+        aria-pressed={soundId === NO_SOUND}
+        onClick={() => choose(NO_SOUND)}
+      >
+        {soundName(NO_SOUND)}
+      </button>
     </Dialog>
   );
 }
