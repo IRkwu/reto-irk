@@ -31,8 +31,8 @@ function TamingProgress({ stats }) {
       <div className="splitCounts">
         {COUNTS.map(({ state, oneKey, manyKey }) => (
           <span key={state} className={`${state}Tone`}>
-            <small>{countLabel(t, stats[state], oneKey, manyKey)}</small>
             <b>{stats[state]}</b>
+            <small>{countLabel(t, stats[state], oneKey, manyKey)}</small>
           </span>
         ))}
       </div>

@@ -1703,22 +1703,28 @@
 
 [data-expedition] .splitCounts>span {
   display: flex;
-  flex-direction: column-reverse;
+  align-items: baseline;
+  gap: 5px;
 }
 
 [data-expedition] .splitCounts b {
-  color: var(--ink);
   font-size: 20px;
   line-height: 1.2;
 }
 
+[data-expedition] .splitCounts .tamedTone b {
+  color: var(--moss);
+}
+
+[data-expedition] .splitCounts .lostTone b {
+  color: var(--rose);
+}
+
 [data-expedition] .splitCounts small {
-  display: flex;
-  align-items: center;
   font-size: 14px;
 }
 
-[data-expedition] :is(.splitCounts small,.taming dt):before {
+[data-expedition] .taming dt:before {
   content: "";
   width: 8px;
   height: 8px;
