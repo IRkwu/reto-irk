@@ -1544,8 +1544,11 @@
   width: min(390px,94vw);
   inset: auto;
   margin: 0;
-  height: min(470px,calc(100dvh - 24px));
   box-shadow: 0 12px 36px #0006;
+}
+
+[data-expedition] .challengeMenu[open]:not(.menuList) {
+  max-height: min(470px,calc(100dvh - 24px));
 }
 
 [data-expedition] .challengeMenu::backdrop {
@@ -5832,7 +5835,6 @@
 
 [data-expedition] .menuList {
   width: auto;
-  height: auto;
 }
 
 [data-expedition] .menuList .choices {

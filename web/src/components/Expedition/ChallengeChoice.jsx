@@ -4,10 +4,16 @@ import ChooserField from "./ChooserField.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import MapPicture from "./MapPicture.jsx";
 
-export default function ChallengeChoice({ records, mapsById, selectedId, onChange }) {
+export default function ChallengeChoice({
+  records,
+  mapsById,
+  selectedId,
+  allowAll = false,
+  onChange,
+}) {
   const { t } = useI18n();
   const items = [
-    { id: null },
+    ...(allowAll ? [{ id: null }] : []),
     ...records.map(({ challenge }) => ({
       id: challenge.id,
       challenge,

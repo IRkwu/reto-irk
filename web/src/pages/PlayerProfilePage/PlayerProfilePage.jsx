@@ -230,6 +230,7 @@ function PlayerProfile({ playerId }) {
                 records={history.map(({ record }) => record)}
                 mapsById={mapsById}
                 selectedId={selected?.record.challenge.id}
+                allowAll
                 onChange={chooseChallenge}
               />
               <OptionGroup
