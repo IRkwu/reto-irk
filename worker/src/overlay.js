@@ -82,6 +82,10 @@ function isTamedLater(candidate, current) {
   return candidateMoment === currentMoment ? candidate.id > current.id : candidateMoment > currentMoment;
 }
 
+function toZone(row) {
+  return row.spawn_zone_id ? { id_spawn_zone: row.spawn_zone_id, name: row.zone_name } : null;
+}
+
 function toDino(assignment) {
   return {
     id_dino: assignment.dino_id,
@@ -119,9 +123,7 @@ export async function getOverlay({ db, params: [challengeId] }) {
     id_challenge: challenge.id,
     challenge_name: challenge.name,
     map: { id_map: challenge.map_id, name: challenge.map_name, image_url: challenge.map_image_url },
-    spawn_zone: challenge.spawn_zone_id
-      ? { id_spawn_zone: challenge.spawn_zone_id, name: challenge.zone_name }
-      : null,
+    spawn_zone: toZone(challenge),
     current_lives: challenge.current_lives,
     initial_lives: livesRows.results[0]?.lives_after ?? assignments.length,
     completed_dinos_count: tamed.length,
@@ -134,6 +136,7 @@ export async function getOverlay({ db, params: [challengeId] }) {
         player_name: player.player_name,
         player_icon_url: player.player_icon_url,
         tamed_count: tameCounts.get(player.id) ?? 0,
+        spawn_zone: toZone(player),
       })),
     pending_dinos: assignments
       .filter((assignment) => !assignment.is_tamed)

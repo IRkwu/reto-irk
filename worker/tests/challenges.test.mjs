@@ -179,3 +179,14 @@ test("el overlay cuenta por jugador y olvida un tameo deshecho", async () => {
   assert.equal(after.recent_events[0].event_type, "dino_untamed");
   assert.ok(after.recent_events[0].seconds_ago < 5);
 });
+
+test("el overlay lleva la zona de inicio de cada jugador", async () => {
+  const { call, path, map, participants } = await createGame({ players: 2 });
+  const { body: zone } = await call("POST", `/maps/${map.id}/spawn-zones`, { name: "Zona norte" });
+  await call("PATCH", `${path}/players/${participants[0].id}`, { spawn_zone_id: zone.id });
+  const { body: overlay } = await call("GET", `/public${path}/overlay`);
+  assert.deepEqual(
+    overlay.players.map((player) => player.spawn_zone),
+    [{ id_spawn_zone: zone.id, name: "Zona norte" }, null]
+  );
+});
