@@ -108,8 +108,7 @@ export default function ObsPanel({
       {editor.hasSaveFailed ? (
         <StateNotice
           message={t("obsConfig.saveError")}
-          actionLabel={t("common.retry")}
-          onAction={editor.retrySave}
+          onRetry={editor.retrySave}
         />
       ) : null}
 

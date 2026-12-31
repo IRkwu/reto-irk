@@ -3,6 +3,8 @@ import BoldValues from "../../components/Expedition/BoldValues.jsx";
 import Button from "../../components/Expedition/Button.jsx";
 import ChooserField from "../../components/Expedition/ChooserField.jsx";
 import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
+import DialogActions from "../../components/Expedition/DialogActions.jsx";
+import FormError from "../../components/Expedition/FormError.jsx";
 import GameLogo from "../../components/Expedition/GameLogo.jsx";
 import IconButton from "../../components/Expedition/IconButton.jsx";
 import LevelMark from "../../components/Expedition/LevelMark.jsx";
@@ -281,22 +283,18 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
             />
           </div>
           {renderPointLine()}
-          <p className="zoneIssue" role="alert">
-            {issue}
-          </p>
-          <div className="actions">
+          <FormError>{issue}</FormError>
+          <DialogActions
+            busy={busy}
+            confirmLabel={t(draft.zone ? "common.save" : "mapsPage.add")}
+            onCancel={closeForm}
+          >
             {draft.zone ? (
               <Button variant="dangerQuiet" disabled={busy} onClick={requestRemove}>
                 {t("common.delete")}
               </Button>
             ) : null}
-            <Button disabled={busy} onClick={closeForm}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" variant="primary" disabled={busy}>
-              {t(draft.zone ? "common.save" : "mapsPage.add")}
-            </Button>
-          </div>
+          </DialogActions>
         </form>
       </div>
     );
@@ -336,8 +334,7 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
       return (
         <StateNotice
           message={t("mapsPage.zonesError")}
-          actionLabel={t("common.retry")}
-          onAction={() => onRetry(map.id)}
+          onRetry={() => onRetry(map.id)}
         />
       );
     }

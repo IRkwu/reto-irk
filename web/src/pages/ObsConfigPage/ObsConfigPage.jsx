@@ -32,8 +32,7 @@ export default function ObsConfigPage() {
       return (
         <StateNotice
           message={t("obsConfig.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={load}
+          onRetry={load}
         />
       );
     }

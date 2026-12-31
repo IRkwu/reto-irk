@@ -187,8 +187,7 @@ export default function ObsEditor({ data, mustParticipate }) {
       <ExpeditionLayout>
         <StateNotice
           message={t("obsConfig.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={editor.reload}
+          onRetry={editor.reload}
         />
       </ExpeditionLayout>
     ) : (

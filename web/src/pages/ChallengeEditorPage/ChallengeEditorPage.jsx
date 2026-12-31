@@ -457,8 +457,7 @@ export default function ChallengeEditorPage() {
       {loadError !== null ? (
         <StateNotice
           message={loadError.message || t("play.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={load}
+          onRetry={load}
         />
       ) : null}
       {!record && loadError === null ? <RunSkeleton editing /> : null}

@@ -278,8 +278,7 @@ export default function ChallengePlayPage() {
       {loadError !== null ? (
         <StateNotice
           message={loadError.message || t("play.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={load}
+          onRetry={load}
         />
       ) : null}
       {!record && loadError === null ? <RunSkeleton /> : null}
@@ -322,8 +321,7 @@ export default function ChallengePlayPage() {
             {activity.error !== null ? (
               <StateNotice
                 message={activity.error || t("activity.loadError")}
-                actionLabel={t("common.retry")}
-                onAction={loadActivity}
+                onRetry={loadActivity}
               />
             ) : null}
             {!activity.events && activity.error === null ? <SpotlightSkeleton /> : null}

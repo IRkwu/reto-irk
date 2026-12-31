@@ -48,8 +48,7 @@ export function Habitats({ maps, game, failed, onRetry }) {
       {failed ? (
         <StateNotice
           message={t("dinosPage.mapsError")}
-          actionLabel={t("common.retry")}
-          onAction={onRetry}
+          onRetry={onRetry}
         />
       ) : null}
     </>

@@ -281,8 +281,7 @@ export default function DinosPage() {
       return (
         <StateNotice
           message={loadError || t("dinosPage.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={retryDinos}
+          onRetry={retryDinos}
         />
       );
     }

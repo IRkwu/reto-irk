@@ -52,7 +52,7 @@ function HistoryContent({ events, participants, dinosById }) {
   return (
     <>
       <OptionGroup
-        className="logFilter"
+        className="chips logFilter"
         label={t("activity.filter")}
         options={options}
         value={who}

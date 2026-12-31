@@ -1,6 +1,7 @@
 import { useState } from "react";
-import Button from "../../components/Expedition/Button.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
+import DialogActions from "../../components/Expedition/DialogActions.jsx";
+import FormError from "../../components/Expedition/FormError.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import { useI18n } from "../../i18n";
 import { challengeService } from "../../services/challengeService";
@@ -51,7 +52,7 @@ export default function CancelRunDialog({ challenge, onCancelled, onClose }) {
           />
         </label>
         <OptionGroup
-          className="reasons"
+          className="chips reasons"
           label={t("cancelRun.commonReasons")}
           options={REASONS.map((key) => {
             const text = t(`cancelRun.reasons.${key}`);
@@ -60,19 +61,14 @@ export default function CancelRunDialog({ challenge, onCancelled, onClose }) {
           value={reason}
           onChange={(text) => setReason(text === reason ? "" : text)}
         />
-        {error ? (
-          <p className="zoneIssue" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <div className="actions">
-          <Button disabled={saving} onClick={onClose}>
-            {t("cancelRun.keepPlaying")}
-          </Button>
-          <Button type="submit" variant="danger" disabled={saving}>
-            {t("editor.cancelRun")}
-          </Button>
-        </div>
+        <FormError>{error}</FormError>
+        <DialogActions
+          busy={saving}
+          danger
+          confirmLabel={t("editor.cancelRun")}
+          cancelLabel={t("cancelRun.keepPlaying")}
+          onCancel={onClose}
+        />
       </form>
     </Dialog>
   );

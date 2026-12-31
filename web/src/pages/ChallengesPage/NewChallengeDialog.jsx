@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Avatar from "../../components/Expedition/Avatar.jsx";
-import Button from "../../components/Expedition/Button.jsx";
+import ChoiceCard from "../../components/Expedition/ChoiceCard.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
+import DialogActions from "../../components/Expedition/DialogActions.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import FormError from "../../components/Expedition/FormError.jsx";
 import GameChoice from "../../components/Expedition/GameChoice.jsx";
 import MapPicture from "../../components/Expedition/MapPicture.jsx";
+import NameField from "../../components/Expedition/NameField.jsx";
 import Note from "../../components/Expedition/Note.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
@@ -148,8 +151,7 @@ function NewRunDialog({ maps, defaultName, onClose }) {
       return (
         <StateNotice
           message={playersError || t("challenges.modal.playersError")}
-          actionLabel={t("common.retry")}
-          onAction={loadPlayers}
+          onRetry={loadPlayers}
         />
       );
     }
@@ -176,19 +178,18 @@ function NewRunDialog({ maps, defaultName, onClose }) {
           const selected = playerIds.includes(player.id);
 
           return (
-            <label key={player.id}>
-              <input
-                type="checkbox"
-                name="players"
-                value={player.id}
-                checked={selected}
-                disabled={!selected && playerIds.length >= MAX_PLAYERS}
-                onChange={() => togglePlayer(player.id)}
-              />
+            <ChoiceCard
+              key={player.id}
+              type="checkbox"
+              name="players"
+              value={player.id}
+              checked={selected}
+              disabled={!selected && playerIds.length >= MAX_PLAYERS}
+              onChange={() => togglePlayer(player.id)}
+            >
               <Avatar player={player} />
               {player.name}
-              <ExpeditionIcon name="check" />
-            </label>
+            </ChoiceCard>
           );
         })}
       </div>
@@ -199,18 +200,12 @@ function NewRunDialog({ maps, defaultName, onClose }) {
     <Dialog open title={t("challenges.newChallenge")} busy={creating} onClose={onClose}>
       <form className="editor newRun" onSubmit={createChallenge}>
         <div className="runSetup">
-          <label>
-            {t("challenges.modal.name")}
-            <input
-              name="name"
-              required
-              maxLength={55}
-              autoComplete="off"
-              placeholder={t("challenges.modal.namePlaceholder")}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
+          <NameField
+            label={t("challenges.modal.name")}
+            placeholder={t("challenges.modal.namePlaceholder")}
+            value={name}
+            onChange={setName}
+          />
           <GameChoice value={game} onChange={selectGame} />
           <fieldset>
             <legend>
@@ -234,21 +229,19 @@ function NewRunDialog({ maps, defaultName, onClose }) {
           {availableMaps.length ? (
             <div className="mapGrid">
               {availableMaps.map((map) => (
-                <label key={map.id}>
-                  <input
-                    type="radio"
-                    name="map"
-                    value={map.id}
-                    checked={map.id === mapId}
-                    onChange={() => setChosenMapId(map.id)}
-                  />
+                <ChoiceCard
+                  key={map.id}
+                  name="map"
+                  value={map.id}
+                  checked={map.id === mapId}
+                  onChange={() => setChosenMapId(map.id)}
+                >
                   <MapPicture map={map} />
                   <span>
                     {map.name}
                     <small>{mapCounts(map.id)}</small>
                   </span>
-                  <ExpeditionIcon name="check" />
-                </label>
+                </ChoiceCard>
               ))}
             </div>
           ) : (
@@ -261,20 +254,19 @@ function NewRunDialog({ maps, defaultName, onClose }) {
             </Note>
           )}
         </fieldset>
-        <div className="actions">
-          {error ? (
-            <p className="zoneIssue" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <Button disabled={creating} onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" disabled={!canSubmit}>
-            {creating ? t("challenges.modal.creating") : t("challenges.modal.submit")}{" "}
-            <ExpeditionIcon name="go" />
-          </Button>
-        </div>
+        <DialogActions
+          busy={creating}
+          disabled={!canSubmit}
+          confirmLabel={
+            <>
+              {creating ? t("challenges.modal.creating") : t("challenges.modal.submit")}{" "}
+              <ExpeditionIcon name="go" />
+            </>
+          }
+          onCancel={onClose}
+        >
+          <FormError>{error}</FormError>
+        </DialogActions>
       </form>
     </Dialog>
   );

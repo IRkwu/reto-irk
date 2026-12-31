@@ -237,8 +237,7 @@ function PlayerProfile({ playerId }) {
       return (
         <StateNotice
           message={t("playersPage.statsError")}
-          actionLabel={t("common.retry")}
-          onAction={reload}
+          onRetry={reload}
         />
       );
     }
@@ -263,8 +262,7 @@ function PlayerProfile({ playerId }) {
       return (
         <StateNotice
           message={loadError.message || t("profile.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={retryPlayer}
+          onRetry={retryPlayer}
         />
       );
     }

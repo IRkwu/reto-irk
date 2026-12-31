@@ -290,8 +290,7 @@ export default function MapsPage() {
       return (
         <StateNotice
           message={loadError || t("mapsPage.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={retryMaps}
+          onRetry={retryMaps}
         />
       );
     }

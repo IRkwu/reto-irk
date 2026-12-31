@@ -1,3 +1,5 @@
+export const NAME_LIMIT = 55;
+
 export async function listAll(fetchPage, query = {}, pageSize = 200) {
   const items = [];
 

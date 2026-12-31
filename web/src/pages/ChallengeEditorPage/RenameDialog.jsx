@@ -1,6 +1,8 @@
 import { useState } from "react";
-import Button from "../../components/Expedition/Button.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
+import DialogActions from "../../components/Expedition/DialogActions.jsx";
+import FormError from "../../components/Expedition/FormError.jsx";
+import NameField from "../../components/Expedition/NameField.jsx";
 import { useI18n } from "../../i18n";
 
 export default function RenameDialog({ name, onSave, onClose }) {
@@ -12,10 +14,6 @@ export default function RenameDialog({ name, onSave, onClose }) {
   async function submit(event) {
     event.preventDefault();
     const nextName = value.trim();
-
-    if (!nextName) {
-      return;
-    }
 
     setSaving(true);
     setError(null);
@@ -32,29 +30,9 @@ export default function RenameDialog({ name, onSave, onClose }) {
   return (
     <Dialog open title={t("play.rename")} busy={saving} onClose={onClose}>
       <form onSubmit={submit}>
-        <label>
-          {t("challenges.modal.name")}
-          <input
-            name="name"
-            required
-            maxLength={55}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        </label>
-        {error ? (
-          <p className="zoneIssue" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <div className="actions">
-          <Button disabled={saving} onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" disabled={saving}>
-            {t("common.save")}
-          </Button>
-        </div>
+        <NameField label={t("challenges.modal.name")} value={value} onChange={setValue} />
+        <FormError>{error}</FormError>
+        <DialogActions busy={saving} confirmLabel={t("common.save")} onCancel={onClose} />
       </form>
     </Dialog>
   );

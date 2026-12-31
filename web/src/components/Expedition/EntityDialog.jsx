@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useI18n } from "../../i18n";
-import { restoreFocus } from "../../utils/focus.js";
 import Button from "./Button.jsx";
 import Dialog from "./Dialog.jsx";
+import DialogActions from "./DialogActions.jsx";
+import FormError from "./FormError.jsx";
 import ImageField from "./ImageField.jsx";
+import NameField from "./NameField.jsx";
 
 const IMAGE_FIELDS = { players: "icon_url", dinos: "image_url", maps: "image_url" };
 
@@ -22,7 +24,6 @@ function EntityForm({
   onClose,
 }) {
   const { t } = useI18n();
-  const actionRef = useRef(null);
   const saveFirstId = useId();
   const initialName = entity?.name || "";
   const initialImage = entity?.[IMAGE_FIELDS[kind]] || "";
@@ -30,37 +31,14 @@ function EntityForm({
   const [image, setImage] = useState(initialImage);
   const unsaved = extrasChanged || name !== initialName || image !== initialImage;
 
-  useEffect(() => {
-    if (!busy) {
-      restoreFocus(actionRef.current);
-    }
-  }, [busy]);
-
   function submit(event) {
     event.preventDefault();
-    actionRef.current = event.nativeEvent.submitter;
     onSubmit({ name: name.trim(), image: image.trim() });
-  }
-
-  function act(event, action) {
-    actionRef.current = event.currentTarget;
-    action();
   }
 
   return (
     <form className="editor" onSubmit={submit}>
-      <label>
-        {t("common.name")}
-        <input
-          name="name"
-          required
-          maxLength={55}
-          pattern=".*\S.*"
-          autoComplete="off"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </label>
+      <NameField label={t("common.name")} value={name} onChange={setName} />
       <ImageField
         kind={kind}
         value={image}
@@ -68,38 +46,28 @@ function EntityForm({
         player={{ ...player, name: name.trim() || "?" }}
       />
       {children}
-      {error ? (
-        <p className="zoneIssue" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <div className="actions">
+      <FormError>{error}</FormError>
+      <DialogActions
+        busy={busy}
+        confirmLabel={t(entity ? "common.save" : "common.create")}
+        onCancel={onClose}
+      >
         {entity ? (
           <div className="entityActions">
             <Button
               disabled={busy || unsaved}
               aria-describedby={unsaved ? saveFirstId : undefined}
-              onClick={(event) => act(event, onToggleActive)}
+              onClick={() => onToggleActive()}
             >
               {t(entity.is_active ? "common.deactivate" : "common.activate")}
             </Button>
-            <Button
-              variant="dangerQuiet"
-              disabled={busy}
-              onClick={(event) => act(event, onDelete)}
-            >
+            <Button variant="dangerQuiet" disabled={busy} onClick={() => onDelete()}>
               {t("common.delete")}
             </Button>
             {unsaved ? <small id={saveFirstId}>{t("common.saveBeforeToggle")}</small> : null}
           </div>
         ) : null}
-        <Button disabled={busy} onClick={onClose}>
-          {t("common.cancel")}
-        </Button>
-        <Button type="submit" variant="primary" disabled={busy}>
-          {t(entity ? "common.save" : "common.create")}
-        </Button>
-      </div>
+      </DialogActions>
     </form>
   );
 }

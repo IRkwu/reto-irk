@@ -142,7 +142,7 @@ function ChooserContent({
         />
       ) : null}
       {error ? (
-        <StateNotice message={error} actionLabel={t("common.retry")} onAction={retry} />
+        <StateNotice message={error} onRetry={retry} />
       ) : null}
       <div className="choices" ref={listRef} onKeyDown={moveFocus}>
         {hits.length ? (

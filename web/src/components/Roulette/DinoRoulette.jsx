@@ -1,6 +1,7 @@
 import { useI18n } from "../../i18n";
 import { mapImageOf } from "../../utils/mapImages";
 import Avatar from "../Expedition/Avatar.jsx";
+import FormError from "../Expedition/FormError.jsx";
 import DinoWheel from "./DinoWheel.jsx";
 import { prefersCalm } from "./wheel.js";
 
@@ -40,7 +41,7 @@ export default function DinoRoulette({
       <div className="screenTitle" aria-live="polite">
         {result?.name}
       </div>
-      {error ? <p className="zoneIssue" role="alert">{error}</p> : null}
+      <FormError>{error}</FormError>
       <div className="actions">{actions}</div>
     </div>
   );

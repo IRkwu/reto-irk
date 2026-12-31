@@ -217,8 +217,7 @@ export default function PlayersPage() {
       return (
         <StateNotice
           message={loadError || t("playersPage.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={retryPlayers}
+          onRetry={retryPlayers}
         />
       );
     }
@@ -250,8 +249,7 @@ export default function PlayersPage() {
         {error ? (
           <StateNotice
             message={t("playersPage.statsError")}
-            actionLabel={t("common.retry")}
-            onAction={reload}
+            onRetry={reload}
           />
         ) : null}
         <div

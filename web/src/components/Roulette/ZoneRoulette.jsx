@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useI18n } from "../../i18n";
 import { buildSpots } from "../../utils/spawnSpots.js";
 import { ownersOf } from "../../utils/zones.js";
+import FormError from "../Expedition/FormError.jsx";
 import SpawnMap from "../Expedition/SpawnMap.jsx";
 import SpotList from "../Expedition/SpotList.jsx";
 import ZoneScene from "../Expedition/ZoneScene.jsx";
@@ -59,9 +60,7 @@ export default function ZoneRoulette({
       footer={
         <>
           {error ? (
-            <p className="zoneIssue" role="alert">
-              {error}
-            </p>
+            <FormError>{error}</FormError>
           ) : (
             <small>{t(countKey, { count: pool.length })}</small>
           )}

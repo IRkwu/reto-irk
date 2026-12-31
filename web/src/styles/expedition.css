@@ -2939,14 +2939,6 @@
   cursor: pointer;
 }
 
-[data-expedition] .gamePicker input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  min-height: 0;
-  clip-path: inset(50%);
-}
-
 [data-expedition] .gamePicker label:hover {
   border-color: var(--dim);
 }
@@ -2959,11 +2951,6 @@
 [data-expedition] .gamePicker svg {
   margin-left: auto;
   color: var(--moss);
-  visibility: hidden;
-}
-
-[data-expedition] .gamePicker label:has(:checked) svg {
-  visibility: visible;
 }
 
 [data-expedition] .gamePicker .gameLogo {
@@ -4318,18 +4305,8 @@
   overflow-wrap: anywhere;
 }
 
-[data-expedition] .lineup label input {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  min-height: 0;
-  padding: 0;
-}
-
 [data-expedition] .lineup label svg {
   margin-left: auto;
-  visibility: hidden;
 }
 
 [data-expedition] .lineup label:has(:checked) {
@@ -4339,7 +4316,6 @@
 
 [data-expedition] .lineup label:has(:checked) svg {
   color: var(--moss);
-  visibility: visible;
 }
 
 [data-expedition] .lineup label:has(:disabled) {
@@ -5187,7 +5163,7 @@
 }
 
 [data-expedition] #imageStatus.problem,
-[data-expedition] .zoneIssue {
+[data-expedition] .formError {
   color: var(--rose);
 }
 
@@ -5259,7 +5235,7 @@
   font-size: 14px;
 }
 
-[data-expedition] .newRun .actions .zoneIssue:not(:empty) {
+[data-expedition] .newRun .actions .formError {
   flex-basis: 100%;
   margin: 0;
   text-align: left;
@@ -5279,7 +5255,7 @@
 }
 
 [data-expedition] .newRun .lineup label svg,
-[data-expedition] .mapGrid svg {
+[data-expedition] .mapGrid label>svg {
   display: block;
   position: absolute;
   top: 5px;
@@ -5292,13 +5268,11 @@
   background: var(--moss);
   color: var(--deep);
   stroke-width: 3;
-  visibility: hidden;
 }
 
 [data-expedition] .newRun .lineup label:has(:checked) svg,
-[data-expedition] .mapGrid label:has(:checked) svg {
+[data-expedition] .mapGrid label:has(:checked)>svg {
   color: var(--deep);
-  visibility: visible;
 }
 
 [data-expedition] .newRun fieldset.mapPicker {
@@ -5345,13 +5319,21 @@
   background: color-mix(in srgb,var(--moss) 12%,var(--base));
 }
 
-[data-expedition] .mapGrid input {
+[data-expedition] .choiceCard input {
   position: absolute;
   width: 1px;
   height: 1px;
   min-height: 0;
   padding: 0;
   clip-path: inset(50%);
+}
+
+[data-expedition] .choiceCard>svg {
+  visibility: hidden;
+}
+
+[data-expedition] .choiceCard:has(:checked)>svg {
+  visibility: visible;
 }
 
 [data-expedition] .mapGrid img,
@@ -5447,13 +5429,9 @@
   border-color: var(--moss);
 }
 
-[data-expedition] .zoneIssue {
+[data-expedition] .formError {
   font-size: 14px;
   margin-top: 10px;
-}
-
-[data-expedition] .zoneIssue:empty {
-  display: none;
 }
 
 [data-expedition] .zoneForm .actions {
@@ -5779,14 +5757,22 @@
   overflow-wrap: anywhere;
 }
 
-[data-expedition] .logFilter {
+[data-expedition] .chips {
   display: flex;
   flex-wrap: wrap;
+}
+
+[data-expedition] .logFilter {
   gap: 6px;
   margin-bottom: 16px;
 }
 
-[data-expedition] .logFilter button {
+[data-expedition] .reasons {
+  gap: 8px;
+  margin: 10px 0 22px;
+}
+
+[data-expedition] .chips button {
   min-height: 44px;
   padding: 0 12px;
   gap: 7px;
@@ -5794,7 +5780,7 @@
   border: 1px solid var(--line);
 }
 
-[data-expedition] .logFilter button[aria-pressed=true] {
+[data-expedition] .chips button[aria-pressed=true] {
   border-color: var(--moss);
   background: color-mix(in srgb,var(--moss) 12%,var(--base));
   color: var(--moss);
@@ -6839,26 +6825,6 @@ body:has([data-expedition]) {
   font-weight: 500;
 }
 
-[data-expedition] .reasons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 22px;
-}
-
-[data-expedition] .reasons button {
-  min-height: 40px;
-  padding: 0 13px;
-  font-size: 13.5px;
-  border: 1px solid var(--line);
-}
-
-[data-expedition] .reasons button[aria-pressed=true] {
-  border-color: var(--moss);
-  background: color-mix(in srgb,var(--moss) 12%,var(--base));
-  color: var(--moss);
-}
-
 [data-expedition] .cancelled {
   --state-tone: #ff8a87;
   --state-scene: #3a2022;
@@ -7535,7 +7501,7 @@ body:has([data-expedition]) {
     flex-wrap: wrap;
   }
 
-  [data-expedition] .zoneSpin .pickerActions>.zoneIssue {
+  [data-expedition] .zoneSpin .pickerActions>.formError {
     flex-basis: 100%;
   }
 }

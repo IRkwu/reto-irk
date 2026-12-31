@@ -212,8 +212,7 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
       return (
         <StateNotice
           message={t("dinosPage.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={() => onRetry(map.id)}
+          onRetry={() => onRetry(map.id)}
         />
       );
     }
@@ -295,8 +294,7 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
         {catalogFailed ? (
           <StateNotice
             message={t("dinosPage.loadError")}
-            actionLabel={t("common.retry")}
-            onAction={retryCatalog}
+            onRetry={retryCatalog}
           />
         ) : null}
         {renderDinos()}

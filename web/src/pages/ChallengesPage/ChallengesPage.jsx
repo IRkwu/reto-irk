@@ -233,8 +233,7 @@ export default function ChallengesPage() {
       return (
         <StateNotice
           message={loadError || t("challenges.loadError")}
-          actionLabel={t("common.retry")}
-          onAction={load}
+          onRetry={load}
         />
       );
     }
