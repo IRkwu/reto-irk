@@ -1,0 +1,246 @@
+:root:not([data-style="original"]) [data-expedition][data-expedition] .prefOptions.prefOptions button>span {
+  background: none;
+  color: inherit;
+  transition: none;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames {
+  --t-base: var(--base);
+  --t-soft: var(--soft);
+  --t-ink: var(--ink);
+  --t-dim: var(--dim);
+  --t-line: var(--line);
+  --t-moss: var(--moss);
+  --t-deep: var(--deep);
+  --t-bg: var(--bg);
+  --t-rose: var(--rose);
+  --seal: 6px;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li {
+  --edge: color-mix(in srgb,var(--t-ink) 16%,var(--t-base));
+  overflow: hidden;
+  border: 1.5px solid var(--edge);
+  background: var(--t-soft);
+  color: var(--t-ink);
+  box-shadow: none;
+  padding: 0;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li.caught {
+  --edge: var(--t-moss);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li:not(:has(.tameButton)) {
+  display: flex;
+  flex-direction: column;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tameButton {
+  padding: 0;
+  border-radius: inherit;
+  color: inherit;
+  background: none;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tameButton:hover:not(:disabled) {
+  background: none;
+  color: inherit;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li:has(.tameButton:hover) {
+  --edge: var(--t-moss);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tameButton:focus-visible {
+  background: none;
+  color: inherit;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li:has(.tameButton:focus-visible) {
+  outline: 2px solid var(--t-ink);
+  outline-offset: -4px;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames :is(img,.fallback) {
+  margin: 8px auto -4px;
+  width: calc(100% - 10px);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li>span,
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tameButton>span {
+  width: 100%;
+  margin: auto 0 0;
+  padding: 12px 4px 4px;
+  min-height: calc(2.4em + 16px);
+  align-content: center;
+  clip-path: var(--cutout);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames small {
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--seal);
+  border: 1.5px solid color-mix(in srgb,var(--t-ink) 38%,transparent);
+  background: color-mix(in srgb,var(--t-base) 70%,transparent);
+  color: var(--t-dim);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames small svg {
+  width: 13px;
+  height: 13px;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .waiting small svg {
+  display: none;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .caught small {
+  border-color: transparent;
+  background: var(--t-moss);
+  color: var(--t-deep);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .dropped {
+  --edge: color-mix(in srgb,var(--t-rose) 55%,var(--t-base));
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .dropped small {
+  color: var(--t-rose);
+  border-color: currentColor;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li:not(.caught) {
+  background: var(--t-base);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .caught {
+  background: linear-gradient(color-mix(in srgb,var(--t-moss),#fff 14%),color-mix(in srgb,var(--t-moss),#000 6%));
+  color: var(--t-deep);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .caught>span,
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .caught .tameButton>span {
+  font-weight: 800;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames li:not(.caught)>span,
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] li:not(.caught) .tameButton>span {
+  background: color-mix(in srgb,var(--t-ink) 9%,transparent);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .caught small {
+  background: var(--t-deep);
+  color: var(--t-moss);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .caught img {
+  filter: drop-shadow(0 6px 5px #0007);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .tames .caught>span,
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .caught .tameButton>span {
+  background: var(--t-deep);
+  color: var(--t-moss);
+}
+
+@media (hover:hover) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):hover:not(:disabled) {
+    --edge-line: var(--moss);
+    background-color: color-mix(in srgb,var(--moss) 24%,var(--soft));
+    border-color: var(--moss);
+    color: color-mix(in srgb,var(--moss),var(--ink) 50%);
+  }
+}
+
+@media (hover:hover) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .primary:hover:not(:disabled) {
+    background: color-mix(in srgb,var(--moss),var(--ink) 32%);
+    color: var(--deep);
+  }
+}
+
+@media (hover:hover) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .danger:hover:not(:disabled) {
+    background: color-mix(in srgb,var(--rose),var(--ink) 32%);
+  }
+}
+
+@media (hover:hover) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .prefOptions button[aria-pressed=false]:hover:not(:disabled),
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .chips button[aria-pressed=false]:hover:not(:disabled) {
+    background: color-mix(in srgb,var(--moss) 13%,var(--base));
+    color: var(--ink);
+  }
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):focus-visible {
+  --edge-line: var(--moss);
+  background: color-mix(in srgb,var(--moss) 24%,var(--soft));
+  border-color: var(--moss);
+  color: color-mix(in srgb,var(--moss),var(--ink) 50%);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .profileActions a:not(.edit):is(:hover,:focus-visible) {
+  background: var(--moss);
+  border-color: var(--moss);
+  color: var(--deep);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .profileActions a:not(.edit):focus-visible {
+  background: color-mix(in srgb,var(--moss),var(--ink) 32%);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .primary:focus-visible {
+  background: color-mix(in srgb,var(--moss),var(--ink) 32%);
+  color: var(--deep);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .danger:focus-visible {
+  background: color-mix(in srgb,var(--rose),var(--ink) 32%);
+  color: var(--deep);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)):is(:focus,:focus-within) {
+  --edge-line: var(--moss);
+  border-color: var(--moss);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .secret .square {
+  position: absolute;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .secret .square::after {
+  content: none;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] input:autofill {
+  box-shadow: inset 0 0 0 60px var(--base);
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .skeleton :is(i.avatar,i.thumb,i.gameLogo,i.square) {
+  border: 0;
+  background: var(--bone);
+  box-shadow: none;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .skeleton i.square::after {
+  content: none;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .creature .edit {
+  --edge-line: transparent;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}

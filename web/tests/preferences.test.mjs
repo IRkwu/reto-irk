@@ -9,6 +9,7 @@ import {
   withTone,
 } from "../src/utils/playerBanner.js";
 import { getStoredThemeId } from "../src/utils/themes.js";
+import { getStoredStyleId } from "../src/utils/webStyles.js";
 
 let store;
 
@@ -28,6 +29,14 @@ test("se respeta el tema elegido y, si falta o no existe, se usa Expedición", (
   assert.equal(getStoredThemeId(), "jungle");
   store.set("reto-irk-theme", "desconocido");
   assert.equal(getStoredThemeId(), "expedition");
+});
+
+test("se respeta el estilo elegido y, si falta o no existe, se usa Original", () => {
+  assert.equal(getStoredStyleId(), "original");
+  store.set("reto-irk-style", "tek");
+  assert.equal(getStoredStyleId(), "tek");
+  store.set("reto-irk-style", "desconocido");
+  assert.equal(getStoredStyleId(), "original");
 });
 
 test("sin banner guardado cada jugador recibe uno inicial", () => {

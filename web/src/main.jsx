@@ -9,6 +9,11 @@ import "./styles/app.css";
 import "./styles/expedition.css";
 import "./styles/overlay.css";
 import "./styles/obsConfig.css";
+import "./styles/looks/shared.css";
+import "./styles/looks/tek.css";
+import "./styles/looks/scoreboard.css";
+import "./styles/looks/primitive.css";
+import "./styles/looks/swatch.css";
 
 applyStoredSettings();
 

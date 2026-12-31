@@ -1,0 +1,321 @@
+:root[data-style="tek"] [data-expedition][data-expedition] {
+  --cut: 14px;
+  --hexagon: polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);
+  --edge-line: color-mix(in srgb,var(--moss) 42%,var(--line));
+  --display: "Segoe UI Light","Segoe UI",system-ui,sans-serif;
+  background: linear-gradient(color-mix(in srgb,var(--moss) 5%,transparent) 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,color-mix(in srgb,var(--moss) 5%,transparent) 1px,transparent 1px) 0 0/44px 100%,var(--bg);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] button,
+:root[data-style="tek"] [data-expedition][data-expedition] a,
+:root[data-style="tek"] [data-expedition][data-expedition] .habitats :is(li,a,span,div),
+:root[data-style="tek"] [data-expedition][data-expedition] .thumb,
+:root[data-style="tek"] [data-expedition][data-expedition] .spotList li,
+:root[data-style="tek"] [data-expedition][data-expedition] .obsScreen,
+:root[data-style="tek"] [data-expedition][data-expedition] .obsThumb,
+:root[data-style="tek"] [data-expedition][data-expedition] .obsSample {
+  border-radius: 0;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.runHeading,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.mapDetail,.inlineMaps,.mapRow,.sheet,.dossier,.creature,.loadoutBlank,.obsBlocks,.obsFloat,.soundStage),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot),
+:root[data-style="tek"] [data-expedition][data-expedition] .prefOptions,
+:root[data-style="tek"] [data-expedition][data-expedition] .prefOptions button {
+  --shape: polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  --frame: polygon(evenodd,var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut),var(--cut) 0,calc(var(--cut) + .5px) 1.4px,1.4px calc(var(--cut) + .5px),1.4px calc(100% - 1.4px),calc(100% - var(--cut) - .5px) calc(100% - 1.4px),calc(100% - 1.4px) calc(100% - var(--cut) - .5px),calc(100% - 1.4px) 1.4px,calc(var(--cut) + .5px) 1.4px);
+  border-radius: 0;
+  border-color: transparent;
+  clip-path: var(--shape);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.runHeading,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.creature),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot),
+:root[data-style="tek"] [data-expedition][data-expedition] .prefOptions {
+  position: relative;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot),
+:root[data-style="tek"] [data-expedition][data-expedition] .prefOptions {
+  --cut: 9px;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .prefOptions button {
+  --cut: 6px;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.creature,.mapRow.chosen)::after,
+:root[data-style="tek"] [data-expedition][data-expedition] .runHeading::before,
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button)::after,
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot)::after,
+:root[data-style="tek"] [data-expedition][data-expedition] .prefOptions::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: 4;
+  width: auto;
+  height: auto;
+  border: 0;
+  opacity: 1;
+  background: var(--edge-line);
+  clip-path: var(--frame);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .tames .caught::after,
+:root[data-style="tek"] [data-expedition][data-expedition] .choiceCard:has(:checked)::after {
+  background: var(--moss);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)) {
+  border: 1.4px solid var(--edge-line);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .prefOptions [aria-pressed=true] {
+  background: color-mix(in srgb,var(--moss) 24%,var(--base));
+  box-shadow: none;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] :is(h1,h2,h3,h4) {
+  font-weight: 300;
+  letter-spacing: 0;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .avatar {
+  border-radius: 0;
+  border: 0;
+  clip-path: var(--hexagon);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .meter i {
+  border-radius: 0;
+  transform: skewX(-24deg);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .check input,
+:root[data-style="tek"] [data-expedition][data-expedition] .prefSwitch i,
+:root[data-style="tek"] [data-expedition][data-expedition] .prefSwitch i:before,
+:root[data-style="tek"] [data-expedition][data-expedition] .tamingSplit {
+  border-radius: 0;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .prefSwitch i {
+  transform: skewX(-18deg);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .status:before {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] dialog {
+  border-radius: 0;
+  border: 1px solid var(--edge-line);
+  border-top: 3px solid var(--moss);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] nav a[aria-current]:after {
+  inset-inline: 6px;
+  bottom: 0;
+  height: 4px;
+  clip-path: polygon(0 0,100% 0,calc(100% - 8px) 100%,8px 100%);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] header {
+  border-bottom-color: var(--edge-line);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition] .creature .edit.edit,
+:root[data-style="tek"] [data-expedition][data-expedition] .creature :is(.edit,.square) {
+  position: absolute;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .mapRow.chosen {
+  --edge-line: var(--moss);
+}
+
+@media (min-width:901px) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .creature.chosen {
+    --edge-line: var(--moss);
+  }
+}
+
+@media (max-width:900px) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .grid:has(.inlineMaps) .creature.chosen {
+    --edge-line: var(--moss);
+  }
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .tames {
+  --seal: 0;
+  --cutout: polygon(0 9px,56% 9px,64% 0,100% 0,100% 100%,0 100%);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .tames li {
+  border: 0;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .tames li::after {
+  background: var(--edge);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .tames small {
+  clip-path: polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+  top: 7px;
+  right: 7px;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .tames li:not(.caught) small {
+  clip-path: none;
+}
+
+@media (hover:hover) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):hover:not(:disabled) {
+    border-color: transparent;
+  }
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.pilot,.profileArt,.identity,.lastCatch,.bannerPicker label,.bannerPicker .changeArt),
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .bannerPicker .changeArt:hover:not(:disabled) {
+  --a: 58%;
+  background: linear-gradient(90deg,color-mix(in srgb,var(--haze) 26%,transparent) 1px,transparent 1px) -1px 0/22px 22px,linear-gradient(color-mix(in srgb,var(--haze) 26%,transparent) 1px,transparent 1px) 0 -1px/22px 22px,linear-gradient(115deg,transparent var(--a),color-mix(in srgb,var(--haze) 72%,#fff) var(--a) calc(var(--a) + 1.5px),color-mix(in srgb,var(--haze) 38%,transparent) calc(var(--a) + 1.5px)),linear-gradient(100deg,var(--night) 34%,color-mix(in srgb,var(--haze) 74%,var(--night)));
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .bannerPicker.bannerPicker label {
+  background: linear-gradient(90deg,color-mix(in srgb,var(--haze) 40%,transparent) 1px,transparent 1px) -1px 0/14px 14px,linear-gradient(color-mix(in srgb,var(--haze) 40%,transparent) 1px,transparent 1px) 0 -1px/14px 14px,linear-gradient(100deg,var(--night),color-mix(in srgb,var(--haze) 82%,var(--night)));
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.pilot,.identity,.profileArt,.changeArt)>.companion {
+  left: 62.5%;
+  right: auto;
+  width: 34%;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .lastCatch>.catchArt {
+  left: 62.5%;
+  right: auto;
+  width: 34%;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .spotlight:not(.brief) .lastCatch {
+  --a: 49%;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .spotlight:not(.brief) .lastCatch>.catchArt {
+  left: 56%;
+  width: 40%;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .identity {
+  --a: 49%;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .identity>.companion {
+  left: 56%;
+  width: 40%;
+}
+
+@media (min-width:991px) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .profileArt {
+    --a: 49%;
+  }
+
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .profileArt>.companion {
+    left: 56%;
+    width: 40%;
+  }
+}
+
+@media (max-width:990px) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .profileArt {
+    --a: 55%;
+  }
+
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .profileArt>.companion {
+    left: 64%;
+    width: 33%;
+  }
+}
+
+@media (max-width:480px) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .spotlight .lastCatch.lastCatch {
+    --a: 54%;
+  }
+
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .spotlight .lastCatch.lastCatch>.catchArt {
+    left: 63%;
+    width: 34%;
+  }
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .bannerPicker label {
+  border-width: 0;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .bannerPicker label:has(:checked)::after {
+  background: var(--moss);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .bannerPicker .changeArt {
+  --cut: 14px;
+  clip-path: polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):focus-visible {
+  border-color: transparent;
+}
+
+:root[data-style="tek"] body:has([data-expedition]) .notification-toast {
+  border-radius: 0;
+  clip-path: polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .urlrow .preview.jugadores {
+  border-radius: 0;
+  clip-path: var(--hexagon);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .mapRow .thumb {
+  clip-path: polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .mapDetail .sheet {
+  clip-path: none;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.pilot,.profileArt,.identity,.lastCatch,.bannerPicker label,.bannerPicker .changeArt) {
+  background-origin: border-box;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)) {
+  --corners: linear-gradient(135deg,var(--edge-line) calc(var(--cut)*.707 + 1.4px),transparent calc(var(--cut)*.707 + 1.9px)) border-box,linear-gradient(315deg,var(--edge-line) calc(var(--cut)*.707 + 1.4px),transparent calc(var(--cut)*.707 + 1.9px)) border-box;
+  background: var(--corners),var(--bg);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)):is(:focus,:focus-within) {
+  background: var(--corners),var(--soft);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .spot {
+  --edge-line: color-mix(in srgb,var(--ink) 16%,var(--soft));
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .zoneSpin .spot {
+  --edge-line: transparent;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .spot:is(:hover,.near):not(:disabled) {
+  --edge-line: color-mix(in srgb,var(--ink) 42%,var(--soft));
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .spot:disabled {
+  --edge-line: var(--line);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .spot.spot:is([aria-pressed=true],.lit,:focus-visible) {
+  --edge-line: var(--moss);
+}

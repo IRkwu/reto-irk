@@ -1,0 +1,26 @@
+[data-expedition] .styleSwatch {
+  flex: none;
+  width: 42px;
+  height: 26px;
+  border: 2px solid var(--moss);
+  border-radius: 7px;
+  background: color-mix(in srgb,var(--moss) 22%,var(--base));
+}
+
+[data-expedition] .styleSwatch[data-look="tek"] {
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(115deg,color-mix(in srgb,var(--moss) 30%,var(--base)) 56%,var(--moss) 56%);
+  clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+
+[data-expedition] .styleSwatch[data-look="scoreboard"] {
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(105deg,color-mix(in srgb,var(--moss) 30%,var(--base)) 48%,var(--moss) 48% 82%,color-mix(in srgb,var(--moss) 60%,var(--ink)) 82%);
+}
+
+[data-expedition] .styleSwatch[data-look="primitive"] {
+  border-style: dashed;
+  border-radius: 14px 7px 15px 6px / 7px 14px 6px 13px;
+}

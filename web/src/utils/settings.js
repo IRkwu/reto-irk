@@ -10,12 +10,20 @@ import {
   THEME_STORAGE_KEY,
   themePresets,
 } from "./themes";
+import {
+  DEFAULT_STYLE_ID,
+  getStoredStyleId,
+  getWebStyle,
+  STYLE_STORAGE_KEY,
+  webStyles,
+} from "./webStyles";
 
 export {
   MODE_STORAGE_KEY,
   modeOptions,
   THEME_STORAGE_KEY,
   themePresets,
+  webStyles,
 };
 
 export const DENSITY_STORAGE_KEY = "reto-irk-density";
@@ -38,6 +46,7 @@ export const buttonLabelOptions = [
 ];
 
 export const defaultSettings = {
+  styleId: DEFAULT_STYLE_ID,
   themeId: DEFAULT_THEME_ID,
   modeId: "system",
   density: "comfortable",
@@ -134,6 +143,7 @@ function getStoredDensity() {
 
 export function getStoredSettings() {
   return {
+    styleId: getStoredStyleId(),
     themeId: getTheme(getStoredThemeId()).id,
     modeId: getMode(getStoredModeId()).id,
     density: getStoredDensity(),
@@ -151,6 +161,7 @@ export function applySettings(settings) {
   const root = document.documentElement;
 
   applyThemeSettings(nextSettings.themeId, nextSettings.modeId);
+  root.dataset.style = getWebStyle(nextSettings.styleId).id;
   root.dataset.density = nextSettings.density;
   root.dataset.buttonLabels = nextSettings.buttonLabels;
   root.dataset.rememberPageFilters = String(nextSettings.rememberPageFilters);
@@ -171,6 +182,7 @@ export function applySettings(settings) {
 export function saveSettings(settings) {
   const nextSettings = applySettings(settings);
 
+  writeStoredValue(STYLE_STORAGE_KEY, nextSettings.styleId);
   writeStoredValue(THEME_STORAGE_KEY, nextSettings.themeId);
   writeStoredValue(MODE_STORAGE_KEY, nextSettings.modeId);
   writeStoredValue(DENSITY_STORAGE_KEY, nextSettings.density);

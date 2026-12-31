@@ -57,6 +57,7 @@ export const dictionaries = {
     settings: {
       title: "Ajustes",
       appearanceTitle: "Apariencia",
+      style: "Estilo",
       theme: "Tema",
       mode: "Modo",
       interfaceTitle: "Interfaz",
@@ -77,6 +78,12 @@ export const dictionaries = {
         light: "Claro",
         dark: "Oscuro",
         system: "Sistema",
+      },
+      styles: {
+        original: "Original",
+        tek: "Tek",
+        scoreboard: "Marcador",
+        primitive: "Primitivo",
       },
       themes: {
         expedition: "Expedición",
@@ -811,6 +818,7 @@ export const dictionaries = {
     settings: {
       title: "Settings",
       appearanceTitle: "Appearance",
+      style: "Style",
       theme: "Theme",
       mode: "Mode",
       interfaceTitle: "Interface",
@@ -831,6 +839,12 @@ export const dictionaries = {
         light: "Light",
         dark: "Dark",
         system: "System",
+      },
+      styles: {
+        original: "Original",
+        tek: "Tek",
+        scoreboard: "Scoreboard",
+        primitive: "Primitive",
       },
       themes: {
         expedition: "Expedition",

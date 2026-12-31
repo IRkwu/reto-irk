@@ -10,6 +10,7 @@ import {
   resetStoredSettings,
   themePresets,
   updateStoredSettings,
+  webStyles,
 } from "../../utils/settings";
 import { useNotifications } from "../Notifications";
 import ChooserField from "./ChooserField.jsx";
@@ -17,6 +18,7 @@ import Dialog from "./Dialog.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import IconButton from "./IconButton.jsx";
 import OptionGroup from "./OptionGroup.jsx";
+import StyleSwatch from "./StyleSwatch.jsx";
 import Switch from "./Switch.jsx";
 import ThemeSwatch from "./ThemeSwatch.jsx";
 
@@ -66,6 +68,22 @@ export default function SettingsDialog() {
         <div className="preferences" lang={language}>
           <section>
             <h3>{t("settings.appearanceTitle")}</h3>
+            <div className="prefRow">
+              <span>{t("settings.style")}</span>
+              <ChooserField
+                label={t("settings.style")}
+                items={webStyles}
+                selectedId={settings.styleId}
+                nameOf={(style) => t(`settings.styles.${style.id}`)}
+                renderItem={(style) => (
+                  <>
+                    <StyleSwatch look={style.id} />
+                    <span>{t(`settings.styles.${style.id}`)}</span>
+                  </>
+                )}
+                onChange={(value) => updateSetting("styleId", value)}
+              />
+            </div>
             <div className="prefRow">
               <span>{t("settings.theme")}</span>
               <ChooserField
