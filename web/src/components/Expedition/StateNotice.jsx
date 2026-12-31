@@ -1,3 +1,5 @@
+import Button from "./Button.jsx";
+
 export default function StateNotice({ message, actionLabel, onAction }) {
   return (
     <p className="empty" role="alert">
@@ -5,9 +7,9 @@ export default function StateNotice({ message, actionLabel, onAction }) {
       {onAction ? (
         <>
           {" "}
-          <button type="button" onClick={onAction}>
+          <Button onClick={onAction}>
             {actionLabel}
-          </button>
+          </Button>
         </>
       ) : null}
     </p>

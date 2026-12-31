@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Dialog from "../../components/Expedition/Dialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import IconButton from "../../components/Expedition/IconButton.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import Stepper from "../../components/Expedition/Stepper.jsx";
 import { useI18n } from "../../i18n";
@@ -112,9 +113,7 @@ export default function SoundsDialog({ own, onChange, onClose }) {
         <h2>{t("obsConfig.soundsTitle")}</h2>
         <ExpeditionIcon name="sound" size={20} />
         <Stepper label={t("obsConfig.volume")} value={percent(own.volume)} onStep={stepVolume} />
-        <button type="button" className="square" aria-label={t("common.close")} onClick={onClose}>
-          <ExpeditionIcon name="close" />
-        </button>
+        <IconButton icon="close" label={t("common.close")} onClick={onClose} />
       </div>
       <OptionGroup
         label={t("obsConfig.soundsTitle")}

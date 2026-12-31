@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import CatalogBlank from "../../components/Expedition/CatalogBlank.jsx";
 import DinoName from "../../components/Expedition/DinoName.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
@@ -297,9 +298,9 @@ export default function DinosPage() {
           title={t("dinosPage.blank.title")}
           text={t("dinosPage.blank.text")}
         >
-          <button type="button" className="primary" onClick={() => editDino(null)}>
+          <Button variant="primary" onClick={() => editDino(null)}>
             <ExpeditionIcon name="plus" /> {t("dinosPage.newDino")}
-          </button>
+          </Button>
         </BlankScene>
       );
     }

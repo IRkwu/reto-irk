@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AssetImage from "../../components/AssetImage/AssetImage.jsx";
 import Brand from "../../components/Expedition/Brand.jsx";
-import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import Button from "../../components/Expedition/Button.jsx";
+import IconButton from "../../components/Expedition/IconButton.jsx";
 import { useAuth } from "../../hooks/useAuth";
 import { useReturnTarget } from "../../hooks/useReturnTarget";
 import { useI18n } from "../../i18n";
@@ -83,23 +84,19 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 onChange={changeField}
               />
-              <button
-                type="button"
-                className="square"
+              <IconButton
+                icon={isPasswordVisible ? "eyeOff" : "eye"}
+                label={revealLabel}
                 aria-pressed={isPasswordVisible}
-                aria-label={revealLabel}
-                title={revealLabel}
                 onClick={() => setPasswordVisible((visible) => !visible)}
-              >
-                <ExpeditionIcon name={isPasswordVisible ? "eyeOff" : "eye"} />
-              </button>
+              />
             </div>
             <p className="loginIssue" role="alert">
               {error}
             </p>
-            <button type="submit" className="primary" disabled={busy}>
+            <Button type="submit" variant="primary" disabled={busy}>
               {t(busy ? "login.submitting" : "login.submit")}
-            </button>
+            </Button>
           </form>
         </div>
       </section>

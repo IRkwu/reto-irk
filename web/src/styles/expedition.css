@@ -1333,7 +1333,7 @@
   background: var(--base);
 }
 
-[data-expedition] .pickButton:hover {
+[data-expedition] .pickButton:hover:not(:disabled) {
   border-color: var(--moss);
 }
 
@@ -1523,13 +1523,6 @@
 [data-expedition] .pickerActions .primary,
 [data-expedition] .faunaTools .primary {
   white-space: nowrap;
-}
-
-[data-expedition] .pickerActions .primary:disabled,
-[data-expedition] .faunaTools .primary:disabled,
-[data-expedition] .filterActions .primary:disabled {
-  background: var(--soft);
-  color: var(--dim);
 }
 
 [data-expedition] .galleryMenu .pickerHead h2 {
@@ -3520,14 +3513,19 @@
   height: 76px;
 }
 
-[data-expedition] .removeConfirm {
+[data-expedition] .danger {
   background: var(--rose);
   color: var(--bg);
 }
 
-[data-expedition] .removeConfirm:hover:not(:disabled) {
+[data-expedition] .danger:hover:not(:disabled) {
   background: #ffaaa7;
   color: var(--bg);
+}
+
+[data-expedition] .dangerQuiet,
+[data-expedition] .dangerQuiet:hover:not(:disabled) {
+  color: var(--rose);
 }
 
 [data-expedition] .faunaGrid {
@@ -3858,10 +3856,6 @@
   font-size: 21px;
 }
 
-[data-expedition] .runTop .cancelRun {
-  color: var(--rose);
-}
-
 [data-expedition] .runHeading {
   display: flex;
   position: relative;
@@ -3977,10 +3971,6 @@
 [data-expedition] .livesBox button svg {
   width: 24px;
   height: 24px;
-}
-
-[data-expedition] .livesBox button:disabled {
-  opacity: .45;
 }
 
 [data-expedition] [data-life="1"] svg {
@@ -4200,14 +4190,20 @@
   gap: 7px;
 }
 
-[data-expedition] .slot button:first-child {
+[data-expedition] .slot .pickButton {
   background: var(--bg);
   border: 1px solid var(--line);
   flex: 1;
+  gap: 8px;
+  min-height: 44px;
   justify-content: start;
   text-align: left;
   padding: 6px 11px;
   font-weight: 500;
+}
+
+[data-expedition] .slot .pickButton>svg:first-child {
+  color: inherit;
 }
 
 [data-expedition] .slot button span {
@@ -4223,15 +4219,6 @@
 [data-expedition] .slot .square svg {
   height: 21px;
   width: 21px;
-}
-
-[data-expedition] .slot button:disabled,
-[data-expedition] .runTop button:disabled,
-[data-expedition] .spinPanel button:disabled,
-[data-expedition] .newRun button:disabled,
-[data-expedition] .cancelForm .actions button:disabled {
-  background: var(--soft);
-  color: var(--dim);
 }
 
 [data-expedition] .loadoutBlank {
@@ -4794,7 +4781,7 @@
     display: none;
   }
 
-  [data-expedition] .runTop:has(.cancelRun,.primary) .actions {
+  [data-expedition] .runTop:has(.dangerQuiet,.primary) .actions {
     width: 100%;
     justify-content: space-between;
   }
@@ -5475,9 +5462,8 @@
   margin-top: 14px;
 }
 
-[data-expedition] .zoneForm .actions .dropZone {
+[data-expedition] .zoneForm .actions .dangerQuiet {
   margin-right: auto;
-  color: var(--rose);
   padding-inline: 8px;
 }
 
@@ -6013,10 +5999,6 @@
 [data-expedition] .loginForm .primary {
   min-height: 50px;
   font-size: 16px;
-}
-
-[data-expedition] .loginForm .primary:disabled {
-  opacity: .72;
 }
 
 [data-expedition] .gate {
@@ -6795,7 +6777,7 @@ body:has([data-expedition]) {
   color: var(--dim);
 }
 
-[data-expedition] .editor .entityActions .remove {
+[data-expedition] .editor .entityActions .dangerQuiet {
   color: var(--rose);
 }
 
@@ -6807,10 +6789,6 @@ body:has([data-expedition]) {
   [data-expedition] .editor .entityActions {
     width: 100%;
   }
-}
-
-[data-expedition] .editor .entityActions button[aria-describedby]:disabled {
-  opacity: .45;
 }
 
 [data-expedition] .editor .entityActions small {
@@ -7471,11 +7449,6 @@ body:has([data-expedition]) {
 
 [data-expedition] .zonePick [data-spin] {
   white-space: nowrap;
-}
-
-[data-expedition] .zonePick [data-spin]:disabled {
-  background: var(--soft);
-  color: var(--dim);
 }
 
 @media (max-width:860px) {
@@ -8566,4 +8539,14 @@ body:has([data-expedition]) {
   [data-expedition] :is(.skeleton i,.bone,.slab) {
     animation: none;
   }
+}
+
+[data-expedition] :is(.primary,.outline,.danger,.pickButton):disabled {
+  background: var(--soft);
+  color: var(--dim);
+}
+
+[data-expedition] :is(.quiet,.dangerQuiet,.square):disabled,
+[data-expedition] .prefOptions button:disabled {
+  opacity: .45;
 }

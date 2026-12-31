@@ -1,7 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useI18n } from "../../i18n";
 import AssetImage from "../AssetImage/AssetImage.jsx";
 import Blank from "./Blank.jsx";
+import Button from "./Button.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 
 const ON_MAP = "M742 214C700 176 640 196 624 248S664 336 610 372 520 372 470 424";
@@ -29,13 +30,13 @@ export default function NotFoundNotice({ title, text, to, icon, linkLabel }) {
 
   return (
     <Blank className="offTrail" heading="h1" title={title} text={text} art={<OffMap />}>
-      <Link to={to} className="primary">
+      <Button variant="primary" to={to}>
         <ExpeditionIcon name={icon} /> {linkLabel}
-      </Link>
+      </Button>
       {window.history.length > 1 ? (
-        <button type="button" className="outline" onClick={() => navigate(-1)}>
+        <Button variant="outline" onClick={() => navigate(-1)}>
           <ExpeditionIcon name="back" /> {t("notFound.back")}
-        </button>
+        </Button>
       ) : null}
     </Blank>
   );

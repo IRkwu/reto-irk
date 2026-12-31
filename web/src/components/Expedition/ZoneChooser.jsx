@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useI18n } from "../../i18n";
 import { buildSpots } from "../../utils/spawnSpots.js";
 import { ownersOf } from "../../utils/zones.js";
+import Button from "./Button.jsx";
 import Dialog from "./Dialog.jsx";
 import SpawnMap from "./SpawnMap.jsx";
 import SpotList from "./SpotList.jsx";
@@ -53,18 +54,17 @@ export default function ZoneChooser({
         footer={
           <>
             {current ? (
-              <button type="button" onClick={() => onChoose(null)}>
+              <Button onClick={() => onChoose(null)}>
                 {t("zones.remove")}
-              </button>
+              </Button>
             ) : null}
-            <button
-              type="button"
-              className="primary"
+            <Button
+              variant="primary"
               disabled={!spot || draftId === currentId}
               onClick={() => onChoose(draftId)}
             >
               {t("roulette.assignZone")}
-            </button>
+            </Button>
           </>
         }
         onClose={onClose}

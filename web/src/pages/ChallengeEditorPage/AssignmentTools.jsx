@@ -1,4 +1,6 @@
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import IconButton from "../../components/Expedition/IconButton.jsx";
+import PickButton from "../../components/Expedition/PickButton.jsx";
 import { useI18n } from "../../i18n";
 import { MAX_DINOS_PER_PLAYER } from "../../utils/records.js";
 
@@ -34,28 +36,18 @@ export default function AssignmentTools({
       <div>
         <b>{t("editor.spawnZone")}</b>
         <div className="slot">
-          <button
-            type="button"
-            aria-label={t("editor.zoneOf", names)}
-            aria-haspopup="dialog"
-            disabled={zoneBusy}
-            onClick={onChooseZone}
-          >
+          <PickButton aria-label={t("editor.zoneOf", names)} disabled={zoneBusy} onClick={onChooseZone}>
             <ExpeditionIcon name="pin" />
             <span>{zone ? zone.name : t("editor.chooseZone")}</span>
-            <ExpeditionIcon name="down" />
-          </button>
-          <button
-            type="button"
-            className="square"
+          </PickButton>
+          <IconButton
+            icon="dice"
             title={t("roulette.zoneTitle")}
-            aria-label={t("editor.zoneRouletteOf", names)}
+            label={t("editor.zoneRouletteOf", names)}
             disabled={!hasFreeZones || zoneBusy || zoneRolling}
             aria-busy={zoneRolling}
             onClick={onRollZone}
-          >
-            <ExpeditionIcon name="dice" />
-          </button>
+          />
         </div>
       </div>
       <div>
@@ -66,27 +58,18 @@ export default function AssignmentTools({
           </span>
         </b>
         <div className="slot">
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            disabled={!canAdd || dinoBusy}
-            onClick={onAssignDinos}
-          >
+          <PickButton disabled={!canAdd || dinoBusy} onClick={onAssignDinos}>
             <ExpeditionIcon name="plus" />
             <span>{assignLabel()}</span>
-            <ExpeditionIcon name="down" />
-          </button>
-          <button
-            type="button"
-            className="square"
+          </PickButton>
+          <IconButton
+            icon="dice"
             title={t("roulette.dinoTitle")}
-            aria-label={t("editor.dinoRouletteOf", names)}
+            label={t("editor.dinoRouletteOf", names)}
             disabled={!canAdd || dinoBusy || dinoRolling}
             aria-busy={dinoRolling}
             onClick={onRollDino}
-          >
-            <ExpeditionIcon name="dice" />
-          </button>
+          />
         </div>
       </div>
     </div>

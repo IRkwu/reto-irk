@@ -3,6 +3,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useI18n } from "../../i18n";
 import Brand from "./Brand.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import IconButton from "./IconButton.jsx";
 import SettingsDialog from "./SettingsDialog.jsx";
 
 const SECTIONS = [
@@ -39,15 +40,7 @@ export default function ExpeditionLayout({ fullHeight = false, mainClass = "wrap
           </nav>
           <div className="tools">
             <SettingsDialog />
-            <button
-              type="button"
-              className="square"
-              title={t("nav.logout")}
-              aria-label={t("nav.logout")}
-              onClick={logout}
-            >
-              <ExpeditionIcon name="logout" />
-            </button>
+            <IconButton icon="logout" label={t("nav.logout")} onClick={logout} />
           </div>
         </div>
       </header>

@@ -1,5 +1,6 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useI18n } from "../../i18n";
@@ -43,9 +44,9 @@ export default function ObsConfigPage() {
         title={t("obsConfig.blank.title")}
         text={t("obsConfig.blank.text")}
       >
-        <Link to="/players" className="primary">
+        <Button variant="primary" to="/players">
           {t("obsConfig.addPlayers")}
-        </Link>
+        </Button>
       </BlankScene>
     );
   }

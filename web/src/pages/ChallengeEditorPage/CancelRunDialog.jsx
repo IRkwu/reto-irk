@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Button from "../../components/Expedition/Button.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
 import { useI18n } from "../../i18n";
@@ -65,12 +66,12 @@ export default function CancelRunDialog({ challenge, onCancelled, onClose }) {
           </p>
         ) : null}
         <div className="actions">
-          <button type="button" disabled={saving} onClick={onClose}>
+          <Button disabled={saving} onClick={onClose}>
             {t("cancelRun.keepPlaying")}
-          </button>
-          <button type="submit" className="removeConfirm" disabled={saving}>
+          </Button>
+          <Button type="submit" variant="danger" disabled={saving}>
             {t("editor.cancelRun")}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

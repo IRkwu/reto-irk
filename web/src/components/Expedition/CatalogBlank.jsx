@@ -3,6 +3,7 @@ import { countLabel } from "../../utils/countLabel.js";
 import { getGameLabel, WIDEST_GAME } from "../../utils/gameLabels";
 import { matchesText, shorten } from "../../utils/listing.js";
 import BlankScene from "./BlankScene.jsx";
+import Button from "./Button.jsx";
 import ClearSearchButton from "./ClearSearchButton.jsx";
 import CreateNamedButton from "./CreateNamedButton.jsx";
 
@@ -34,9 +35,9 @@ export default function CatalogBlank({
           query ? "catalogBlank.manyMatches" : "catalogBlank.manyItems"
         )}
       >
-        <button type="button" className="primary" onClick={onShowWidest}>
+        <Button variant="primary" onClick={onShowWidest}>
           {t("catalogBlank.showWidest", names)}
-        </button>
+        </Button>
         {query ? <ClearSearchButton onClick={onClearSearch} /> : null}
       </BlankScene>
     );

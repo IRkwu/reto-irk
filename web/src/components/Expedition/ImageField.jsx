@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import Avatar from "./Avatar.jsx";
+import Button from "./Button.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import Skeleton, { Bone } from "./Skeleton.jsx";
 
@@ -86,9 +87,9 @@ export default function ImageField({ kind, value, onChange, player }) {
           aria-describedby="imageStatus"
           onChange={changeUrl}
         />
-        <button type="button" className="outline" onClick={testUrl}>
+        <Button variant="outline" onClick={testUrl}>
           {t("imageField.test")}
-        </button>
+        </Button>
       </div>
       <small
         id="imageStatus"

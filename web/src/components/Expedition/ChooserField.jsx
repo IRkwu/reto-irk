@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import ChooserDialog from "./ChooserDialog.jsx";
-import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import PickButton from "./PickButton.jsx";
 
 export default function ChooserField({
   id,
@@ -27,19 +27,15 @@ export default function ChooserField({
 
   return (
     <>
-      <button
+      <PickButton
         ref={buttonRef}
         id={id}
-        type="button"
-        className="pickButton"
-        aria-haspopup="dialog"
         aria-label={`${label}: ${nameOf(selected)}`}
         disabled={disabled}
         onClick={() => setAnchor(buttonRef.current)}
       >
         {renderValue(selected)}
-        <ExpeditionIcon name="down" />
-      </button>
+      </PickButton>
       {anchor ? (
         <ChooserDialog
           open

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import Avatar from "../../components/Expedition/Avatar.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import Note from "../../components/Expedition/Note.jsx";
@@ -81,9 +82,9 @@ function HistoryContent({ events, participants, dinosById }) {
           <Note icon="history" title={t("activity.empty")} text={t("activity.emptyHint")} />
         ) : (
           <Note icon="history" title={t("activity.noFiltered")}>
-            <button type="button" onClick={() => show("all")}>
+            <Button onClick={() => show("all")}>
               {t("activity.showAll")}
-            </button>
+            </Button>
           </Note>
         )}
       </div>

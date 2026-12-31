@@ -1,3 +1,4 @@
+import Button from "./Button.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import SearchField from "./SearchField.jsx";
 
@@ -23,9 +24,8 @@ export default function Toolbar({
             value={search}
             onChange={onSearch}
           />
-          <button
-            type="button"
-            className="primary"
+          <Button
+            variant="primary"
             title={createLabel}
             aria-label={createLabel}
             disabled={createDisabled}
@@ -33,7 +33,7 @@ export default function Toolbar({
           >
             <ExpeditionIcon name="plus" />
             <span>{createLabel}</span>
-          </button>
+          </Button>
         </div>
       </div>
     </>

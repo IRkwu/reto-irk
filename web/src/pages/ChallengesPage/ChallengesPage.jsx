@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ChooserField from "../../components/Expedition/ChooserField.jsx";
 import ClearSearchButton from "../../components/Expedition/ClearSearchButton.jsx";
 import CreateNamedButton from "../../components/Expedition/CreateNamedButton.jsx";
@@ -186,9 +187,9 @@ export default function ChallengesPage() {
           title={t(`challenges.blank.status.${filter}`)}
           text={t(`challenges.blank.statusHint.${filter}`)}
         >
-          <button type="button" className="outline" onClick={() => setStatusFilter("all")}>
+          <Button variant="outline" onClick={() => setStatusFilter("all")}>
             {t("challenges.blank.showAll")}
-          </button>
+          </Button>
         </BlankScene>
       );
     }
@@ -206,9 +207,9 @@ export default function ChallengesPage() {
             "challenges.blank.elsewhereMany"
           )}
         >
-          <button type="button" className="primary" onClick={() => setStatusFilter("all")}>
+          <Button variant="primary" onClick={() => setStatusFilter("all")}>
             {t("common.searchAll")}
-          </button>
+          </Button>
           {clearSearch}
         </BlankScene>
       );
@@ -249,9 +250,9 @@ export default function ChallengesPage() {
           title={t("challenges.blank.title")}
           text={t("challenges.blank.text")}
         >
-          <button type="button" className="primary" onClick={() => setNewRun({ name: "" })}>
+          <Button variant="primary" onClick={() => setNewRun({ name: "" })}>
             <ExpeditionIcon name="plus" /> {t("challenges.newChallenge")}
-          </button>
+          </Button>
         </BlankScene>
       );
     }

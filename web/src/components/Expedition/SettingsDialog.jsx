@@ -15,6 +15,7 @@ import { useNotifications } from "../Notifications";
 import ChooserField from "./ChooserField.jsx";
 import Dialog from "./Dialog.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import IconButton from "./IconButton.jsx";
 import OptionGroup from "./OptionGroup.jsx";
 import Switch from "./Switch.jsx";
 import ThemeSwatch from "./ThemeSwatch.jsx";
@@ -54,28 +55,12 @@ export default function SettingsDialog() {
 
   return (
     <>
-      <button
-        type="button"
-        className="square"
-        title={t("settings.title")}
-        aria-label={t("settings.title")}
+      <IconButton
+        icon="settings"
+        size={21}
+        label={t("settings.title")}
         onClick={() => setOpen(true)}
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          width="21"
-          height="21"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        >
-          <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
-          <circle cx="9.5" cy="7" r="2.5" />
-          <circle cx="14.5" cy="17" r="2.5" />
-        </svg>
-      </button>
+      />
 
       <Dialog open={open} dismissible title={t("settings.title")} onClose={() => setOpen(false)}>
         <div className="preferences" lang={language}>

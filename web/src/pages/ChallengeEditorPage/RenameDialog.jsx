@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Button from "../../components/Expedition/Button.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
 import { useI18n } from "../../i18n";
 
@@ -47,12 +48,12 @@ export default function RenameDialog({ name, onSave, onClose }) {
           </p>
         ) : null}
         <div className="actions">
-          <button type="button" disabled={saving} onClick={onClose}>
+          <Button disabled={saving} onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button type="submit" className="primary" disabled={saving}>
+          </Button>
+          <Button type="submit" variant="primary" disabled={saving}>
             {t("common.save")}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

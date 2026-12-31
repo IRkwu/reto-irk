@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { useI18n } from "../../i18n";
 import { hideKeyboard, restoreFocus } from "../../utils/focus.js";
-import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import IconButton from "./IconButton.jsx";
 
 function isOutside(event) {
   const box = event.currentTarget.getBoundingClientRect();
@@ -88,15 +88,7 @@ export default function Dialog({
       {bare ? null : (
         <div className="dialogHead">
           <h2 id={titleId}>{title}</h2>
-          <button
-            type="button"
-            className="square"
-            disabled={busy}
-            aria-label={t("common.close")}
-            onClick={onClose}
-          >
-            <ExpeditionIcon name="close" />
-          </button>
+          <IconButton icon="close" label={t("common.close")} disabled={busy} onClick={onClose} />
         </div>
       )}
       {children}

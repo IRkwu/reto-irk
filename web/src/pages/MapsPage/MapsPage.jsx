@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import CatalogBlank from "../../components/Expedition/CatalogBlank.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
@@ -306,9 +307,9 @@ export default function MapsPage() {
           title={t("mapsPage.blank.title")}
           text={t("mapsPage.blank.text")}
         >
-          <button type="button" className="primary" onClick={() => setForm({ map: null })}>
+          <Button variant="primary" onClick={() => setForm({ map: null })}>
             <ExpeditionIcon name="plus" /> {t("mapsPage.newMap")}
-          </button>
+          </Button>
         </BlankScene>
       );
     }

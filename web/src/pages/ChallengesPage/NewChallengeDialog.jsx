@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Avatar from "../../components/Expedition/Avatar.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import Dialog from "../../components/Expedition/Dialog.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import GameChoice from "../../components/Expedition/GameChoice.jsx";
@@ -266,13 +267,13 @@ function NewRunDialog({ maps, defaultName, onClose }) {
               {error}
             </p>
           ) : null}
-          <button type="button" disabled={creating} onClick={onClose}>
+          <Button disabled={creating} onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button type="submit" className="primary" disabled={!canSubmit}>
+          </Button>
+          <Button type="submit" variant="primary" disabled={!canSubmit}>
             {creating ? t("challenges.modal.creating") : t("challenges.modal.submit")}{" "}
             <ExpeditionIcon name="go" />
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

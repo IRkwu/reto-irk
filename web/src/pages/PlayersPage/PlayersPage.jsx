@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import BlankScene from "../../components/Expedition/BlankScene.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ChallengeChoice from "../../components/Expedition/ChallengeChoice.jsx";
 import ClearSearchButton from "../../components/Expedition/ClearSearchButton.jsx";
 import CreateNamedButton from "../../components/Expedition/CreateNamedButton.jsx";
@@ -170,9 +171,9 @@ export default function PlayersPage() {
           title={t("playersPage.blank.emptyRun")}
           text={t("playersPage.blank.emptyRunHint")}
         >
-          <button type="button" className="outline" onClick={() => showChallenge(null)}>
+          <Button variant="outline" onClick={() => showChallenge(null)}>
             {t("playersPage.blank.showAll")}
-          </button>
+          </Button>
         </BlankScene>
       );
     }
@@ -190,9 +191,9 @@ export default function PlayersPage() {
             "playersPage.blank.elsewhereMany"
           )}
         >
-          <button type="button" className="primary" onClick={() => showChallenge(null)}>
+          <Button variant="primary" onClick={() => showChallenge(null)}>
             {t("common.searchAll")}
-          </button>
+          </Button>
           {clearSearch}
         </BlankScene>
       );
@@ -233,9 +234,9 @@ export default function PlayersPage() {
           title={t("playersPage.blank.title")}
           text={t("playersPage.blank.text")}
         >
-          <button type="button" className="primary" onClick={() => setForm({ player: null })}>
+          <Button variant="primary" onClick={() => setForm({ player: null })}>
             <ExpeditionIcon name="plus" /> {t("playersPage.newPlayer")}
-          </button>
+          </Button>
         </BlankScene>
       );
     }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
+import BackButton from "../../components/Expedition/BackButton.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
@@ -255,9 +257,7 @@ export default function ChallengePlayPage() {
   return (
     <ExpeditionLayout>
       <div className="runTop">
-        <Link className="return" to="/">
-          <ExpeditionIcon name="back" /> {t("nav.challenges")}
-        </Link>
+        <BackButton to="/">{t("nav.challenges")}</BackButton>
         <div className="actions">
           {active ? (
             <>
@@ -269,9 +269,9 @@ export default function ChallengePlayPage() {
             </>
           ) : null}
           {reopenable ? (
-            <button type="button" className="outline" onClick={openReopening}>
+            <Button variant="outline" onClick={openReopening}>
               <ExpeditionIcon name="reset" /> {t("play.reopen")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
@@ -300,14 +300,14 @@ export default function ChallengePlayPage() {
               value={filter}
               onChange={setFilter}
             />
-            <button
-              type="button"
-              className="outline historyButton"
+            <Button
+              variant="outline"
+              className="historyButton"
               disabled={!activity.events}
               onClick={() => setHistoryOpen(true)}
             >
               <ExpeditionIcon name="history" /> {t("activity.history")}
-            </button>
+            </Button>
           </div>
           <Squad
             participants={record.participants}

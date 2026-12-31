@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Avatar from "../../components/Expedition/Avatar.jsx";
 import BannerArt from "../../components/Expedition/BannerArt.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ChallengeChoice from "../../components/Expedition/ChallengeChoice.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
@@ -178,9 +179,9 @@ function PlayerProfile({ playerId }) {
         title={t("profile.noRounds")}
         text={t("profile.noRoundsHint", { name: player.name })}
       >
-        <Link to="/" className="primary">
+        <Button variant="primary" to="/">
           {t("notFound.goToChallenges")}
-        </Link>
+        </Button>
       </HistoryBlank>
     );
   }
@@ -224,9 +225,9 @@ function PlayerProfile({ playerId }) {
           </>
         }
       >
-        <button type="button" className="outline" onClick={showAllDinos}>
+        <Button variant="outline" onClick={showAllDinos}>
           {t("profile.showAllDinos")}
-        </button>
+        </Button>
       </HistoryBlank>
     );
   }

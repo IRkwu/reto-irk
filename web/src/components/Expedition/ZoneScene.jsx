@@ -3,6 +3,7 @@ import { GAME_LABELS } from "../../utils/gameLabels";
 import Avatar from "./Avatar.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import GameLogo from "./GameLogo.jsx";
+import IconButton from "./IconButton.jsx";
 import LevelMark from "./LevelMark.jsx";
 
 export default function ZoneScene({
@@ -33,15 +34,7 @@ export default function ZoneScene({
           <GameLogo game={game} />
           {GAME_LABELS[game]}
         </small>
-        <button
-          type="button"
-          className="square"
-          aria-label={t("common.close")}
-          disabled={busy}
-          onClick={onClose}
-        >
-          <ExpeditionIcon name="close" />
-        </button>
+        <IconButton icon="close" label={t("common.close")} disabled={busy} onClick={onClose} />
       </div>
       <div className={`spotBody ${phase}`.trim()}>
         {picture}

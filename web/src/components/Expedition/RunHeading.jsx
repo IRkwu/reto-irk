@@ -3,6 +3,7 @@ import { getGameLabel } from "../../utils/gameLabels";
 import { latestTame, progressOf, statusOf } from "../../utils/records.js";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
 import GameLogo from "./GameLogo.jsx";
+import IconButton from "./IconButton.jsx";
 import MapPicture from "./MapPicture.jsx";
 import Meter from "./Meter.jsx";
 import Picture from "./Picture.jsx";
@@ -43,14 +44,7 @@ export default function RunHeading({
         <div className="person">
           <h1>{name}</h1>
           {editing ? (
-            <button
-              type="button"
-              className="square"
-              aria-label={t("play.rename")}
-              onClick={onRename}
-            >
-              <ExpeditionIcon name="edit" />
-            </button>
+            <IconButton icon="edit" label={t("play.rename")} onClick={onRename} />
           ) : null}
         </div>
         <div className="runProgress">
@@ -68,32 +62,24 @@ export default function RunHeading({
         <small>{t(status === "draft" ? "play.initialLives" : "play.teamLives")}</small>
         <div className="person">
           {canChangeLives ? (
-            <button
-              type="button"
-              className="square"
+            <IconButton
+              icon="lifeDown"
               data-life="-1"
-              title={t("play.removeLife")}
-              aria-label={t("play.removeLife")}
+              label={t("play.removeLife")}
               disabled={!lives || busy}
               onClick={() => onLife(-1)}
-            >
-              <ExpeditionIcon name="lifeDown" />
-            </button>
+            />
           ) : null}
           <strong className="heart">
             <ExpeditionIcon name="heart" /> {lives}
           </strong>
           {canChangeLives ? (
-            <button
-              type="button"
-              className="square"
+            <IconButton
+              icon="lifeUp"
               data-life="1"
-              title={t("play.addLife")}
-              aria-label={t("play.addLife")}
+              label={t("play.addLife")}
               onClick={() => onLife(1)}
-            >
-              <ExpeditionIcon name="lifeUp" />
-            </button>
+            />
           ) : null}
         </div>
       </div>

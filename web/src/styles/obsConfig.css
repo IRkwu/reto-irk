@@ -405,10 +405,6 @@
   background: none;
 }
 
-[data-expedition] .obsTitle .square:disabled {
-  color: color-mix(in srgb,var(--dim) 55%,transparent);
-}
-
 [data-expedition] .obsTitle .return {
   color: var(--dim);
   padding: 0 12px 0 4px;

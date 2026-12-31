@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import AssetImage from "../../components/AssetImage/AssetImage.jsx";
 import BoldValues from "../../components/Expedition/BoldValues.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import Checkbox from "../../components/Expedition/Checkbox.jsx";
 import ChooserDialog from "../../components/Expedition/ChooserDialog.jsx";
 import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
@@ -238,9 +239,9 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
     if (showsOnlyExclusives && dinos.some((dino) => matchesText(dino.name, query))) {
       return (
         <Note icon="search" title={t("mapsPage.noExclusiveMatches", { query: shorten(query) })}>
-          <button type="button" onClick={() => changeOnlyAscended(false)}>
+          <Button onClick={() => changeOnlyAscended(false)}>
             {t("common.searchAll")}
-          </button>
+          </Button>
         </Note>
       );
     }
@@ -248,9 +249,9 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
     if (dinos.length) {
       return (
         <Note icon="search" title={t("mapsPage.noDinoMatches", { query: shorten(query) })}>
-          <button type="button" onClick={() => changeQuery("")}>
+          <Button onClick={() => changeQuery("")}>
             {t("common.clearSearch")}
-          </button>
+          </Button>
         </Note>
       );
     }
@@ -258,9 +259,9 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
     return (
       <Note icon="dinos" title={t("mapsPage.noMapDinos")} text={t("mapsPage.noMapDinosHint")}>
         {available.length && !busy ? (
-          <button type="button" aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+          <Button aria-haspopup="dialog" onClick={() => setChoosing(true)}>
             {t("mapsPage.addDinos")}
-          </button>
+          </Button>
         ) : null}
       </Note>
     );
@@ -281,16 +282,15 @@ export default function FaunaPanel({ map, game, dinos, failed, onChanged, onRetr
               {t("mapsPage.onlyAscended")} ({exclusiveCount})
             </Checkbox>
           ) : null}
-          <button
+          <Button
             ref={addRef}
-            type="button"
-            className="primary"
+            variant="primary"
             aria-haspopup="dialog"
             disabled={busy || !available.length}
             onClick={() => setChoosing(true)}
           >
             <ExpeditionIcon name="plus" /> {t("mapsPage.addDinos")}
-          </button>
+          </Button>
         </div>
         {catalogFailed ? (
           <StateNotice

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import BackButton from "../../components/Expedition/BackButton.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ChooserDialog from "../../components/Expedition/ChooserDialog.jsx";
 import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
 import DinoOption from "../../components/Expedition/DinoOption.jsx";
@@ -429,33 +431,25 @@ export default function ChallengeEditorPage() {
   return (
     <ExpeditionLayout>
       <div className="runTop">
-        <Link className="return" to="/">
-          <ExpeditionIcon name="back" /> {t("nav.challenges")}
-        </Link>
+        <BackButton to="/">{t("nav.challenges")}</BackButton>
         <b>{t("editor.title")}</b>
         {record ? (
           <div className="actions">
-            <button
-              type="button"
-              className="cancelRun"
+            <Button
+              variant="dangerQuiet"
               disabled={saving}
               onClick={draft ? requestCancel : () => setCancelFormOpen(true)}
             >
               {t("editor.cancelRun")}
-            </button>
+            </Button>
             {draft ? (
-              <button
-                type="button"
-                className="primary"
-                disabled={Boolean(issue) || saving}
-                onClick={startRun}
-              >
+              <Button variant="primary" disabled={Boolean(issue) || saving} onClick={startRun}>
                 {t("editor.start")} <ExpeditionIcon name="go" />
-              </button>
+              </Button>
             ) : (
-              <Link className="primary" to={`/challenges/${challengeId}`}>
+              <Button variant="primary" to={`/challenges/${challengeId}`}>
                 {t("challenges.continue")} <ExpeditionIcon name="go" />
-              </Link>
+              </Button>
             )}
           </div>
         ) : null}

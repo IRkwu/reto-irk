@@ -3,9 +3,11 @@ import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
 import { focusWithoutKeyboard, isTouchScreen } from "../../utils/focus.js";
 import { matchesText, normalizeText, shorten } from "../../utils/listing.js";
+import Button from "./Button.jsx";
 import ChoicesSkeleton from "./ChoicesSkeleton.jsx";
 import Dialog from "./Dialog.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
+import IconButton from "./IconButton.jsx";
 import Note from "./Note.jsx";
 import SearchField from "./SearchField.jsx";
 import StateNotice from "./StateNotice.jsx";
@@ -128,9 +130,7 @@ function ChooserContent({
             ? t("chooser.count", { shown: hits.length, total: items.length })
             : null}
         </span>
-        <button type="button" className="square" aria-label={t("common.close")} disabled={busy} onClick={onClose}>
-          <ExpeditionIcon name="close" />
-        </button>
+        <IconButton icon="close" label={t("common.close")} disabled={busy} onClick={onClose} />
       </div>
       {hint ? (
         <SearchField
@@ -176,17 +176,16 @@ function ChooserContent({
       </div>
       {multiple ? (
         <div className="actions pickerActions">
-          <button type="button" disabled={busy} onClick={onClose}>
+          <Button disabled={busy} onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button
-            type="button"
-            className="primary"
+          </Button>
+          <Button
+            variant="primary"
             disabled={busy || !pickedIds.length}
             onClick={() => onChoose(items.filter((item) => pickedIds.includes(item.id)))}
           >
             {verb} ({pickedIds.length})
-          </button>
+          </Button>
         </div>
       ) : null}
     </>

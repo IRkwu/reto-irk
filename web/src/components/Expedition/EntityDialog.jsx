@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import { restoreFocus } from "../../utils/focus.js";
+import Button from "./Button.jsx";
 import Dialog from "./Dialog.jsx";
 import ImageField from "./ImageField.jsx";
 
@@ -75,31 +76,29 @@ function EntityForm({
       <div className="actions">
         {entity ? (
           <div className="entityActions">
-            <button
-              type="button"
+            <Button
               disabled={busy || unsaved}
               aria-describedby={unsaved ? saveFirstId : undefined}
               onClick={(event) => act(event, onToggleActive)}
             >
               {t(entity.is_active ? "common.deactivate" : "common.activate")}
-            </button>
-            <button
-              type="button"
-              className="remove"
+            </Button>
+            <Button
+              variant="dangerQuiet"
               disabled={busy}
               onClick={(event) => act(event, onDelete)}
             >
               {t("common.delete")}
-            </button>
+            </Button>
             {unsaved ? <small id={saveFirstId}>{t("common.saveBeforeToggle")}</small> : null}
           </div>
         ) : null}
-        <button type="button" disabled={busy} onClick={onClose}>
+        <Button disabled={busy} onClick={onClose}>
           {t("common.cancel")}
-        </button>
-        <button type="submit" className="primary" disabled={busy}>
+        </Button>
+        <Button type="submit" variant="primary" disabled={busy}>
           {t(entity ? "common.save" : "common.create")}
-        </button>
+        </Button>
       </div>
     </form>
   );

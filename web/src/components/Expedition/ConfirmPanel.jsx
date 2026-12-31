@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useI18n } from "../../i18n";
 import { restoreFocus } from "../../utils/focus.js";
+import Button from "./Button.jsx";
 import Dialog from "./Dialog.jsx";
 
 export default function ConfirmPanel({
@@ -36,19 +37,18 @@ export default function ConfirmPanel({
       ) : null}
       <div className="actions">
         {cancelLabel === null ? null : (
-          <button type="button" disabled={busy} onClick={onCancel}>
+          <Button disabled={busy} onClick={onCancel}>
             {cancelLabel || t("common.cancel")}
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           ref={confirmRef}
-          type="button"
-          className={danger ? "removeConfirm" : "primary"}
+          variant={danger ? "danger" : "primary"}
           disabled={busy}
           onClick={onConfirm}
         >
           {confirmLabel}
-        </button>
+        </Button>
       </div>
     </Dialog>
   );

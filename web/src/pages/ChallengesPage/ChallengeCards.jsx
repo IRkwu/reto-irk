@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import Avatar from "../../components/Expedition/Avatar.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ChallengeProgress from "../../components/Expedition/ChallengeProgress.jsx";
 import EditButton from "../../components/Expedition/EditButton.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
@@ -26,10 +26,10 @@ function ChallengeActions({ challenge, children }) {
   return (
     <div className="actions">
       {status !== "draft" ? (
-        <Link className="primary" to={`/challenges/${id}`}>
+        <Button variant="primary" to={`/challenges/${id}`}>
           {t(status === "active" ? "challenges.continue" : "challenges.summary")}{" "}
           <ExpeditionIcon name="go" />
-        </Link>
+        </Button>
       ) : null}
       {status === "draft" || status === "active" ? (
         <EditButton label={t("challenges.editName", { name })} to={`/challenges/${id}/edit`} />

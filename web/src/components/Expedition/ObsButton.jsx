@@ -10,6 +10,7 @@ import { FORMATS, STAGE_WIDTH, normalizeLayout } from "../../utils/overlayLayout
 import { useNotifications } from "../Notifications";
 import Avatar from "./Avatar.jsx";
 import BoldValues from "./BoldValues.jsx";
+import Button from "./Button.jsx";
 import ChooserDialog from "./ChooserDialog.jsx";
 import Dialog from "./Dialog.jsx";
 import ExpeditionIcon from "./ExpeditionIcon.jsx";
@@ -118,9 +119,9 @@ export default function ObsButton({ challenge }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="outline obsLink"
+      <Button
+        variant="outline"
+        className="obsLink"
         aria-haspopup="dialog"
         aria-label={t("challenges.obsLabel", { name: challenge.name })}
         disabled={isLoading}
@@ -128,7 +129,7 @@ export default function ObsButton({ challenge }) {
       >
         <ExpeditionIcon name="obs" />
         <span>{t("challenges.obs")}</span>
-      </button>
+      </Button>
       {menuItems ? (
         <ChooserDialog
           open

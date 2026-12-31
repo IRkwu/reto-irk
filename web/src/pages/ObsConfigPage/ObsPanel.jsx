@@ -1,9 +1,13 @@
 import { useState } from "react";
 import Avatar from "../../components/Expedition/Avatar.jsx";
+import BackButton from "../../components/Expedition/BackButton.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ChooserDialog from "../../components/Expedition/ChooserDialog.jsx";
 import ChooserField from "../../components/Expedition/ChooserField.jsx";
 import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
+import IconButton from "../../components/Expedition/IconButton.jsx";
 import OptionGroup from "../../components/Expedition/OptionGroup.jsx";
+import PickButton from "../../components/Expedition/PickButton.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import Switch from "../../components/Expedition/Switch.jsx";
 import ThemeSwatch from "../../components/Expedition/ThemeSwatch.jsx";
@@ -32,21 +36,15 @@ export function ObsTitle({ className, heading, canUndo, onBack, onUndo }) {
 
   return (
     <div className={className}>
-      <button type="button" className="return" onClick={onBack}>
-        <ExpeditionIcon name="back" />
-        {t("obsConfig.back")}
-      </button>
+      <BackButton onClick={onBack}>{t("obsConfig.back")}</BackButton>
       <Heading>{t("obsConfig.title")}</Heading>
-      <button
-        type="button"
-        className="square"
+      <IconButton
+        icon="reset"
         title={t("obsConfig.undoTitle")}
-        aria-label={t("obsConfig.undo")}
+        label={t("obsConfig.undo")}
         disabled={!canUndo}
         onClick={onUndo}
-      >
-        <ExpeditionIcon name="reset" />
-      </button>
+      />
     </div>
   );
 }
@@ -118,15 +116,14 @@ export default function ObsPanel({
       <section>
         <div className="obsHeading">
           <h2>{t("obsConfig.layouts")}</h2>
-          <button
-            type="button"
+          <Button
             aria-haspopup="dialog"
             title={t("obsConfig.copyTitle")}
             onClick={(event) => setCopyAnchor(event.currentTarget)}
           >
             <ExpeditionIcon name="copy" size={16} />
             {t("obsConfig.copy")}
-          </button>
+          </Button>
         </div>
         <div className="obsLayouts" role="group" aria-label={t("obsConfig.layouts")}>
           {players.map(({ id, name }) => {
@@ -242,17 +239,10 @@ export default function ObsPanel({
           <Switch label={t("obsConfig.soundsTitle")} checked={layout.blocks.alerts.sound} onChange={onChangeSound} />
         </div>
         {layout.blocks.alerts.sound ? (
-          <button
-            type="button"
-            className="pickButton"
-            aria-haspopup="dialog"
-            aria-label={t("obsConfig.chooseSounds")}
-            onClick={onOpenSounds}
-          >
+          <PickButton aria-label={t("obsConfig.chooseSounds")} onClick={onOpenSounds}>
             <ExpeditionIcon name="sound" />
             <span>{t("obsConfig.chooseSounds")}</span>
-            <ExpeditionIcon name="down" />
-          </button>
+          </PickButton>
         ) : null}
       </section>
 
@@ -279,12 +269,12 @@ export default function ObsPanel({
         {backdrop === "image" ? (
           <p className="hint">
             <span>{t("obsConfig.onlyYou")}</span>
-            <button type="button" onClick={onChangeImage}>
+            <Button onClick={onChangeImage}>
               {t("obsConfig.changeImage")}
-            </button>
-            <button type="button" onClick={onRemoveImage}>
+            </Button>
+            <Button onClick={onRemoveImage}>
               {t("obsConfig.removeImage")}
-            </button>
+            </Button>
           </p>
         ) : null}
       </section>

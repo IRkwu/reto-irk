@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import BoldValues from "../../components/Expedition/BoldValues.jsx";
+import Button from "../../components/Expedition/Button.jsx";
 import ChooserField from "../../components/Expedition/ChooserField.jsx";
 import ConfirmPanel from "../../components/Expedition/ConfirmPanel.jsx";
-import ExpeditionIcon from "../../components/Expedition/ExpeditionIcon.jsx";
 import GameLogo from "../../components/Expedition/GameLogo.jsx";
+import IconButton from "../../components/Expedition/IconButton.jsx";
 import LevelMark from "../../components/Expedition/LevelMark.jsx";
 import Note from "../../components/Expedition/Note.jsx";
 import SpawnMap from "../../components/Expedition/SpawnMap.jsx";
@@ -241,9 +242,9 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
           </span>
         )}
         {draft.point ? (
-          <button type="button" disabled={busy} onClick={() => changeDraft({ point: null })}>
+          <Button disabled={busy} onClick={() => changeDraft({ point: null })}>
             {t(stockPoint ? "mapsPage.resetPoint" : "mapsPage.clearPoint")}
-          </button>
+          </Button>
         ) : null}
       </div>
     );
@@ -285,16 +286,16 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
           </p>
           <div className="actions">
             {draft.zone ? (
-              <button type="button" className="dropZone" disabled={busy} onClick={requestRemove}>
+              <Button variant="dangerQuiet" disabled={busy} onClick={requestRemove}>
                 {t("common.delete")}
-              </button>
+              </Button>
             ) : null}
-            <button type="button" disabled={busy} onClick={closeForm}>
+            <Button disabled={busy} onClick={closeForm}>
               {t("common.cancel")}
-            </button>
-            <button type="submit" className="primary" disabled={busy}>
+            </Button>
+            <Button type="submit" variant="primary" disabled={busy}>
               {t(draft.zone ? "common.save" : "mapsPage.add")}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -320,15 +321,12 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
             ))}
           </span>
         </div>
-        <button
-          type="button"
-          className="square"
+        <IconButton
+          icon="edit"
           title={t("mapsPage.editZone")}
-          aria-label={t("mapsPage.editItem", { name: chosen.name })}
+          label={t("mapsPage.editItem", { name: chosen.name })}
           onClick={() => openForm(zones.find((zone) => zone.id === chosen.id))}
-        >
-          <ExpeditionIcon name="edit" />
-        </button>
+        />
       </div>
     );
   }
@@ -349,9 +347,9 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
     if (!zones.length) {
       return (
         <Note icon="pin" title={t("mapsPage.noZones")} text={t("mapsPage.noZonesHint")}>
-          <button type="button" onClick={() => openForm(null)}>
+          <Button onClick={() => openForm(null)}>
             {t("mapsPage.addZone")}
-          </button>
+          </Button>
         </Note>
       );
     }
@@ -374,16 +372,13 @@ export default function ZonePanel({ map, zones, failed, onChanged, onRetry }) {
           <h3>
             {t("mapsPage.spawnZones")} {zones ? <small>{zones.length}</small> : null}
           </h3>
-          <button
-            type="button"
-            className="square"
+          <IconButton
+            icon="plus"
             title={t("mapsPage.addZone")}
-            aria-label={t("mapsPage.addZone")}
+            label={t("mapsPage.addZone")}
             disabled={!zones}
             onClick={() => openForm(null)}
-          >
-            <ExpeditionIcon name="plus" />
-          </button>
+          />
         </div>
         {renderZones()}
         <div className="pinnedSlot">{chosen ? renderChosen() : null}</div>
