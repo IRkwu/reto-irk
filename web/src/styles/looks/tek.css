@@ -18,10 +18,12 @@
 }
 
 :root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.runHeading,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.mapDetail,.inlineMaps,.mapRow,.sheet,.dossier,.creature,.loadoutBlank,.obsBlocks,.obsFloat,.soundStage),
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.obsHide,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
 :root[data-style="tek"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)),
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot,.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button),
+:root[data-style="tek"] [data-expedition][data-expedition] .obsPage .tabs,
 :root[data-style="tek"] [data-expedition][data-expedition] .prefOptions,
+:root[data-style="tek"] [data-expedition][data-expedition] .obsPage .tabs button,
 :root[data-style="tek"] [data-expedition][data-expedition] .prefOptions button {
   --shape: polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
   --frame: polygon(evenodd,var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut),var(--cut) 0,calc(var(--cut) + .5px) 1.4px,1.4px calc(var(--cut) + .5px),1.4px calc(100% - 1.4px),calc(100% - var(--cut) - .5px) calc(100% - 1.4px),calc(100% - 1.4px) calc(100% - var(--cut) - .5px),calc(100% - 1.4px) 1.4px,calc(var(--cut) + .5px) 1.4px);
@@ -30,28 +32,32 @@
   clip-path: var(--shape);
 }
 
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.runHeading,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.creature),
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.runHeading,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.creature,.obsBlocks),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsHide,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot,.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button),
+:root[data-style="tek"] [data-expedition][data-expedition] .obsPage .tabs,
 :root[data-style="tek"] [data-expedition][data-expedition] .prefOptions {
   position: relative;
 }
 
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.obsHide,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
 :root[data-style="tek"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)),
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot),
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot,.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button),
+:root[data-style="tek"] [data-expedition][data-expedition] .obsPage .tabs,
 :root[data-style="tek"] [data-expedition][data-expedition] .prefOptions {
   --cut: 9px;
 }
 
+:root[data-style="tek"] [data-expedition][data-expedition] .obsPage .tabs button,
 :root[data-style="tek"] [data-expedition][data-expedition] .prefOptions button {
   --cut: 6px;
 }
 
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.creature,.mapRow.chosen)::after,
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.survivor,.lastCatch,.spotlight .logRows,.expeditionCard,.hero,.round,.profileSummary,.creature,.obsBlocks,.mapRow.chosen)::after,
 :root[data-style="tek"] [data-expedition][data-expedition] .runHeading::before,
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button)::after,
-:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot)::after,
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsHide,.obsLink,.historyButton,.prefLinks a,.prefLinks button)::after,
+:root[data-style="tek"] [data-expedition][data-expedition] :is(.tames li,.faunaGrid li,.choiceCard,.gamePicker label,.lineup label,.mapGrid label,.bannerPicker label,.chips button,.preview.dinos,.preview.mapas,.spot,.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button)::after,
+:root[data-style="tek"] [data-expedition][data-expedition] .obsPage .tabs::after,
 :root[data-style="tek"] [data-expedition][data-expedition] .prefOptions::after {
   content: "";
   position: absolute;
@@ -75,6 +81,7 @@
   border: 1.4px solid var(--edge-line);
 }
 
+:root[data-style="tek"] [data-expedition][data-expedition] .obsPage .tabs [aria-pressed=true],
 :root[data-style="tek"] [data-expedition][data-expedition] .prefOptions [aria-pressed=true] {
   background: color-mix(in srgb,var(--moss) 24%,var(--base));
   box-shadow: none;
@@ -174,7 +181,7 @@
 }
 
 @media (hover:hover) {
-  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):hover:not(:disabled) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsHide,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):hover:not(:disabled) {
     border-color: transparent;
   }
 }
@@ -265,7 +272,7 @@
   clip-path: polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
 }
 
-:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):focus-visible {
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsHide,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):focus-visible {
   border-color: transparent;
 }
 
@@ -318,4 +325,55 @@
 
 :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .spot.spot:is([aria-pressed=true],.lit,:focus-visible) {
   --edge-line: var(--moss);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsBlocks button,.soundKinds button)[aria-pressed=false] {
+  --edge-line: transparent;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button)[aria-pressed=true] {
+  --edge-line: var(--moss);
+}
+
+@media (hover:hover) {
+  :root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button)[aria-pressed=false]:hover {
+    --edge-line: var(--moss);
+    border-color: transparent;
+  }
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button):focus-visible {
+  --edge-line: var(--moss);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsThumb,.obsSample) {
+  clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .obsFloat {
+  border: 1.4px solid var(--edge-line);
+  background: linear-gradient(135deg,var(--edge-line) calc(var(--cut)*.707 + 1.4px),transparent calc(var(--cut)*.707 + 1.9px)) border-box,linear-gradient(315deg,var(--edge-line) calc(var(--cut)*.707 + 1.4px),transparent calc(var(--cut)*.707 + 1.9px)) border-box,var(--base);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .soundAgain {
+  clip-path: var(--hexagon);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .skeleton .slab {
+  border-radius: 0;
+  clip-path: polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .obsTitle.onTop b {
+  font-weight: 300;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .obsStage .slab.slab {
+  clip-path: none;
+}
+
+:root[data-style="tek"] [data-expedition][data-expedition][data-expedition][data-expedition] .obsBlocks {
+  --cut: 12px;
+  padding: 4px;
+  border-width: 0;
 }

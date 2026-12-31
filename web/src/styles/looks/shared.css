@@ -149,7 +149,7 @@
 }
 
 @media (hover:hover) {
-  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):hover:not(:disabled) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsHide,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):hover:not(:disabled) {
     --edge-line: var(--moss);
     background-color: color-mix(in srgb,var(--moss) 24%,var(--soft));
     border-color: var(--moss);
@@ -171,6 +171,7 @@
 }
 
 @media (hover:hover) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .obsPage .tabs button[aria-pressed=false]:hover:not(:disabled),
   :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .prefOptions button[aria-pressed=false]:hover:not(:disabled),
   :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] .chips button[aria-pressed=false]:hover:not(:disabled) {
     background: color-mix(in srgb,var(--moss) 13%,var(--base));
@@ -178,7 +179,7 @@
   }
 }
 
-:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):focus-visible {
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.outline,.edit,.square,.pickButton,.stepButton,.obsHide,.obsLink,.historyButton,.prefLinks a,.prefLinks button):not([data-remove-species],.secret .square,.dangerQuiet):focus-visible {
   --edge-line: var(--moss);
   background: color-mix(in srgb,var(--moss) 24%,var(--soft));
   border-color: var(--moss);
@@ -243,4 +244,43 @@
   background: none;
   border-color: transparent;
   box-shadow: none;
+}
+
+:root:not([data-style="original"]) [data-expedition] .obsPage .tabs {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+@media (hover:hover) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsLayout button,.obsStyles button,.soundCards button,.soundNone,.obsBlocks button,.soundKinds button)[aria-pressed=false]:hover {
+    --edge-line: var(--moss);
+    background: color-mix(in srgb,var(--moss) 13%,var(--base));
+    border-color: var(--moss);
+  }
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .obsTitle.onTop b {
+  font-family: var(--display);
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .obsFloat .tabs button {
+  flex: 1 1 auto;
+}
+
+@media (max-width:1180px) and (min-width:821px) {
+  :root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .obsLayout button {
+    grid-template-columns: 32px minmax(0,1fr);
+    gap: 4px;
+  }
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .obsFloatHead {
+  gap: 8px;
+}
+
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition] .obsFloatHead .obsHide {
+  padding-inline: 10px;
+  color: var(--ink);
 }

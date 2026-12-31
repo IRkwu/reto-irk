@@ -47,14 +47,15 @@
   letter-spacing: -.02em;
 }
 
-:root[data-style="primitive"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
+:root[data-style="primitive"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.obsHide,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
 :root[data-style="primitive"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)),
+:root[data-style="primitive"] [data-expedition][data-expedition] .obsPage .tabs,
 :root[data-style="primitive"] [data-expedition][data-expedition] .prefOptions,
 :root[data-style="primitive"] [data-expedition][data-expedition] .chips button {
   border-radius: var(--chip);
 }
 
-:root[data-style="primitive"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button) {
+:root[data-style="primitive"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.obsHide,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button) {
   border: 2px solid color-mix(in srgb,var(--line) 80%,#000);
   background: var(--soft);
 }
@@ -75,14 +76,17 @@
   background: var(--bg);
 }
 
+:root[data-style="primitive"] [data-expedition][data-expedition] .obsPage .tabs,
 :root[data-style="primitive"] [data-expedition][data-expedition] .prefOptions {
   border: 2px solid color-mix(in srgb,var(--line) 80%,#000);
 }
 
+:root[data-style="primitive"] [data-expedition][data-expedition] .obsPage .tabs button,
 :root[data-style="primitive"] [data-expedition][data-expedition] .prefOptions button {
   border-radius: 10px 6px 11px 6px / 6px 11px 6px 10px;
 }
 
+:root[data-style="primitive"] [data-expedition][data-expedition] .obsPage .tabs [aria-pressed=true],
 :root[data-style="primitive"] [data-expedition][data-expedition] .prefOptions [aria-pressed=true] {
   background: var(--soft);
   box-shadow: none;
@@ -274,4 +278,21 @@
   :root[data-style="primitive"] [data-expedition][data-expedition][data-expedition][data-expedition] dialog:has(.preferences) {
     --gutter: 14px;
   }
+}
+
+:root[data-style="primitive"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsLayout button,.obsStyles button,.soundCards button,.soundNone) {
+  border: 2px solid color-mix(in srgb,var(--line) 80%,#000);
+}
+
+:root[data-style="primitive"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsLayout button,.obsStyles button,.soundCards button,.soundNone)[aria-pressed=true] {
+  border-color: var(--moss);
+}
+
+:root[data-style="primitive"] [data-expedition][data-expedition][data-expedition][data-expedition] :is(.obsBlocks button,.soundKinds button)[aria-pressed=true] {
+  outline: 2px dashed var(--seam);
+  outline-offset: -4px;
+}
+
+:root[data-style="primitive"] [data-expedition][data-expedition][data-expedition][data-expedition] .skeleton .slab {
+  border-radius: var(--chip);
 }
