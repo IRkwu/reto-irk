@@ -79,7 +79,7 @@ export default function ChallengesPage() {
     try {
       const [challengeData, mapData] = await Promise.all([
         listAll(challengeService.list),
-        listAll(mapService.list),
+        listAll(mapService.list, { with_counts: true }),
       ]);
       if (!pageGuard.isCurrentRequest(requestId)) {
         return;

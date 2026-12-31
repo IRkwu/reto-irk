@@ -274,8 +274,8 @@ export default function MapsPage() {
             <small>
               {loaded
                 ? mapCountsLabel(t, {
-                    zones: loaded.zones,
-                    dinos: itemsInGame(loaded.dinos, gameFilter),
+                    zones: loaded.zones.length,
+                    dinos: itemsInGame(loaded.dinos, gameFilter).length,
                   })
                 : null}
             </small>

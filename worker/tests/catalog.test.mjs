@@ -47,6 +47,30 @@ test("un dino quitado del mapa queda desactivado y puede volver", async () => {
   assert.equal((await call("POST", `${path}/roulette/roll`, roulette)).body.result.name, "Yutyrannus");
 });
 
+test("los mapas traen sus zonas y dinos contados solo si se piden", async () => {
+  const { call, open } = createApp();
+  await open();
+  const { body: map } = await call("POST", "/maps", { name: "Fjordur" });
+  await call("POST", "/maps", { name: "Vacío" });
+  const { body: zone } = await call("POST", `/maps/${map.id}/spawn-zones`, { name: "Norte" });
+  await call("POST", `/maps/${map.id}/spawn-zones`, { name: "Sur" });
+  await call("PATCH", `/maps/${map.id}/spawn-zones/${zone.id}`, { is_active: false });
+  for (const fields of [{ name: "Rex" }, { name: "Dodo" }, { name: "Gigante", game: "ark_survival_ascended" }]) {
+    const { body: dino } = await call("POST", "/dinos", fields);
+    await call("POST", `/maps/${map.id}/dinos/${dino.id}`);
+    if (fields.name === "Dodo") {
+      await call("DELETE", `/maps/${map.id}/dinos/${dino.id}`);
+    }
+  }
+  const { body: counted } = await call("GET", "/maps?with_counts=true");
+  assert.deepEqual(
+    counted.map((item) => [item.name, item.zone_count, item.dino_count, item.evolved_dino_count]),
+    [["Fjordur", 1, 2, 1], ["Vacío", 0, 0, 0]]
+  );
+  const { body: plain } = await call("GET", "/maps");
+  assert.equal("zone_count" in plain[0], false);
+});
+
 test("no se borra lo que usa un reto", async () => {
   const { call, map, participants, assignments, path } = await createGame();
   const { body: zone } = await call("POST", `/maps/${map.id}/spawn-zones`, { name: "Zona" });

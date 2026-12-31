@@ -16,6 +16,7 @@ const FILTERS = {
   game: required(oneOf(GAMES)),
   is_active: required(flag),
   id_map: required(integer()),
+  with_counts: required(flag),
 };
 
 const DINOS = {
@@ -26,7 +27,14 @@ const DINOS = {
   isUsed: `SELECT EXISTS (SELECT 1 FROM challenge_dino_assignments WHERE dino_id = ?1)
     OR EXISTS (SELECT 1 FROM challenge_events WHERE dino_id = ?1) AS is_used`,
   touch: () => ({ updated_at: today() }),
+  counts: "",
 };
+
+const MAP_COUNTS = `,
+  (SELECT COUNT(*) FROM spawn_zones z WHERE z.map_id = maps.id AND z.is_active = 1) AS zone_count,
+  (SELECT COUNT(*) FROM dino_maps dm WHERE dm.map_id = maps.id AND dm.is_active = 1) AS dino_count,
+  (SELECT COUNT(*) FROM dino_maps dm JOIN dinos d ON d.id = dm.dino_id
+    WHERE dm.map_id = maps.id AND dm.is_active = 1 AND d.game = '${EVOLVED}') AS evolved_dino_count`;
 
 const MAPS = {
   table: "maps",
@@ -35,6 +43,7 @@ const MAPS = {
   used: "No se puede eliminar el mapa porque tiene retos asociados",
   isUsed: "SELECT EXISTS (SELECT 1 FROM challenges WHERE map_id = ?1) AS is_used",
   touch: () => ({}),
+  counts: MAP_COUNTS,
 };
 
 async function requireItem(db, { table, missing }, id) {
@@ -71,7 +80,8 @@ function createItemRoutes(kind) {
       if (filters.id_map !== undefined) {
         await requireMap(db, filters.id_map);
       }
-      const { results } = await selectPage(db, `SELECT * FROM ${kind.table}`, {
+      const counts = filters.with_counts ? kind.counts : "";
+      const { results } = await selectPage(db, `SELECT *${counts} FROM ${kind.table}`, {
         conditions: [
           ["id IN (SELECT dino_id FROM dino_maps WHERE map_id = ? AND is_active = 1)", filters.id_map],
           ["is_active = ?", filters.is_active],

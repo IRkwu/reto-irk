@@ -13,7 +13,6 @@ import Note from "../../components/Expedition/Note.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
-import { loadAllMapRelations } from "../../services/catalogRelations.js";
 import {
   challengePlayerService,
   challengeService,
@@ -21,7 +20,7 @@ import {
 import { playerService } from "../../services/playerService";
 import { countLabel, mapCountsLabel } from "../../utils/countLabel.js";
 import { byName, listAll } from "../../utils/listing.js";
-import { isAvailableInGame, itemsInGame } from "../../utils/records.js";
+import { isAvailableInGame } from "../../utils/records.js";
 import LineupSkeleton from "./LineupSkeleton.jsx";
 
 const MAX_PLAYERS = 4;
@@ -45,11 +44,9 @@ function NewRunDialog({ maps, defaultName, onClose }) {
   const [playerIds, setPlayerIds] = useState([]);
   const [players, setPlayers] = useState(null);
   const [playersError, setPlayersError] = useState(null);
-  const [relations, setRelations] = useState(() => new Map());
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState(null);
   const playersGuard = useStaleRequestGuard();
-  const relationsGuard = useStaleRequestGuard();
 
   const availableMaps = mapsForGame(maps, game);
   const mapId = chosenMapId ?? availableMaps[0]?.id;
@@ -76,23 +73,11 @@ function NewRunDialog({ maps, defaultName, onClose }) {
     loadPlayers();
   }, [loadPlayers]);
 
-  useEffect(() => {
-    const requestId = relationsGuard.nextRequestId();
-    loadAllMapRelations(maps.filter((map) => map.is_active)).then((loaded) => {
-      if (relationsGuard.isCurrentRequest(requestId)) {
-        setRelations(loaded);
-      }
+  function mapCounts(map) {
+    return mapCountsLabel(t, {
+      zones: map.zone_count,
+      dinos: game === "ark_survival_ascended" ? map.dino_count : map.evolved_dino_count,
     });
-  }, [maps, relationsGuard]);
-
-  function mapCounts(id) {
-    const loaded = relations.get(id);
-    return loaded
-      ? mapCountsLabel(t, {
-          zones: loaded.zones,
-          dinos: itemsInGame(loaded.dinos, game),
-        })
-      : null;
   }
 
   function selectGame(nextGame) {
@@ -239,7 +224,7 @@ function NewRunDialog({ maps, defaultName, onClose }) {
                   <MapPicture map={map} />
                   <span>
                     {map.name}
-                    <small>{mapCounts(map.id)}</small>
+                    <small>{mapCounts(map)}</small>
                   </span>
                 </ChoiceCard>
               ))}
