@@ -4,13 +4,13 @@ import {
   BLOCKS,
   STYLES,
   STYLE_SCALES,
+  alignOf,
   blockClassName,
   blockStyle,
   createLayout,
+  listClassName,
   normalizeLayout,
-  photoSide,
   stepValue,
-  wordsAlign,
 } from "../src/utils/overlayLayout.js";
 
 function withBlock(id, fields, style = "original") {
@@ -31,6 +31,11 @@ test("un diseño válido no cambia al normalizarlo", () => {
     "tek"
   );
   assert.deepEqual(normalizeLayout(JSON.parse(JSON.stringify(layout))), layout);
+});
+
+test("un diseño guardado con Cromo pasa a Primitivo y conserva sus bloques", () => {
+  const layout = withBlock("title", { x: 120, size: 1.35 }, "primitive");
+  assert.deepEqual(normalizeLayout({ ...layout, style: "card" }), layout);
 });
 
 test("los valores fuera de rango se limitan y los desconocidos vuelven al inicial", () => {
@@ -62,39 +67,43 @@ test("los pasos respetan el rango y no acumulan decimales", () => {
   assert.equal(stepValue("volume", 0.3, -1), 0.2);
 });
 
-test("Por tamear separa título y total salvo sin título", () => {
-  assert.equal(wordsAlign("pending", createLayout("original")), "spread");
-  assert.equal(wordsAlign("pending", createLayout("tek")), "spread");
-  assert.equal(wordsAlign("pending", withBlock("pending", { count: false })), "left");
-  assert.equal(wordsAlign("pending", withBlock("pending", { count: false, side: "right" })), "right");
-  assert.equal(wordsAlign("pending", withBlock("pending", { align: "center" })), "center");
+test("sin elegir alineación, cada bloque usa la de su estilo y su borde", () => {
+  assert.equal(alignOf("title", withBlock("title", { h: "right" })), "right");
+  assert.equal(alignOf("title", withBlock("title", { h: "center" })), "center");
+  assert.equal(alignOf("title", withBlock("title", { h: "center" }, "tek")), "left");
+  assert.equal(alignOf("alerts", createLayout("original")), "left");
+  assert.equal(alignOf("alerts", createLayout("hud")), "right");
+  assert.equal(alignOf("alerts", createLayout("primitive")), "center");
+  assert.equal(alignOf("tames", createLayout("original")), "right");
+  assert.equal(alignOf("tames", createLayout("tek")), "left");
 });
 
-test("el centro de la foto solo vale cuando se ve sola", () => {
-  assert.equal(photoSide("pending", withBlock("pending", { show: "photo", side: "center" })), "center");
-  assert.equal(photoSide("pending", withBlock("pending", { show: "all", side: "center" })), "left");
-  assert.equal(photoSide("pending", withBlock("pending", { show: "photo", h: "center" })), "center");
-  assert.equal(photoSide("players", withBlock("players", { h: "right" })), "right");
-  assert.equal(photoSide("alerts", createLayout("original")), "left");
-  assert.equal(photoSide("alerts", createLayout("hud")), "right");
+test("los tameos se separan a los extremos salvo al centrarlos", () => {
+  assert.match(blockClassName("tames", createLayout("tek")), /ov-words-spread/);
+  assert.match(blockClassName("tames", withBlock("tames", { align: "center" }, "tek")), /ov-words-center/);
 });
 
-test("Tameos solo se separa en los estilos que lo admiten", () => {
-  assert.equal(wordsAlign("tames", createLayout("expedition")), "spread");
-  assert.equal(wordsAlign("tames", withBlock("tames", { align: "spread" }, "original")), "right");
-  assert.equal(wordsAlign("tames", withBlock("tames", { align: "spread" }, "hud")), "center");
+test("un diseño con las alineaciones anteriores conserva su lado", () => {
+  const upgrade = (id, fields, style = "original") => normalizeLayout({ style, blocks: { [id]: fields } }).blocks[id];
+  assert.equal(upgrade("title", { side: null, align: "right" }).align, "right");
+  assert.equal(upgrade("title", { side: "left", align: "right" }).align, "left");
+  assert.equal(upgrade("tames", { side: null, align: "spread" }).align, null);
+  assert.equal(upgrade("alerts", { side: null, align: null, stripe: "right" }).align, "right");
+  assert.equal(upgrade("alerts", { side: null, align: null, stripe: "right" }, "tek").align, null);
+  assert.equal(upgrade("pending", { side: null, align: null }).total, "apart");
+  assert.equal(upgrade("pending", { side: null, align: "right" }).total, "beside");
 });
 
 test("clases y posición de un bloque", () => {
   assert.equal(
     blockClassName("alerts", createLayout()),
-    "ov-alerts ov-at-right ov-photo-left ov-words-left ov-from-right ov-enter-slide ov-stripe-left"
+    "ov-alerts ov-at-right ov-words-left ov-photo-left ov-from-right ov-enter-slide"
   );
   assert.equal(
     blockClassName("pending", createLayout()),
-    "ov-players ov-pending ov-at-left ov-photo-left ov-words-spread"
+    "ov-players ov-pending ov-at-left ov-words-left ov-photo-left ov-total-apart"
   );
-  assert.equal(blockClassName("players", createLayout()), "ov-players ov-at-left ov-photo-left");
+  assert.equal(blockClassName("players", createLayout()), "ov-players ov-at-left ov-words-left ov-photo-left");
   const moved = withBlock("lives", { h: "center", v: "bottom", x: -12, y: 28, size: 1.2, background: 0, opacity: 0.5 });
   assert.deepEqual(blockStyle("lives", moved), {
     left: "50%",
@@ -116,11 +125,17 @@ test("cada estilo tiene un factor de tamaño para los seis bloques", () => {
 });
 
 test("cada bloque lleva el factor de su estilo", () => {
-  const scaleOf = (id, style) => blockStyle(id, createLayout(style))["--ov-scale"];
-  assert.equal(scaleOf("title", "original"), 1.4);
-  assert.equal(scaleOf("title", "expedition"), 0.85);
-  assert.equal(scaleOf("lives", "scoreboard"), 1.15);
-  assert.equal(scaleOf("pending", "tek"), 0.95);
-  assert.equal(scaleOf("tames", "card"), 0.75);
-  assert.equal(scaleOf("players", "hud"), 0.95);
+  Object.entries(STYLE_SCALES).forEach(([style, scales]) => {
+    Object.entries(scales).forEach(([id, scale]) => {
+      assert.equal(blockStyle(id, createLayout(style))["--ov-scale"], scale);
+    });
+  });
+});
+
+test("los dinos van en lista, fila o dos columnas, y solo con foto forman una galería", () => {
+  const classOf = (fields, style) => listClassName("pending", withBlock("pending", fields, style));
+  assert.equal(classOf({ list: "grid" }), "ov-list ov-show-all ov-grid ov-lined");
+  assert.equal(classOf({ list: "grid", show: "photo" }), "ov-gallery ov-gallery-grid");
+  assert.equal(classOf({ list: "row" }), "ov-row ov-show-all");
+  assert.equal(classOf({ list: "row" }, "tek"), "ov-row ov-show-all ov-lined");
 });

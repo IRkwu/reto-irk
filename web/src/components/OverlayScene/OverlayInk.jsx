@@ -77,7 +77,6 @@ const PLUS = "M10.500 8.200h3v2.900h2.900v3h-2.900V17h-3v-2.900H7.600v-3h2.900z"
 
 export function AlertHeart({ style, kind }) {
   const isSharp = style === "scoreboard";
-  const isOutlined = style === "tek";
   const { whole, halves } = isSharp ? SHARP_HEART : ROUND_HEART;
 
   return (
@@ -86,20 +85,14 @@ export function AlertHeart({ style, kind }) {
       aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
-      fillOpacity={isOutlined ? 0.22 : 1}
       stroke="currentColor"
-      strokeWidth={isOutlined ? 1.5 : 1.2}
+      strokeWidth="1.2"
       strokeLinejoin={isSharp ? "miter" : "round"}
     >
       {kind === "life_decreased" ? (
         <>
           <path d={halves[0]} transform="rotate(-6 6 20)" />
           <path d={halves[1]} transform="rotate(6 18 20)" />
-        </>
-      ) : isOutlined ? (
-        <>
-          <path d={whole} />
-          <path d={PLUS} fillOpacity="1" stroke="none" />
         </>
       ) : (
         <>
@@ -113,16 +106,4 @@ export function AlertHeart({ style, kind }) {
 
 export function OverlayHeart({ style, isFull }) {
   return style === "expedition" ? <InkHeart isFull={isFull} /> : <ExpeditionIcon name="heart" size={24} filled />;
-}
-
-export function LevelIcon({ name, part }) {
-  const empty = Math.round((1 - Math.min(1, Math.max(0, part))) * 100);
-
-  return (
-    <span className="ov-level" style={{ "--ov-level": `${empty}%` }}>
-      <ExpeditionIcon name={name} size={24} filled />
-      <ExpeditionIcon name={name} size={24} filled />
-      <ExpeditionIcon name={name} size={24} />
-    </span>
-  );
 }

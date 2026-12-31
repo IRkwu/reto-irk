@@ -3,18 +3,21 @@ import { OVERLAY_THEMES } from "./overlayLook.js";
 export const STAGE_WIDTH = 1920;
 export const STAGE_EDGE = 28;
 export const FORMATS = { "16:9": 1080, "4:3": 1440, "21:9": 823, "32:9": 540, "1:1": 1920 };
-export const STYLES = ["original", "expedition", "scoreboard", "tek", "card", "hud"];
+export const STYLES = ["original", "expedition", "scoreboard", "tek", "primitive", "hud"];
+const RENAMED_STYLES = { card: "primitive" };
+const STYLES_WITH_LINED_ROWS = ["expedition", "scoreboard", "tek"];
+const STYLES_WITH_PLAIN_TAMES = ["original", "hud"];
 export const BLOCKS = ["title", "lives", "tames", "players", "pending", "alerts"];
 export const ALERT_KINDS = ["dino_tamed", "dino_untamed", "life_increased", "life_decreased"];
 export const SOUND_KINDS = [...ALERT_KINDS, "challenge_completed", "challenge_lost"];
 
 export const STYLE_SCALES = {
-  original: { title: 1.4, lives: 1, tames: 1.35, players: 1.2, pending: 1.05, alerts: 1.15 },
-  expedition: { title: 0.85, lives: 1, tames: 0.8, players: 0.85, pending: 0.8, alerts: 0.9 },
-  scoreboard: { title: 0.9, lives: 1.15, tames: 1.05, players: 1.15, pending: 1.05, alerts: 1.15 },
-  tek: { title: 0.95, lives: 1.05, tames: 0.85, players: 0.9, pending: 0.95, alerts: 0.95 },
-  card: { title: 0.8, lives: 0.9, tames: 0.75, players: 1.15, pending: 1.1, alerts: 0.85 },
-  hud: { title: 1.2, lives: 0.9, tames: 1.15, players: 0.95, pending: 1.05, alerts: 1 },
+  original: { title: 1.4, lives: 1, tames: 1.35, players: 1.05, pending: 1.05, alerts: 1.15 },
+  expedition: { title: 0.85, lives: 0.95, tames: 0.83, players: 0.95, pending: 0.87, alerts: 0.9 },
+  scoreboard: { title: 0.97, lives: 1.15, tames: 1.05, players: 1.3, pending: 1.1, alerts: 1.15 },
+  tek: { title: 1, lives: 1.02, tames: 0.88, players: 1, pending: 0.95, alerts: 0.95 },
+  primitive: { title: 0.82, lives: 0.95, tames: 0.7, players: 1.12, pending: 1.05, alerts: 0.85 },
+  hud: { title: 1.1, lives: 1.08, tames: 1, players: 1.15, pending: 0.98, alerts: 0.95 },
 };
 
 export const RANGES = {
@@ -29,25 +32,22 @@ export const RANGES = {
   volume: [0.1, 1, 0.1],
 };
 
-const SIDES = [null, "left", "center", "right"];
-const ALIGNS = [null, "spread", "left", "center", "right"];
+export const ALIGNS = ["left", "center", "right"];
 const TOGGLES = [null, true, false];
 
 const OPTIONS = {
   h: ["left", "center", "right"],
   v: ["top", "bottom"],
-  side: SIDES,
-  align: ALIGNS,
-  image: TOGGLES,
+  align: [null, ...ALIGNS],
+  total: ["apart", "beside"],
   bar: TOGGLES,
-  list: ["list", "row"],
+  list: ["list", "grid", "row"],
   form: ["number", "bar", "hearts"],
   show: ["all", "photo", "name"],
   figure: ["done", "left", "percent"],
   owner: ["own", "all"],
   enterFrom: ["left", "right", "top", "bottom"],
   animation: ["slide", "grow", "flip", "fade"],
-  stripe: ["left", "right", "top", "bottom", "none"],
   newest: ["first", "last"],
 };
 
@@ -61,7 +61,7 @@ function block(own) {
     size: 1,
     background: 1,
     opacity: 1,
-    side: null,
+    align: null,
     ...own,
   };
 }
@@ -72,35 +72,33 @@ export function createLayout(style = "original", theme = "obsidian") {
     theme,
     format: "16:9",
     blocks: {
-      title: block({ align: null, map: true, zone: false, image: null }),
+      title: block({ map: true, zone: false, image: true }),
       players: block({ y: 116, list: "list", show: "all", count: false }),
       pending: block({
         y: 420,
-        align: null,
         owner: "own",
         list: "list",
         show: "all",
         count: true,
+        total: "apart",
         amount: 3,
         every: 8,
       }),
       alerts: block({
         h: "right",
-        align: null,
         enterFrom: "right",
         animation: "slide",
         max: 3,
         seconds: 5,
         newest: "first",
         lives: true,
-        stripe: "left",
         kinds: Object.fromEntries(ALERT_KINDS.map((kind) => [kind, true])),
         sound: false,
         volume: 0.6,
         sounds: Object.fromEntries(SOUND_KINDS.map((kind) => [kind, "none"])),
       }),
-      lives: block({ v: "bottom", align: null, form: "number", initial: true, warning: 3 }),
-      tames: block({ h: "right", v: "bottom", align: null, figure: "done", bar: null, last: false }),
+      lives: block({ v: "bottom", form: "number", initial: true, warning: 3 }),
+      tames: block({ h: "right", v: "bottom", figure: "done", bar: null, last: false }),
     },
   };
 }
@@ -136,18 +134,28 @@ function readField(name, value, fallback) {
   return typeof value === typeof fallback ? value : fallback;
 }
 
+function upgradeBlock(id, style, own) {
+  if (!Object.hasOwn(own, "side")) {
+    return own;
+  }
+  const words = own.align === "spread" ? null : own.align;
+  const stripe = id === "alerts" && style === "original" && own.stripe === "right" ? "right" : null;
+  return { ...own, align: own.side || stripe || words, total: words ? "beside" : "apart" };
+}
+
 export function normalizeLayout(raw) {
   const base = createLayout();
   const source = isRecord(raw) ? raw : {};
   const blocks = isRecord(source.blocks) ? source.blocks : {};
+  const style = RENAMED_STYLES[source.style] || source.style;
 
   return {
-    style: STYLES.includes(source.style) ? source.style : base.style,
+    style: STYLES.includes(style) ? style : base.style,
     theme: Object.hasOwn(OVERLAY_THEMES, source.theme) ? source.theme : base.theme,
     format: Object.hasOwn(FORMATS, source.format) ? source.format : base.format,
     blocks: Object.fromEntries(
       Object.entries(base.blocks).map(([id, fields]) => {
-        const own = isRecord(blocks[id]) ? blocks[id] : {};
+        const own = isRecord(blocks[id]) ? upgradeBlock(id, style, blocks[id]) : {};
         return [
           id,
           Object.fromEntries(
@@ -164,84 +172,85 @@ export function stepValue(name, value, direction) {
   return clamp(Math.round((value + direction * step) * 100) / 100, min, max);
 }
 
-export function showsImage(layout) {
-  return layout.blocks.title.image ?? layout.style !== "original";
-}
-
 export function showsBar(layout) {
-  return layout.blocks.tames.bar ?? !["original", "hud"].includes(layout.style);
+  return layout.blocks.tames.bar ?? !STYLES_WITH_PLAIN_TAMES.includes(layout.style);
 }
 
-export function canSpread(id, layout) {
-  if (id === "pending") {
-    return layout.blocks.pending.count;
-  }
-  return id === "tames" && !["original", "hud"].includes(layout.style);
-}
-
-export function photoSide(id, layout) {
-  const own = layout.blocks[id];
-  const followsEdge =
-    ["title", "players", "pending"].includes(id) || ["scoreboard", "tek", "hud"].includes(layout.style);
-  const fallback = own.h === "right" && followsEdge ? "right" : "left";
-
-  if (id === "pending" && own.show === "photo") {
-    return own.side || (own.h === "center" ? "center" : fallback);
-  }
-  return own.side && own.side !== "center" ? own.side : fallback;
-}
-
-export function iconSide(id, layout) {
-  const { side } = layout.blocks[id];
-  if (layout.style === "hud") {
-    return side || "center";
-  }
-  return side === "right" ? "right" : "left";
-}
-
-export function wordsAlign(id, layout) {
+function centersByEdge(id, layout) {
   const own = layout.blocks[id];
 
-  if (id === "pending") {
-    const align = own.align || "spread";
-    if (own.count || align !== "spread") {
-      return align;
-    }
-    return photoSide(id, layout) === "right" ? "right" : "left";
-  }
-  if (own.align && (own.align !== "spread" || canSpread(id, layout))) {
-    return own.align;
-  }
   if (id === "title") {
-    return own.h;
+    return !own.image || ["original", "primitive"].includes(layout.style);
   }
-  if (id === "alerts") {
-    return layout.style === "card" ? "center" : photoSide(id, layout);
+  if (id === "players") {
+    return own.show === "name";
   }
-  if (id === "tames" && layout.style === "original") {
-    return own.h;
+  if (id === "pending") {
+    return own.list === "row" || own.show !== "all";
   }
-  if (canSpread(id, layout)) {
-    return "spread";
+  return id === "tames" && layout.style === "original";
+}
+
+function defaultAlign(id, layout) {
+  if (id === "alerts" && layout.style === "primitive") {
+    return "center";
   }
-  return iconSide(id, layout);
+  const followsEdge =
+    ["title", "players", "pending"].includes(id) ||
+    (id === "alerts" && ["scoreboard", "tek", "hud"].includes(layout.style)) ||
+    (id === "tames" && layout.style === "original");
+  const { h } = layout.blocks[id];
+  return followsEdge && (h !== "center" || centersByEdge(id, layout)) ? h : "left";
+}
+
+export function alignOf(id, layout) {
+  return layout.blocks[id].align || defaultAlign(id, layout);
+}
+
+function wordsClass(id, layout) {
+  const align = alignOf(id, layout);
+  const isSpread = id === "tames" && align !== "center" && !STYLES_WITH_PLAIN_TAMES.includes(layout.style);
+  return `ov-words-${isSpread ? "spread" : align}`;
 }
 
 export function blockClassName(id, layout) {
   const own = layout.blocks[id];
-  const names = [id === "pending" ? "ov-players ov-pending" : `ov-${id}`, `ov-at-${own.h}`];
+  const align = alignOf(id, layout);
+  const side = align === "right" ? "right" : "left";
+  const names = [
+    id === "pending" ? "ov-players ov-pending" : `ov-${id}`,
+    `ov-at-${own.h}`,
+    wordsClass(id, layout),
+  ];
 
-  if (["title", "players", "pending", "alerts"].includes(id)) {
-    names.push(`ov-photo-${photoSide(id, layout)}`);
-  }
-  if (id !== "players") {
-    names.push(`ov-words-${wordsAlign(id, layout)}`);
-  }
   if (id === "lives" || id === "tames") {
-    names.push(`ov-icon-${iconSide(id, layout)}`);
+    names.push(`ov-icon-${side}`);
+  } else {
+    names.push(`ov-photo-${side}`);
+  }
+  if (id === "title" && own.image) {
+    names.push("ov-with-map");
+  }
+  if (id === "pending") {
+    names.push(`ov-total-${own.total}`);
   }
   if (id === "alerts") {
-    names.push(`ov-from-${own.enterFrom}`, `ov-enter-${own.animation}`, `ov-stripe-${own.stripe}`);
+    names.push(`ov-from-${own.enterFrom}`, `ov-enter-${own.animation}`);
+  }
+  return names.join(" ");
+}
+
+export function listClassName(id, layout) {
+  const { list, show } = layout.blocks[id];
+  if (id === "pending" && show === "photo") {
+    return `ov-gallery ov-gallery-${list}`;
+  }
+  const names = [list === "row" ? "ov-row" : "ov-list", `ov-show-${show}`];
+  if (list === "grid") {
+    names.push("ov-grid");
+  }
+  if (list !== "row" || STYLES_WITH_LINED_ROWS.includes(layout.style)) {
+    names.push("ov-lined");
   }
   return names.join(" ");
 }

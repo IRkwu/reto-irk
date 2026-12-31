@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ExpeditionLayout from "../../components/Expedition/ExpeditionLayout.jsx";
 import StateNotice from "../../components/Expedition/StateNotice.jsx";
@@ -14,7 +14,7 @@ import { useI18n } from "../../i18n";
 import { openOverlayChannel } from "../../services/overlayChannel.js";
 import { pickObsPlayer, readObsPlayer, storeObsPlayer } from "../../utils/obsLink.js";
 import { createLayout } from "../../utils/overlayLayout.js";
-import { sampleEvents, stillAlerts } from "../../utils/overlaySamples.js";
+import { sampleEvents, sampleOverlay, stillAlerts } from "../../utils/overlaySamples.js";
 import BlockSettings from "./BlockSettings.jsx";
 import ObsPanel, { ObsTitle } from "./ObsPanel.jsx";
 import ObsSkeleton from "./ObsSkeleton.jsx";
@@ -22,14 +22,19 @@ import ObsStage from "./ObsStage.jsx";
 import SoundsDialog from "./SoundsDialog.jsx";
 
 const BACKDROP_CLASSES = { night: "showsNight", day: "showsDay", empty: "showsGrid", image: "showsImage" };
-const EXAMPLE_FIELDS = ["animation", "enterFrom", "side", "align"];
+const EXAMPLE_FIELDS = ["animation", "enterFrom", "align"];
 
 export default function ObsEditor({ data, mustParticipate }) {
   const { language, t } = useI18n();
   const { error } = useNotifications();
   const navigate = useNavigate();
   const returnTarget = useReturnTarget();
-  const { players, challengeId, overlay } = data;
+  const { players, challengeId, challenge } = data;
+  const zoneName = t("obsConfig.sampleZone");
+  const overlays = useMemo(
+    () => new Map(players.map(({ id }) => [id, sampleOverlay({ players, playerId: id, challenge, zoneName })])),
+    [players, challenge, zoneName]
+  );
   const sceneRef = useRef(null);
   const measureRef = useRef(null);
   const channelRef = useRef(null);
@@ -38,11 +43,12 @@ export default function ObsEditor({ data, mustParticipate }) {
   const [playerId, setPlayerId] = useState(() =>
     pickObsPlayer({
       players,
-      participantIds: overlay.players.map((player) => player.id_player),
+      participantIds: challenge?.players.map((player) => player.id_player) ?? [],
       storedId: readObsPlayer(),
       mustParticipate,
     })
   );
+  const overlay = overlays.get(playerId);
   const [selectedId, setSelectedId] = useState(null);
   const [backdrop, setBackdrop] = useState("night");
   const [isSoundsOpen, setIsSoundsOpen] = useState(false);
@@ -169,7 +175,7 @@ export default function ObsEditor({ data, mustParticipate }) {
 
   useEffect(() => {
     function handleKeys(event) {
-      const isTyping = event.target.matches?.("input:not([type=checkbox])");
+      const isTyping = event.target.matches?.("input:not([type=checkbox],[type=range])");
       if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z" && !isTyping) {
         event.preventDefault();
         undo();
@@ -204,7 +210,7 @@ export default function ObsEditor({ data, mustParticipate }) {
         players={players}
         playerId={playerId}
         challengeId={challengeId}
-        overlay={overlay}
+        overlays={overlays}
         editor={editor}
         selectedId={selectedId}
         backdrop={backdrop}
@@ -264,7 +270,7 @@ export default function ObsEditor({ data, mustParticipate }) {
       {isSoundsOpen ? (
         <SoundsDialog
           own={layout.blocks.alerts}
-          onChange={(fields) => editor.changeBlock("alerts", fields)}
+          onChange={(fields, options) => editor.changeBlock("alerts", fields, options)}
           onClose={() => setIsSoundsOpen(false)}
         />
       ) : null}

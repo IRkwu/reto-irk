@@ -2,14 +2,12 @@ import Checkbox from "../../components/Expedition/Checkbox.jsx";
 import Stepper from "../../components/Expedition/Stepper.jsx";
 import Switch from "../../components/Expedition/Switch.jsx";
 import { useI18n } from "../../i18n";
-import { ALERT_KINDS, stepValue, wordsAlign } from "../../utils/overlayLayout.js";
-import { AlignPhoto } from "./BlockOwnSettings.jsx";
+import { ALERT_KINDS, ALIGNS, alignOf, stepValue } from "../../utils/overlayLayout.js";
 import ObsChoice from "./ObsChoice.jsx";
-import { RELOCATE, THREE_SIDES, textOptions } from "./obsOptions.js";
+import { RELOCATE, alignOptions, textOptions } from "./obsOptions.js";
 
 const ANIMATIONS = { slide: "slide", grow: "grow", flip: "flip", fade: "fade" };
 const ENTRIES = { left: "left", right: "right", top: "top", bottom: "bottom" };
-const STRIPES = { left: "shortLeft", right: "shortRight", top: "top", bottom: "bottom", none: "none" };
 const NEWEST = { first: "first", last: "lastPlace" };
 
 export default function AlertSettings({ layout, onChange }) {
@@ -18,56 +16,50 @@ export default function AlertSettings({ layout, onChange }) {
 
   return (
     <>
-      <ObsChoice
-        label={t("obsConfig.animation")}
-        options={textOptions(t, ANIMATIONS)}
-        value={own.animation}
-        onChange={(animation) => onChange({ animation }, RELOCATE)}
-      />
-      {own.animation === "slide" ? (
-        <ObsChoice
-          label={t("obsConfig.enterFrom")}
-          options={textOptions(t, ENTRIES)}
-          value={own.enterFrom}
-          onChange={(enterFrom) => onChange({ enterFrom }, RELOCATE)}
-        />
-      ) : null}
-      {layout.style === "original" ? (
-        <ObsChoice
-          label={t("obsConfig.stripe")}
-          options={textOptions(t, STRIPES)}
-          value={own.stripe}
-          onChange={(stripe) => onChange({ stripe }, RELOCATE)}
-        />
-      ) : null}
-      {layout.style === "card" ? null : (
-        <AlignPhoto id="alerts" label={t("obsConfig.alignImage")} layout={layout} onChange={onChange} />
-      )}
-      <ObsChoice
-        label={t("obsConfig.alignText")}
-        options={textOptions(t, THREE_SIDES)}
-        value={wordsAlign("alerts", layout)}
-        onChange={(align) => onChange({ align }, RELOCATE)}
-      />
-      <ObsChoice
-        label={t("obsConfig.newest")}
-        options={textOptions(t, NEWEST)}
-        value={own.newest}
-        onChange={(newest) => onChange({ newest }, RELOCATE)}
-      />
-      <Stepper
-        label={t("obsConfig.atOnce")}
-        value={own.max}
-        onStep={(direction) => onChange({ max: stepValue("max", own.max, direction) }, RELOCATE)}
-      />
-      <Stepper
-        label={t("obsConfig.last")}
-        value={t("obsConfig.seconds", { count: own.seconds })}
-        onStep={(direction) => onChange({ seconds: stepValue("seconds", own.seconds, direction) })}
-      />
-      <Switch checked={own.lives} onChange={(lives) => onChange({ lives }, RELOCATE)}>
-        {t("obsConfig.livesLeft")}
-      </Switch>
+      <div className="obsFields">
+        <div className="obsColumn">
+          <ObsChoice
+            label={t("obsConfig.alignment")}
+            options={alignOptions(t, ALIGNS)}
+            value={alignOf("alerts", layout)}
+            onChange={(align) => onChange({ align }, RELOCATE)}
+          />
+          <ObsChoice
+            label={t("obsConfig.newest")}
+            options={textOptions(t, NEWEST)}
+            value={own.newest}
+            onChange={(newest) => onChange({ newest }, RELOCATE)}
+          />
+          <Stepper
+            label={t("obsConfig.atOnce")}
+            value={own.max}
+            onStep={(direction) => onChange({ max: stepValue("max", own.max, direction) }, RELOCATE)}
+          />
+          <Switch checked={own.lives} onChange={(lives) => onChange({ lives }, RELOCATE)}>
+            {t("obsConfig.livesLeft")}
+          </Switch>
+        </div>
+        <div className="obsColumn">
+          <ObsChoice
+            label={t("obsConfig.animation")}
+            options={textOptions(t, ANIMATIONS)}
+            value={own.animation}
+            onChange={(animation) => onChange({ animation }, RELOCATE)}
+          />
+          <ObsChoice
+            label={t("obsConfig.enterFrom")}
+            options={textOptions(t, ENTRIES)}
+            value={own.enterFrom}
+            isIdle={own.animation !== "slide"}
+            onChange={(enterFrom) => onChange({ enterFrom }, RELOCATE)}
+          />
+          <Stepper
+            label={t("obsConfig.last")}
+            value={t("obsConfig.seconds", { count: own.seconds })}
+            onStep={(direction) => onChange({ seconds: stepValue("seconds", own.seconds, direction) })}
+          />
+        </div>
+      </div>
       <fieldset className="obsKinds">
         <legend>{t("obsConfig.whatAlerts")}</legend>
         {ALERT_KINDS.map((kind) => (

@@ -206,7 +206,7 @@
   color: var(--deep);
 }
 
-:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)):is(:focus,:focus-within) {
+:root:not([data-style="original"]) [data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],[type=range],.search input)):is(:focus,:focus-within) {
   --edge-line: var(--moss);
   border-color: var(--moss);
 }

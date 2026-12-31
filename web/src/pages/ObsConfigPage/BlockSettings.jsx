@@ -4,7 +4,7 @@ import { useI18n } from "../../i18n";
 import { stepValue } from "../../utils/overlayLayout.js";
 import AlertSettings from "./AlertSettings.jsx";
 import BlockOwnSettings from "./BlockOwnSettings.jsx";
-import { percent } from "./obsOptions.js";
+import { RELOCATE, percent, sliderOf } from "./obsOptions.js";
 
 export default function BlockSettings({
   id,
@@ -39,32 +39,37 @@ export default function BlockSettings({
       {id === "alerts" ? (
         <AlertSettings layout={layout} onChange={onChange} />
       ) : (
-        <BlockOwnSettings
-          id={id}
-          layout={layout}
-          overlay={overlay}
-          playerId={playerId}
-          playerName={playerName}
-          onChange={onChange}
-        />
+        <div className="obsFields">
+          <BlockOwnSettings
+            id={id}
+            layout={layout}
+            overlay={overlay}
+            playerId={playerId}
+            playerName={playerName}
+            onChange={onChange}
+          />
+        </div>
       )}
       <div className="obsCommon">
         <Stepper
           label={t("obsConfig.size")}
           value={percent(own.size)}
-          onStep={(direction) => step("size", direction, { relocate: true })}
+          onStep={(direction) => step("size", direction, RELOCATE)}
+          slider={sliderOf(own, "size", onChange, RELOCATE)}
         />
         {hasNoPlate ? null : (
           <Stepper
             label={t("obsConfig.background")}
             value={own.background ? percent(own.background) : t("obsConfig.none")}
             onStep={(direction) => step("background", direction)}
+            slider={sliderOf(own, "background", onChange)}
           />
         )}
         <Stepper
           label={t("obsConfig.opacity")}
           value={percent(own.opacity)}
           onStep={(direction) => step("opacity", direction)}
+          slider={sliderOf(own, "opacity", onChange)}
         />
       </div>
     </>

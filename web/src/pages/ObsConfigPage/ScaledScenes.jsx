@@ -54,7 +54,7 @@ export function StyleSample({ style, theme, alert, overlay }) {
   return (
     <span className="obsSample" ref={boxRef} aria-hidden="true">
       <span ref={sceneRef} className={sceneClassName(style)} style={sceneColors(theme, null)}>
-        <section className="ov-block ov-alerts ov-stripe-left" style={{ "--ov-size": 1 }}>
+        <section className="ov-block ov-alerts ov-photo-left" style={{ "--ov-size": 1 }}>
           <OverlayAlert alert={alert} style={style} showsLives overlay={overlay} />
         </section>
       </span>

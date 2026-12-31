@@ -1,4 +1,5 @@
 :root[data-style="primitive"] [data-expedition][data-expedition] {
+  --slider-corner: 4px;
   --hide: 26px 14px 30px 12px / 14px 28px 13px 26px;
   --face: 30% 20% 34% 18% / 20% 32% 18% 30%;
   --chip: 14px 9px 16px 8px / 9px 15px 8px 14px;
@@ -48,7 +49,7 @@
 }
 
 :root[data-style="primitive"] [data-expedition][data-expedition] :is(.primary,.outline,.edit,.square,.danger,.pickButton,.stepButton,.obsHide,.profileActions a,.obsLink,.historyButton,.prefLinks a,.prefLinks button),
-:root[data-style="primitive"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)),
+:root[data-style="primitive"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],[type=range],.search input)),
 :root[data-style="primitive"] [data-expedition][data-expedition] .obsPage .tabs,
 :root[data-style="primitive"] [data-expedition][data-expedition] .prefOptions,
 :root[data-style="primitive"] [data-expedition][data-expedition] .chips button {
@@ -71,7 +72,7 @@
   background: var(--rose);
 }
 
-:root[data-style="primitive"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],.search input)) {
+:root[data-style="primitive"] [data-expedition][data-expedition] :is(.search,select,input:not([type=radio],[type=checkbox],[type=range],.search input)) {
   border: 2px solid color-mix(in srgb,var(--line) 80%,#000);
   background: var(--bg);
 }

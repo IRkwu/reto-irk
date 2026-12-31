@@ -1406,7 +1406,7 @@
   font-size: 15px;
 }
 
-[data-expedition] dialog input:focus:not([type=radio],[type=checkbox]),
+[data-expedition] dialog input:focus:not([type=radio],[type=checkbox],[type=range]),
 [data-expedition] select:focus,
 [data-expedition] .search:focus-within,
 [data-expedition] .chooser .search:focus-within {
@@ -4858,7 +4858,7 @@
   background: color-mix(in srgb,var(--moss) 13%,var(--base));
 }
 
-[data-mode="light"] [data-expedition] :is(.search:focus-within,.chooser .search:focus-within,dialog input:focus:not([type=radio],[type=checkbox]),select:focus,button:focus-visible,a:focus-visible) {
+[data-mode="light"] [data-expedition] :is(.search:focus-within,.chooser .search:focus-within,dialog input:focus:not([type=radio],[type=checkbox],[type=range]),select:focus,button:focus-visible,a:focus-visible) {
   background: var(--soft);
 }
 
@@ -6097,7 +6097,7 @@
 }
 
 :root:not([data-theme="expedition"]) [data-expedition] :is(.search:focus-within,.chooser .search:focus-within,select:focus),
-:root:not([data-theme="expedition"]) [data-expedition] dialog input:focus:not([type=radio],[type=checkbox]) {
+:root:not([data-theme="expedition"]) [data-expedition] dialog input:focus:not([type=radio],[type=checkbox],[type=range]) {
   background: var(--soft);
 }
 

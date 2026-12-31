@@ -4,7 +4,6 @@ import { challengeService } from "../../services/challengeService";
 import { overlayService } from "../../services/overlayService";
 import { playerService } from "../../services/playerService";
 import { listAll } from "../../utils/listing.js";
-import { sampleOverlay } from "../../utils/overlaySamples.js";
 
 export function useObsData(requestedChallengeId) {
   const [data, setData] = useState(null);
@@ -16,8 +15,8 @@ export function useObsData(requestedChallengeId) {
       listAll(challengeService.list, { status: "active" }),
     ]);
     const challenge = challenges.find(({ id }) => id === requestedChallengeId) || challenges[0];
-    const overlay = challenge ? await overlayService.getOverlay(challenge.id) : sampleOverlay(players);
-    return { players, challengeId: challenge?.id ?? null, overlay };
+    const overlay = challenge ? await overlayService.getOverlay(challenge.id) : null;
+    return { players, challengeId: challenge?.id ?? null, challenge: overlay };
   }, [requestedChallengeId]);
 
   const handleData = useCallback((next) => {

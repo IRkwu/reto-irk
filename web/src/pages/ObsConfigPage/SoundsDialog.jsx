@@ -16,7 +16,7 @@ import {
   soundTitle,
 } from "../../utils/overlaySounds.js";
 import { SOUND_FILES } from "../../utils/soundFiles.js";
-import { percent } from "./obsOptions.js";
+import { percent, sliderOf } from "./obsOptions.js";
 import SoundWave from "./SoundWave.jsx";
 
 const NO_SOUND = "none";
@@ -111,8 +111,12 @@ export default function SoundsDialog({ own, onChange, onClose }) {
     <Dialog open bare dismissible title={t("obsConfig.soundsTitle")} className="chooser soundMenu" onClose={onClose}>
       <div className="soundHead">
         <h2>{t("obsConfig.soundsTitle")}</h2>
-        <ExpeditionIcon name="sound" size={20} />
-        <Stepper label={t("obsConfig.volume")} value={percent(own.volume)} onStep={stepVolume} />
+        <Stepper
+          label={t("obsConfig.volume")}
+          value={percent(own.volume)}
+          onStep={stepVolume}
+          slider={{ ...sliderOf(own, "volume", onChange), onRelease: () => play(soundId, own.volume) }}
+        />
         <IconButton icon="close" label={t("common.close")} onClick={onClose} />
       </div>
       <OptionGroup

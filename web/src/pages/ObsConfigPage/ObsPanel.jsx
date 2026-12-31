@@ -53,7 +53,7 @@ export default function ObsPanel({
   players,
   playerId,
   challengeId,
-  overlay,
+  overlays,
   editor,
   selectedId,
   backdrop,
@@ -71,6 +71,7 @@ export default function ObsPanel({
   const [copyAnchor, setCopyAnchor] = useState(null);
   const { layout, layouts, connectedIds, change } = editor;
   const player = players.find(({ id }) => id === playerId);
+  const overlay = overlays.get(playerId);
   const sampleAlert = stillAlerts(overlay, createLayout().blocks.alerts)[0];
   const copyItems = [
     ...players
@@ -130,7 +131,7 @@ export default function ObsPanel({
             return (
               <div key={id} className="obsLayout">
                 <button type="button" aria-pressed={id === playerId} onClick={() => onSelectPlayer(id)}>
-                  <LayoutThumb layout={layouts[id] || createLayout()} overlay={overlay} playerId={id} />
+                  <LayoutThumb layout={layouts[id] || createLayout()} overlay={overlays.get(id)} playerId={id} />
                   <span className="obsOwner">
                     <b>{name}</b>
                     <small className={isLive ? "obsStatus isLive" : "obsStatus"}>

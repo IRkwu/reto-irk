@@ -1,36 +1,35 @@
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { pageOf, participantOf, pendingOf } from "../../utils/overlayFeed.js";
-import { showsBar, showsImage } from "../../utils/overlayLayout.js";
+import { listClassName, showsBar } from "../../utils/overlayLayout.js";
 import ExpeditionIcon from "../Expedition/ExpeditionIcon.jsx";
 import OverlayAlert from "./OverlayAlert.jsx";
-import { LevelIcon, OverlayHeart } from "./OverlayInk.jsx";
+import { OverlayHeart } from "./OverlayInk.jsx";
 import { OverlayDino, OverlayFace } from "./OverlayPictures.jsx";
 
-const SMOOTH_FROM = 21;
+const MAX_LARGE_MARKS = 20;
+const MAX_MARKS_PER_ROW = 40;
 
 function Gauge({ value, total, ofLives = false }) {
-  const isSmooth = total >= SMOOTH_FROM;
-  const className = ["ov-bar", isSmooth && "ov-smooth", ofLives && "ov-of-lives"].filter(Boolean).join(" ");
+  const isDense = total > MAX_LARGE_MARKS;
+  const className = ["ov-bar", isDense && "ov-dense", ofLives && "ov-of-lives"].filter(Boolean).join(" ");
 
   return (
-    <div className={className}>
-      {isSmooth ? (
-        <i className="ov-on" style={{ flex: `0 0 ${(value / total) * 100}%` }} />
-      ) : (
-        Array.from({ length: total }, (_, index) => <i key={index} className={index < value ? "ov-on" : ""} />)
-      )}
+    <div className={className} style={{ "--ov-rows": Math.ceil(total / MAX_MARKS_PER_ROW) }}>
+      {Array.from({ length: total }, (_, index) => (
+        <i key={index} className={index < value ? "ov-on" : ""} />
+      ))}
     </div>
   );
 }
 
-function TitleBlock({ own, layout, overlay }) {
-  const zoneName = overlay.spawn_zone?.name;
+function TitleBlock({ own, layout, overlay, playerId }) {
+  const zoneName = (participantOf(overlay, playerId)?.spawn_zone ?? overlay.spawn_zone)?.name;
   const place = [own.map && overlay.map?.name, own.zone && zoneName].filter(Boolean).join(" · ");
 
   return (
     <div className="ov-plate">
-      {showsImage(layout) ? <figure /> : null}
+      {own.image && layout.style !== "original" ? <figure /> : null}
       <div className="ov-words">
         <b>{overlay.challenge_name}</b>
         {place ? (
@@ -65,11 +64,7 @@ function LivesBlock({ own, layout, overlay, lives }) {
   return (
     <div className={`ov-plate ${warning} ${own.form === "bar" ? "ov-with-bar" : ""}`}>
       <p>
-        {layout.style === "hud" ? (
-          <LevelIcon name="heart" part={total ? current / total : 0} />
-        ) : (
-          <OverlayHeart style={layout.style} />
-        )}
+        <OverlayHeart style={layout.style} />
         <bdi>
           <em>{t("overlay.hp")}</em>
           <b>{current}</b>
@@ -104,7 +99,7 @@ function TamesBlock({ own, layout, overlay }) {
   return (
     <div className="ov-plate">
       <p>
-        {layout.style === "hud" ? <LevelIcon name="dinos" part={part} /> : <ExpeditionIcon name="dinos" />}
+        <ExpeditionIcon name="dinos" filled={layout.style === "hud"} />
         <bdi>
           <span>{t(before)}</span>
           <b>{number}</b>
@@ -124,9 +119,9 @@ function TamesBlock({ own, layout, overlay }) {
   );
 }
 
-function PlayersBlock({ own, overlay }) {
+function PlayersBlock({ own, layout, overlay }) {
   return (
-    <ul className={`ov-${own.list} ov-show-${own.show}`}>
+    <ul className={listClassName("players", layout)}>
       {overlay.players.map((player) => (
         <li key={player.challenge_player_id} className="ov-plate">
           {own.show !== "name" ? (
@@ -146,7 +141,7 @@ function PendingBlock({ own, layout, overlay, playerId, turn }) {
   const dinos = pendingOf(overlay, own, playerId);
   const names = dinos.map((dino) => dino.dino_name).join("\n");
   const rotates = dinos.length > own.amount;
-  const showsOwner = own.owner === "all" || !participantOf(overlay, playerId);
+  const showsOwner = own.show !== "photo" && (own.owner === "all" || !participantOf(overlay, playerId));
 
   return (
     <div key={rotates ? turn : "still"} className={rotates && turn !== firstTurn ? "ov-stack ov-turning" : "ov-stack"}>
@@ -157,7 +152,7 @@ function PendingBlock({ own, layout, overlay, playerId, turn }) {
         </p>
       ) : null}
       {dinos.length ? (
-        <ul className={`ov-${own.list} ov-show-${own.show}`}>
+        <ul className={listClassName("pending", layout)}>
           {pageOf(dinos, own.amount, turn).map((dino) => {
             const owner = overlay.players.find((player) => player.challenge_player_id === dino.challenge_player_id);
             return (

@@ -204,13 +204,13 @@
   position: absolute;
   z-index: 3;
   display: grid;
-  gap: 8px;
+  gap: 10px;
   align-content: start;
   background: var(--base);
   border-radius: 12px;
-  padding: 8px 14px 13px;
+  padding: 8px 16px 14px;
   box-shadow: 0 12px 30px #000a;
-  width: 312px;
+  width: 600px;
   max-height: 100%;
   overflow: auto;
   scrollbar-width: thin;
@@ -240,17 +240,37 @@
 
 [data-expedition] .obsFloat .prefSwitch {
   justify-content: space-between;
-  margin-inline: -8px;
-  padding: 0 8px;
+  margin-inline: -10px;
+  padding: 0 10px;
   min-height: 36px;
   font-weight: 500;
 }
 
 [data-expedition] .obsFloat .tabs button {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 34px;
   padding: 0 4px;
   font-size: 13px;
+}
+
+[data-expedition] .obsFloat .tabs button:not(:has(.obsName)) {
+  flex-shrink: 0;
+}
+
+[data-expedition] .obsFloat .tabs button:has(.obsName) {
+  min-width: 0;
+}
+
+[data-expedition] .obsFloat .tabs:has(.obsName) button {
+  padding-inline: 12px;
+}
+
+[data-expedition] .obsName {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 [data-expedition] .obsFloat .tabs {
@@ -260,6 +280,7 @@
 
 [data-expedition] .obsOption {
   display: grid;
+  grid-template-columns: minmax(0,1fr);
   gap: 5px;
   font-size: 14px;
 }
@@ -268,24 +289,121 @@
   color: var(--dim);
 }
 
+[data-expedition] .obsFields {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0 32px;
+}
+
+[data-expedition] .obsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+[data-expedition] .obsReveal {
+  display: grid;
+  grid-template: 1fr/minmax(0,1fr);
+  transition: grid-template-rows .18s ease,margin-top .18s ease,opacity .18s ease,visibility .18s;
+}
+
+[data-expedition] .obsReveal.isIdle {
+  grid-template-rows: 0fr;
+  margin-top: -10px;
+  opacity: 0;
+  visibility: hidden;
+}
+
+[data-expedition] .obsReveal .obsOption {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+[data-expedition] .obsFields:before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 50%;
+  width: 1px;
+  background: var(--line);
+}
+
 [data-expedition] .obsCommon {
   display: grid;
-  gap: 7px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px 24px;
   border-top: 1px solid var(--line);
   padding-top: 10px;
-  margin-top: 3px;
+}
+
+[data-expedition] .stepper.hasSlider {
+  display: grid;
+  grid-template-columns: 34px minmax(0,1fr) 34px;
+  gap: 4px 8px;
+}
+
+[data-expedition] .hasSlider span {
+  grid-area: 1/1/2/3;
+  margin: 0;
+}
+
+[data-expedition] .hasSlider output {
+  grid-area: 1/2/2/4;
+  text-align: right;
+}
+
+[data-expedition] .stepper input[type=range] {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(90deg,var(--moss) var(--filled),var(--line) var(--filled)) center/100% 4px no-repeat;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+[data-expedition] .stepper input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: var(--slider-corner,50%);
+  background: var(--moss);
+}
+
+[data-expedition] .stepper input[type=range]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: var(--slider-corner,50%);
+  background: var(--moss);
+}
+
+[data-expedition] .stepper input[type=range]:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
 }
 
 [data-expedition] .obsKinds {
   border: 0;
-  padding: 0;
-  margin: 2px 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  padding: 8px 0 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 2px 8px;
 }
 
 [data-expedition] .obsKinds legend {
+  float: left;
+  width: 100%;
   padding: 0;
   color: var(--dim);
   font-size: 14px;
@@ -300,7 +418,8 @@
 }
 
 [data-expedition] .isMoving .obsFloat {
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 [data-expedition] .obsFloatHead .stepButton {
@@ -777,6 +896,7 @@
 }
 
 [data-expedition] .obsSounds .pickButton {
+  margin-top: 8px;
   min-height: 40px;
   padding: 4px 10px;
   gap: 9px;
@@ -797,11 +917,6 @@
 [data-expedition] .soundHead h2 {
   margin-right: auto;
   font-size: 21px;
-}
-
-[data-expedition] .soundHead>svg {
-  display: none;
-  color: var(--dim);
 }
 
 [data-expedition] .soundKinds {
@@ -960,15 +1075,16 @@
   }
 
   [data-expedition] .soundHead {
+    flex-wrap: wrap;
     gap: 8px;
     padding-left: 6px;
   }
 
-  [data-expedition] .soundHead>svg {
-    display: block;
+  [data-expedition] .soundHead .stepper {
+    order: 1;
+    flex: 1 0 100%;
   }
 
-  [data-expedition] .soundHead .stepper span,
   [data-expedition] .soundKinds span {
     display: none;
   }
@@ -1013,6 +1129,54 @@
   [data-expedition] .soundCards {
     flex: none;
     overflow: visible;
+  }
+}
+
+@media (max-width:560px),(min-width:821px) and (max-width:960px) {
+  [data-expedition] .obsFloat {
+    width: 312px;
+  }
+
+  [data-expedition] .obsFields {
+    grid-template-columns: minmax(0,1fr);
+    row-gap: 10px;
+  }
+
+  [data-expedition] .obsFields:before {
+    display: none;
+  }
+
+  [data-expedition] .obsKinds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  [data-expedition] .obsKinds legend {
+    grid-column: 1/-1;
+  }
+
+  [data-expedition] .obsCommon {
+    grid-template-columns: minmax(0,1fr);
+    gap: 7px;
+  }
+
+  [data-expedition] .stepper.hasSlider {
+    grid-template-columns: 66px 34px minmax(0,1fr) 34px 44px;
+  }
+
+  [data-expedition] .hasSlider span {
+    grid-area: 1/1;
+  }
+
+  [data-expedition] .hasSlider output {
+    grid-area: 1/5;
+    min-width: 0;
+  }
+}
+
+@media (max-width:560px) {
+  [data-expedition] .obsFloat {
+    width: 100%;
   }
 }
 

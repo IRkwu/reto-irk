@@ -11,8 +11,14 @@ function AlertDetail({ event, isOriginal, showsLives }) {
   const lives = showsLives && event.lives_after != null ? countLabel(t, event.lives_after, "overlay.oneLife", "overlay.manyLives") : null;
 
   if (isOriginal) {
-    const text = [event.player_name, event.dino_name, lives].filter(Boolean).join(" · ");
-    return text ? <span>{text}</span> : null;
+    const rest = [event.dino_name, lives].filter(Boolean).join(" · ");
+    return event.player_name || rest ? (
+      <span>
+        {event.player_name ? <bdi className="ov-who">{event.player_name}</bdi> : null}
+        {event.player_name && rest ? " · " : null}
+        {rest}
+      </span>
+    ) : null;
   }
   if (!event.dino_name) {
     return lives ? (
@@ -28,7 +34,7 @@ function AlertDetail({ event, isOriginal, showsLives }) {
     <span>
       {event.player_name ? (
         <>
-          {t(event.event_type === "dino_tamed" ? "overlay.tamedBy" : "overlay.undoneBy")} <em>{event.player_name}</em>
+          {t(event.event_type === "dino_tamed" ? "overlay.tamedBy" : "overlay.undoneBy")} <em className="ov-who">{event.player_name}</em>
         </>
       ) : null}
       {event.player_name && lives ? <u> · </u> : null}
@@ -41,7 +47,7 @@ export default function OverlayAlert({ alert, style, showsLives, overlay }) {
   const { t } = useI18n();
   const { event } = alert;
   const isOriginal = style === "original";
-  const isCard = style === "card";
+  const isCard = style === "primitive";
   const player = overlay.players.find((item) => item.id_player === event.id_player);
   const className = [
     "ov-alert ov-plate",

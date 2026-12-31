@@ -44,7 +44,16 @@ function useCanvasSize(canvasRef) {
   return size;
 }
 
-function placeFloat(float, block, canvas, isRight, isTop) {
+function touches(one, other) {
+  return (
+    one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom
+  );
+}
+
+function placeFloat(float, block, canvas, own) {
+  const isRight = own.h === "right";
+  const isTop = own.v === "top";
+  const place = [block.dataset.block, own.h, own.v, own.x, own.y];
   if (window.innerWidth <= NARROW_WIDTH) {
     float.style.left = "";
     float.style.top = "";
@@ -52,11 +61,22 @@ function placeFloat(float, block, canvas, isRight, isTop) {
   }
   const area = canvas.getBoundingClientRect();
   const target = block.getBoundingClientRect();
-  const { width, height } = float.getBoundingClientRect();
+  const current = float.getBoundingClientRect();
+  const { width, height } = current;
+  const spot = [place, area.width, area.height].join();
+  if (float.dataset.spot === spot && current.bottom <= area.bottom && !touches(current, target)) {
+    return;
+  }
+  float.dataset.spot = spot;
   const after = target.right - area.left + FLOAT_GAP;
   const before = target.left - area.left - width - FLOAT_GAP;
-  const left = isRight || after + width > area.width ? Math.max(FLOAT_EDGE, before) : after;
-  const wanted = isTop ? target.top - area.top : target.bottom - area.top - height;
+  const fitsBefore = before >= 0;
+  const fitsAfter = after + width <= area.width;
+  const aligned = Math.min(Math.max(FLOAT_EDGE, target.left - area.left), area.width - width - FLOAT_EDGE);
+  const beside = fitsBefore && (isRight || !fitsAfter) ? before : after;
+  const left = fitsBefore || fitsAfter ? beside : aligned;
+  const gap = fitsBefore || fitsAfter ? -target.height : FLOAT_GAP;
+  const wanted = isTop ? target.bottom - area.top + gap : target.top - area.top - height - gap;
   const top = Math.min(Math.max(FLOAT_EDGE, wanted), area.height - height - FLOAT_EDGE);
   float.style.left = `${left}px`;
   float.style.top = `${Math.max(0, top)}px`;
@@ -91,8 +111,9 @@ export default function ObsStage({
   useLayoutEffect(() => {
     placeRef.current = () => {
       const block = selectedId && sceneRef.current?.querySelector(`[data-block="${selectedId}"]`);
-      if (block && floatRef.current) {
-        placeFloat(floatRef.current, block, canvasRef.current, selected.h === "right", selected.v === "top");
+      const isSliding = floatRef.current?.querySelector("input:active");
+      if (block && floatRef.current && !isSliding) {
+        placeFloat(floatRef.current, block, canvasRef.current, selected);
       }
     };
     placeRef.current();
@@ -102,8 +123,8 @@ export default function ObsStage({
     if (!showsFloat) {
       return undefined;
     }
-    const observer = new MutationObserver(() => placeRef.current());
-    observer.observe(floatRef.current, { childList: true, subtree: true });
+    const observer = new ResizeObserver(() => placeRef.current());
+    observer.observe(floatRef.current);
     return () => observer.disconnect();
   }, [showsFloat]);
 
@@ -225,7 +246,13 @@ export default function ObsStage({
         </div>
       </div>
       {showsFloat ? (
-        <div className="obsFloat" ref={floatRef} role="region" aria-label={t("obsConfig.blockSettings")}>
+        <div
+          className="obsFloat"
+          ref={floatRef}
+          role="region"
+          aria-label={t("obsConfig.blockSettings")}
+          onPointerUp={() => requestAnimationFrame(() => placeRef.current())}
+        >
           {children}
         </div>
       ) : null}

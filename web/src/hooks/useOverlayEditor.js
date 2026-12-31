@@ -23,6 +23,7 @@ export function useOverlayEditor({ playerId, sceneRef }) {
   const revisionsRef = useRef({});
   const skippedRef = useRef({});
   const relocateRef = useRef(null);
+  const slideStartRef = useRef(null);
   const queueRef = useRef(null);
 
   const layout = layouts ? layouts[playerId] || createLayout() : null;
@@ -146,16 +147,23 @@ export function useOverlayEditor({ playerId, sceneRef }) {
   );
 
   const change = useCallback(
-    (update, { relocate = false, isNew = false } = {}) => {
-      const previous = readLayout();
+    (update, { relocate = false, isNew = false, isContinued = false } = {}) => {
+      if (!isContinued) {
+        const current = readLayout();
+        slideStartRef.current = {
+          layout: current,
+          before: relocate && sceneRef.current ? measureBlocks(sceneRef.current, current) : null,
+        };
+        remember(current);
+      }
+      const { layout: previous, before } = slideStartRef.current;
       const next = update(previous);
       relocateRef.current = null;
       if (isNew) {
         relocateRef.current = { before: [] };
-      } else if (relocate && sceneRef.current) {
-        relocateRef.current = { before: measureBlocks(sceneRef.current, previous) };
+      } else if (before) {
+        relocateRef.current = { before };
       }
-      remember(previous);
       store(next);
     },
     [readLayout, remember, sceneRef, store]
