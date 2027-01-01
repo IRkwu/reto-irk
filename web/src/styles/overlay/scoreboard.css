@@ -1,0 +1,289 @@
+.ov-style-scoreboard {
+  font-family: Bahnschrift,"Arial Narrow",Arial,sans-serif;
+  font-stretch: condensed;
+  --ov-dark: color-mix(in srgb,var(--ov-plate) 93%,var(--ov-good));
+  --ov-deep: color-mix(in srgb,var(--ov-plate) 82%,#000);
+}
+
+.ov-style-scoreboard .ov-plate {
+  border-radius: 0;
+}
+
+.ov-style-scoreboard .ov-plate:before {
+  background: var(--ov-dark);
+}
+
+.ov-style-scoreboard .ov-title .ov-plate {
+  min-height: 3.9em;
+  align-items: stretch;
+}
+
+.ov-style-scoreboard .ov-title figure {
+  width: 4.6em;
+}
+
+.ov-style-scoreboard .ov-title .ov-words {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 9em;
+}
+
+.ov-style-scoreboard .ov-title b {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: .2em .6em .12em;
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.ov-style-scoreboard .ov-title.ov-words-right b {
+  justify-content: flex-end;
+}
+
+.ov-style-scoreboard .ov-title.ov-words-center b {
+  justify-content: center;
+}
+
+.ov-style-scoreboard .ov-title span {
+  padding: .16em .9em .2em;
+  background: var(--ov-good);
+  font-weight: 700;
+  font-size: 1.02em;
+}
+
+.ov-style-scoreboard .ov-title svg {
+  display: none;
+}
+
+.ov-style-scoreboard .ov-lives p {
+  height: 2.5em;
+  gap: 0;
+}
+
+.ov-style-scoreboard .ov-lives p svg {
+  width: 1.92em;
+  height: 1.92em;
+  font-size: 1.3em;
+  padding: .42em;
+  background: var(--ov-bad);
+}
+
+.ov-style-scoreboard .ov-lives b {
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0;
+  padding: 0 .3em 0 .38em;
+}
+
+.ov-style-scoreboard .ov-lives small {
+  font-size: 1.05em;
+  padding-right: .7em;
+}
+
+.ov-style-scoreboard .ov-bar {
+  margin: 0;
+  gap: 2px;
+  height: .36em;
+}
+
+.ov-style-scoreboard .ov-bar i {
+  border-radius: 0;
+}
+
+.ov-style-scoreboard .ov-tames .ov-plate {
+  min-width: 11em;
+}
+
+.ov-style-scoreboard .ov-tames p {
+  height: 2.5em;
+  gap: 0;
+  font-size: 1em;
+  text-transform: uppercase;
+}
+
+.ov-style-scoreboard .ov-tames p svg {
+  width: 1.92em;
+  height: 1.92em;
+  font-size: 1.3em;
+  padding: .38em;
+  background: var(--ov-good);
+}
+
+.ov-style-scoreboard .ov-tames p span {
+  padding: 0 1em 0 .7em;
+}
+
+.ov-style-scoreboard .ov-tames p b {
+  font-size: 1.6em;
+  font-weight: 700;
+  letter-spacing: 0;
+  padding-right: .4em;
+}
+
+.ov-style-scoreboard .ov-latest {
+  margin: 0;
+  padding: .3em .6em;
+}
+
+.ov-style-scoreboard .ov-players ul {
+  gap: 0;
+}
+
+.ov-style-scoreboard .ov-players .ov-row {
+  gap: .3em;
+}
+
+.ov-style-scoreboard .ov-players li {
+  height: 2.05em;
+  gap: 0;
+  min-width: 8.4em;
+}
+
+.ov-style-scoreboard .ov-players .ov-list li+li:after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: color-mix(in srgb,var(--ov-soft) 22%,transparent);
+}
+
+.ov-style-scoreboard .ov-face {
+  align-self: stretch;
+  width: 2.3em;
+  font-weight: 700;
+  background: var(--ov-face);
+}
+
+.ov-style-scoreboard .ov-name {
+  padding: 0 .7em;
+  font-size: 1.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.ov-style-scoreboard .ov-count {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-width: 1.9em;
+  font-size: 1.1em;
+  background: #ffffff17;
+  color: var(--ov-ink);
+}
+
+.ov-style-scoreboard .ov-show-photo li {
+  min-width: 0;
+}
+
+.ov-style-scoreboard .ov-alerts {
+  gap: .3em;
+}
+
+.ov-style-scoreboard .ov-alert {
+  height: 3.7em;
+  align-items: stretch;
+  min-width: 15em;
+}
+
+.ov-style-scoreboard .ov-alert figure {
+  width: 5em;
+  background: var(--ov-mark);
+  overflow: hidden;
+}
+
+.ov-style-scoreboard .ov-alert img {
+  padding: 4%;
+}
+
+.ov-style-scoreboard .ov-alert figure svg {
+  font-size: 2.1em;
+}
+
+.ov-style-scoreboard .ov-alert>div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 1em 0 .75em;
+}
+
+.ov-style-scoreboard .ov-alert b {
+  font-size: 1.62em;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.ov-style-scoreboard .ov-alert span {
+  font-size: .92em;
+  font-weight: 500;
+}
+
+.ov-style-scoreboard .ov-alerts.ov-photo-right .ov-alert {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.ov-style-scoreboard .ov-lives b:last-child {
+  padding-right: .38em;
+}
+
+.ov-style-scoreboard .ov-stack {
+  gap: 0;
+}
+
+.ov-style-scoreboard .ov-cap {
+  gap: 0;
+  height: 1.7em;
+  justify-content: space-between;
+}
+
+.ov-style-scoreboard .ov-cap:before {
+  background: var(--ov-good);
+}
+
+.ov-style-scoreboard .ov-cap :is(.ov-name,.ov-count) {
+  background: none;
+  font-weight: 700;
+}
+
+.ov-style-scoreboard .ov-portrait {
+  width: 3.2em;
+  --ov-face: color-mix(in srgb,var(--ov-good) 24%,var(--ov-plate));
+}
+
+.ov-style-scoreboard .ov-portrait img {
+  padding: 4%;
+}
+
+.ov-style-scoreboard .ov-owner {
+  align-self: stretch;
+  display: grid;
+  padding: 0!important;
+}
+
+.ov-style-scoreboard .ov-owner .ov-face {
+  width: 2em;
+  height: 100%;
+}
+
+.ov-style-scoreboard :is(.ov-title span,.ov-lives p svg,.ov-tames p svg,.ov-face,.ov-alert figure svg,.ov-cap .ov-name,.ov-cap .ov-count) {
+  color: var(--ov-deep);
+}
+
+.ov-style-scoreboard .ov-players .ov-grid {
+  column-gap: .3em;
+}
+
+.ov-style-scoreboard .ov-players .ov-grid li:nth-child(2):after {
+  display: none;
+}
+
+.ov-style-scoreboard .ov-pending .ov-gallery {
+  gap: 2px;
+  margin-top: 2px;
+}

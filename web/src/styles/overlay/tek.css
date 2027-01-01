@@ -1,0 +1,545 @@
+.ov-style-tek {
+  --ov-light: color-mix(in srgb,var(--ov-good) 74%,#fff);
+  --ov-glass: color-mix(in srgb,var(--ov-good) 9%,color-mix(in srgb,var(--ov-plate) 72%,#02070a));
+  --ov-cut: polygon(.7em 0,100% 0,100% calc(100% - .7em),calc(100% - .7em) 100%,0 100%,0 .7em);
+  --ov-edge: color-mix(in srgb,var(--ov-good) 52%,var(--ov-plate));
+  --ov-cutted: .55em;
+  --ov-deep: color-mix(in srgb,var(--ov-good) 5%,var(--ov-plate));
+  --ov-hexagon: polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);
+}
+
+.ov-style-tek .ov-plate {
+  border-radius: 0;
+  clip-path: polygon(var(--ov-cutted) 0,100% 0,100% calc(100% - var(--ov-cutted)),calc(100% - var(--ov-cutted)) 100%,0 100%,0 var(--ov-cutted));
+}
+
+.ov-style-tek .ov-plate:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--ov-fill);
+}
+
+.ov-style-tek .ov-title span {
+  font-size: .8em;
+  margin-top: .25em;
+  color: var(--ov-soft);
+}
+
+.ov-style-tek .ov-lives .ov-plate {
+  padding: .45em 1em .5em .9em;
+}
+
+.ov-style-tek .ov-lives .ov-hearts {
+  padding: .6em .8em;
+}
+
+.ov-style-tek .ov-lives p svg {
+  font-size: 1.4em;
+}
+
+.ov-style-tek .ov-lives b {
+  font-size: 2em;
+  font-weight: 300;
+}
+
+.ov-style-tek .ov-tames .ov-plate {
+  padding: .55em 1em .75em;
+  min-width: 13em;
+}
+
+.ov-style-tek .ov-tames p b {
+  font-size: 1.45em;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+
+.ov-style-tek .ov-bar i {
+  border-radius: 0;
+  transform: skewX(-22deg);
+}
+
+.ov-style-tek .ov-players li {
+  --ov-cut: polygon(0 0,100% 0,100% calc(100% - .6em),calc(100% - .6em) 100%,0 100%);
+}
+
+.ov-style-tek .ov-players.ov-photo-right .ov-lined li {
+  --ov-cut: polygon(0 0,100% 0,100% 100%,.6em 100%,0 calc(100% - .6em));
+}
+
+.ov-style-tek .ov-name {
+  font-weight: 600;
+}
+
+.ov-style-tek .ov-show-name li,
+.ov-style-tek .ov-players.ov-photo-right .ov-show-name.ov-lined li {
+  margin: 0;
+  padding: .3em 1.1em;
+}
+
+.ov-style-tek .ov-show-photo li,
+.ov-style-tek .ov-players.ov-photo-right .ov-show-photo.ov-lined li {
+  margin: 0;
+  height: auto;
+}
+
+.ov-style-tek .ov-show-photo li:before {
+  display: none;
+}
+
+.ov-style-tek .ov-alert.ov-bad {
+  --ov-light: color-mix(in srgb,var(--ov-bad) 80%,#fff);
+  --ov-glass: color-mix(in srgb,var(--ov-bad) 13%,color-mix(in srgb,var(--ov-plate) 72%,#02070a));
+  --ov-edge: color-mix(in srgb,var(--ov-bad) 62%,var(--ov-plate));
+  --ov-deep: color-mix(in srgb,var(--ov-bad) 6%,var(--ov-plate));
+}
+
+.ov-style-tek .ov-alert figure {
+  top: 50%;
+}
+
+.ov-style-tek .ov-alert b {
+  font-size: 1.42em;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+
+.ov-style-tek .ov-alert span {
+  font-size: .8em;
+}
+
+.ov-style-tek :is(.ov-alert figure,.ov-face,.ov-title figure) {
+  isolation: isolate;
+  overflow: visible;
+}
+
+.ov-style-tek :is(.ov-alert figure,.ov-face,.ov-title figure):before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2.4px;
+  clip-path: inherit;
+  background: var(--ov-inner,var(--ov-glass)) center/cover;
+}
+
+.ov-style-tek .ov-face {
+  color: var(--ov-face);
+  --ov-inner: color-mix(in srgb,var(--ov-face) 20%,var(--ov-glass));
+}
+
+.ov-style-tek .ov-face img {
+  inset: 2.4px;
+}
+
+.ov-style-tek .ov-drawn img {
+  filter: invert(1);
+  padding: 14%;
+  clip-path: none;
+}
+
+.ov-style-tek .ov-players .ov-show-photo li .ov-face {
+  position: relative;
+  left: 0!important;
+  right: 0!important;
+}
+
+.ov-style-tek .ov-players .ov-row.ov-show-photo {
+  gap: .35em;
+}
+
+.ov-style-tek .ov-players .ov-show-photo.ov-list li+li {
+  margin-top: 0;
+}
+
+.ov-style-tek .ov-photo-right .ov-alert {
+  justify-content: flex-end;
+  text-align: right;
+  flex-direction: row-reverse;
+}
+
+.ov-style-tek .ov-photo-right .ov-alert figure {
+  left: auto;
+}
+
+.ov-style-tek .ov-row.ov-show-photo li:has(.ov-count):not(:last-child) {
+  margin-right: .45em!important;
+}
+
+.ov-style-tek :is(.ov-lives,.ov-tames).ov-words-center p {
+  justify-content: center;
+}
+
+.ov-style-tek :is(.ov-lives,.ov-tames).ov-words-center p bdi {
+  flex: 0 1 auto;
+}
+
+.ov-style-tek .ov-cap .ov-name {
+  font-weight: 400;
+}
+
+.ov-style-tek .ov-owner .ov-face {
+  left: 0!important;
+  right: 0!important;
+}
+
+.ov-style-tek .ov-plate:before {
+  clip-path: none;
+  background: linear-gradient(color-mix(in srgb,var(--ov-good) 9%,transparent) 1px,transparent 1px) 0 0/100% 1.1em,linear-gradient(90deg,color-mix(in srgb,var(--ov-good) 9%,transparent) 1px,transparent 1px) 0 0/1.1em 100%,color-mix(in srgb,var(--ov-deep) 94%,transparent);
+}
+
+.ov-style-tek .ov-plate:after,
+.ov-style-tek .ov-players li:after {
+  display: block;
+  z-index: 3;
+  background: var(--ov-edge);
+  clip-path: polygon(evenodd,var(--ov-cutted) 0,100% 0,100% calc(100% - var(--ov-cutted)),calc(100% - var(--ov-cutted)) 100%,0 100%,0 var(--ov-cutted),var(--ov-cutted) 0,calc(var(--ov-cutted) + .8px) 2px,2px calc(var(--ov-cutted) + .8px),2px calc(100% - 2px),calc(100% - var(--ov-cutted) - .8px) calc(100% - 2px),calc(100% - 2px) calc(100% - var(--ov-cutted) - .8px),calc(100% - 2px) 2px,calc(var(--ov-cutted) + .8px) 2px);
+}
+
+.ov-style-tek :is(.ov-alert figure,.ov-title figure,.ov-portrait) {
+  --ov-lean: 1.1em;
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  left: auto;
+  translate: none;
+  height: auto;
+  background: color-mix(in srgb,var(--ov-light) 80%,#fff);
+  clip-path: polygon(0 0,100% 0,calc(100% - var(--ov-lean)) 100%,0 100%);
+}
+
+.ov-style-tek :is(.ov-alert figure,.ov-title figure,.ov-portrait):before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--ov-inner) center/cover;
+  clip-path: polygon(0 0,calc(100% - 3px) 0,calc(100% - var(--ov-lean) - 3px) 100%,0 100%);
+}
+
+.ov-style-tek .ov-photo-right .ov-alert figure,
+.ov-style-tek .ov-title.ov-photo-right figure,
+.ov-style-tek .ov-photo-right .ov-lined .ov-portrait {
+  clip-path: polygon(var(--ov-lean) 0,100% 0,100% 100%,0 100%);
+}
+
+.ov-style-tek .ov-photo-right .ov-alert figure:before,
+.ov-style-tek .ov-title.ov-photo-right figure:before,
+.ov-style-tek .ov-photo-right .ov-lined .ov-portrait:before {
+  clip-path: polygon(calc(var(--ov-lean) + 3px) 0,100% 0,100% 100%,3px 100%);
+}
+
+.ov-style-tek .ov-title .ov-plate {
+  padding: 0;
+  min-height: 3.9em;
+  gap: 0;
+}
+
+.ov-style-tek .ov-title figure {
+  width: 5.4em;
+  --ov-inner: var(--ov-map);
+}
+
+.ov-style-tek .ov-title .ov-words {
+  padding: .4em 1.3em .5em .7em;
+}
+
+.ov-style-tek .ov-title.ov-photo-right .ov-words {
+  padding: .4em .7em .5em 1.3em;
+}
+
+.ov-style-tek .ov-title b {
+  font-weight: 300;
+  letter-spacing: 0;
+  font-size: 1.4em;
+}
+
+.ov-style-tek .ov-title svg {
+  color: var(--ov-good);
+}
+
+.ov-style-tek .ov-bar i.ov-on {
+  box-shadow: none;
+}
+
+.ov-style-tek .ov-face:not(.ov-portrait) {
+  position: relative;
+  right: auto;
+  width: 2.1em;
+  height: 2.1em;
+  background: var(--ov-face);
+  color: #182031;
+  clip-path: var(--ov-hexagon);
+}
+
+.ov-style-tek .ov-face:not(.ov-portrait):before {
+  display: none;
+}
+
+.ov-style-tek .ov-face:not(.ov-portrait) img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  clip-path: none;
+}
+
+.ov-style-tek .ov-drawn:not(.ov-portrait) {
+  background: color-mix(in srgb,var(--ov-good) 24%,var(--ov-plate));
+}
+
+.ov-style-tek .ov-players li,
+.ov-style-tek .ov-players.ov-photo-right .ov-lined li {
+  --ov-cutted: .45em;
+  margin: 0;
+  height: auto;
+  min-width: 8em;
+  gap: .5em;
+}
+
+.ov-style-tek .ov-players ul,
+.ov-style-tek .ov-pending .ov-row {
+  gap: .3em;
+}
+
+.ov-style-tek .ov-players .ov-list li+li {
+  margin-top: 0;
+}
+
+.ov-style-tek .ov-players .ov-show-name li {
+  padding: .4em 1em;
+  min-width: 0;
+}
+
+.ov-style-tek .ov-players .ov-show-photo li,
+.ov-style-tek .ov-players.ov-photo-right .ov-show-photo.ov-lined li {
+  padding: 0;
+  min-width: 0;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-show-photo li {
+  clip-path: none;
+}
+
+.ov-style-tek .ov-pending li {
+  clip-path: polygon(var(--ov-cutted) 0,100% 0,100% calc(100% - var(--ov-cutted)),calc(100% - var(--ov-cutted)) 100%,0 100%,0 var(--ov-cutted));
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-show-photo li:after {
+  display: none;
+}
+
+.ov-style-tek .ov-pending li,
+.ov-style-tek .ov-pending.ov-photo-right .ov-lined li {
+  min-height: 2.5em;
+}
+
+.ov-style-tek .ov-pending .ov-show-all li {
+  padding: 0 1em 0 0;
+}
+
+.ov-style-tek .ov-pending.ov-photo-right .ov-show-all.ov-lined li {
+  padding: 0 0 0 1em;
+}
+
+.ov-style-tek .ov-portrait {
+  width: 4.4em;
+  font-size: 1em;
+  --ov-inner: radial-gradient(circle at 40% 45%,color-mix(in srgb,var(--ov-good) 40%,var(--ov-plate)),color-mix(in srgb,var(--ov-good) 14%,var(--ov-plate)) 75%);
+}
+
+.ov-style-tek .ov-portrait img {
+  clip-path: none;
+  position: absolute;
+  inset: 0;
+  width: calc(100% - var(--ov-lean) - .15em);
+  height: 100%;
+  padding: 4%;
+}
+
+.ov-style-tek .ov-photo-right .ov-portrait img {
+  left: auto;
+  right: 0;
+}
+
+.ov-style-tek .ov-cap {
+  --ov-cutted: .45em;
+  padding: .3em .8em;
+}
+
+.ov-style-tek .ov-count {
+  color: var(--ov-good);
+  font-weight: 700;
+  font-size: 1em;
+}
+
+.ov-style-tek .ov-owner .ov-face:not(.ov-portrait) {
+  font-size: .8em;
+}
+
+.ov-style-tek .ov-alerts {
+  gap: .4em;
+}
+
+.ov-style-tek .ov-alert,
+.ov-style-tek .ov-photo-right .ov-alert {
+  min-width: 18.5em;
+  min-height: 4.6em;
+  margin: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+.ov-style-tek .ov-alert figure,
+.ov-style-tek .ov-photo-right .ov-alert figure {
+  --ov-lean: 1.5em;
+  width: 7.2em;
+  right: auto;
+  --ov-inner: radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ov-mark) 84%,#fff),color-mix(in srgb,var(--ov-mark) 84%,var(--ov-plate)) 95%);
+}
+
+.ov-style-tek .ov-alert img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: .25em 1em .25em .3em;
+  object-fit: contain;
+}
+
+.ov-style-tek .ov-photo-right .ov-alert img {
+  padding: .25em .3em .25em 1em;
+}
+
+.ov-style-tek .ov-alert figure svg {
+  font-size: 2.3em;
+  color: color-mix(in srgb,var(--ov-plate) 90%,#000);
+  translate: -.15em 0;
+}
+
+.ov-style-tek .ov-photo-right .ov-alert figure svg {
+  translate: .15em 0;
+}
+
+.ov-style-tek .ov-alert>div {
+  align-self: center;
+  padding: .4em 1.2em .5em .8em;
+}
+
+.ov-style-tek .ov-photo-right .ov-alert>div {
+  padding: .4em .8em .5em 1.2em;
+}
+
+.ov-style-tek .ov-alert em {
+  color: var(--ov-mark);
+}
+
+.ov-style-tek .ov-players .ov-list .ov-face.ov-portrait {
+  left: 0!important;
+  right: 0!important;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) li,
+.ov-style-tek .ov-players:not(.ov-pending).ov-photo-right .ov-lined li {
+  clip-path: none;
+  height: 2.15em;
+  min-width: 7.8em;
+  margin: 0 0 0 1.35em;
+  padding: 0 1em 0 1.75em;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending).ov-photo-right .ov-lined li {
+  margin: 0 1.35em 0 0;
+  padding: 0 1.75em 0 1em;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) li:before {
+  clip-path: polygon(var(--ov-cutted) 0,100% 0,100% calc(100% - var(--ov-cutted)),calc(100% - var(--ov-cutted)) 100%,0 100%,0 var(--ov-cutted));
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-list {
+  gap: .85em;
+  padding: .4em 0;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-row {
+  gap: .5em;
+  padding: .4em 0;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-face {
+  position: absolute;
+  z-index: 4;
+  left: -1.5em;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3.1em;
+  height: 3.1em;
+  font-size: .92em;
+  background: linear-gradient(200deg,var(--ov-light),var(--ov-edge) 60%,var(--ov-light));
+  --ov-inner: var(--ov-face);
+}
+
+.ov-style-tek .ov-players:not(.ov-pending).ov-photo-right .ov-lined .ov-face {
+  left: auto;
+  right: -1.5em;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-face:before {
+  display: block;
+  inset: 2.4px;
+  clip-path: var(--ov-hexagon);
+  background: var(--ov-inner);
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-face img {
+  position: absolute;
+  inset: 2.4px;
+  width: calc(100% - 4.8px);
+  height: calc(100% - 4.8px);
+  clip-path: var(--ov-hexagon);
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-drawn {
+  --ov-inner: color-mix(in srgb,var(--ov-good) 24%,var(--ov-plate));
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-show-name li,
+.ov-style-tek .ov-players:not(.ov-pending).ov-photo-right .ov-show-name.ov-lined li {
+  margin: 0;
+  padding: 0 1em;
+  min-width: 0;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-show-name {
+  gap: .35em;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-show-photo li,
+.ov-style-tek .ov-players:not(.ov-pending).ov-photo-right .ov-show-photo.ov-lined li {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-show-photo .ov-face {
+  position: relative;
+  top: auto;
+  translate: none;
+}
+
+.ov-style-tek .ov-players:not(.ov-pending) .ov-show-photo {
+  gap: .35em;
+}
+
+.ov-style-tek .ov-pending .ov-gallery li:before {
+  display: none;
+}
+
+.ov-style-tek .ov-pending .ov-gallery .ov-portrait,
+.ov-style-tek .ov-pending .ov-gallery .ov-portrait:before {
+  clip-path: none;
+}
+
+.ov-style-tek .ov-pending .ov-gallery .ov-portrait {
+  --ov-inner: radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ov-good) 40%,var(--ov-plate)),color-mix(in srgb,var(--ov-good) 14%,var(--ov-plate)) 75%);
+}

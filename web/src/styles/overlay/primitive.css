@@ -1,0 +1,564 @@
+.ov-style-primitive .ov-plate {
+  color: var(--ov-letter);
+  --ov-soft: var(--ov-gray);
+  border-radius: var(--ov-hide);
+}
+
+.ov-style-primitive .ov-plate:before {
+  background: var(--ov-paper);
+}
+
+.ov-style-primitive .ov-title.ov-photo-right .ov-plate {
+  flex-direction: column;
+}
+
+.ov-style-primitive .ov-lives p {
+  gap: 0;
+  align-items: stretch;
+}
+
+.ov-style-primitive .ov-lives b {
+  font-size: 1.95em;
+  font-weight: 900;
+  align-self: center;
+  padding: 0 .18em 0 .32em;
+  font-family: "Segoe UI Black","Segoe UI",sans-serif;
+}
+
+.ov-style-primitive .ov-lives small {
+  align-self: center;
+  padding-right: .7em;
+}
+
+.ov-style-primitive .ov-hearts i:not(.ov-on) svg {
+  color: var(--ov-letter);
+}
+
+.ov-style-primitive .ov-tames p b {
+  font-size: 1.5em;
+  font-weight: 900;
+  font-family: "Segoe UI Black","Segoe UI",sans-serif;
+}
+
+.ov-style-primitive .ov-with-bar .ov-bar {
+  padding: .1em .3em .25em;
+  max-width: 12em;
+}
+
+.ov-style-primitive .ov-players ul {
+  gap: .28em;
+}
+
+.ov-style-primitive .ov-players .ov-row {
+  gap: .35em;
+}
+
+.ov-style-primitive .ov-face {
+  background: var(--ov-face);
+  color: #182031;
+  border-radius: var(--ov-chip);
+}
+
+.ov-style-primitive .ov-players .ov-face {
+  width: 1.75em;
+  height: 1.75em;
+}
+
+.ov-style-primitive .ov-players .ov-row .ov-face {
+  width: auto;
+  height: 3.5em;
+  font-size: 1em;
+}
+
+.ov-style-primitive .ov-name {
+  font-weight: 800;
+  font-size: .86em;
+}
+
+.ov-style-primitive .ov-list .ov-count {
+  padding-left: .5em;
+}
+
+.ov-style-primitive .ov-players .ov-show-photo li {
+  min-width: 0;
+}
+
+.ov-style-primitive .ov-players .ov-row.ov-show-photo .ov-face {
+  height: 2.84em;
+}
+
+.ov-style-primitive .ov-alerts {
+  flex-direction: row;
+  gap: .6em;
+  align-items: flex-start;
+}
+
+.ov-style-primitive .ov-alerts.ov-at-right {
+  justify-content: flex-end;
+}
+
+.ov-style-primitive .ov-alert .ov-face img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+
+.ov-style-primitive .ov-alert.ov-no-photo s {
+  display: none;
+}
+
+.ov-style-primitive .ov-alert u {
+  display: none;
+}
+
+.ov-style-primitive .ov-alert q {
+  display: block;
+}
+
+.ov-style-primitive .ov-players .ov-row.ov-show-name li {
+  flex-direction: row;
+  align-items: center;
+  gap: .4em;
+  width: auto;
+  padding: .3em .6em;
+}
+
+.ov-style-primitive .ov-players .ov-row.ov-show-name .ov-name {
+  padding: 0;
+}
+
+.ov-style-primitive .ov-players .ov-row.ov-show-name .ov-count {
+  position: static;
+  min-width: 0;
+  padding: 0;
+  background: none;
+}
+
+.ov-style-primitive :is(.ov-lives,.ov-tames).ov-words-center p {
+  justify-content: center;
+}
+
+.ov-style-primitive :is(.ov-lives,.ov-tames).ov-words-center p bdi {
+  flex: 0 1 auto;
+}
+
+.ov-style-primitive .ov-lives b:last-child {
+  padding-right: .38em;
+}
+
+.ov-style-primitive .ov-stack {
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  color: var(--ov-letter);
+  padding: .4em;
+  border-radius: var(--ov-hide);
+}
+
+.ov-style-primitive .ov-stack:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ov-paper);
+  opacity: var(--ov-fill);
+}
+
+.ov-style-primitive .ov-pending .ov-plate:before {
+  display: none;
+}
+
+.ov-style-primitive .ov-players.ov-pending ul {
+  gap: 0;
+  padding-top: .12em;
+}
+
+.ov-style-primitive .ov-players.ov-pending .ov-list.ov-show-name li {
+  padding: .28em .5em;
+}
+
+.ov-style-primitive .ov-players.ov-pending .ov-row {
+  gap: .26em;
+}
+
+.ov-style-primitive .ov-players .ov-list .ov-portrait {
+  width: 2.5em;
+}
+
+.ov-style-primitive .ov-players.ov-pending .ov-row.ov-show-all li {
+  width: auto;
+  min-width: 6.8em;
+}
+
+.ov-style-primitive .ov-players.ov-pending ul .ov-owner .ov-face {
+  width: 2.1em;
+  height: 2.1em;
+  font-size: .7em;
+}
+
+.ov-style-primitive .ov-players .ov-row.ov-show-all .ov-owner {
+  position: absolute;
+  right: .1em;
+  top: .1em;
+}
+
+.ov-style-primitive {
+  --ov-paper: color-mix(in srgb,var(--ov-plate) 93%,var(--ov-good));
+  --ov-letter: var(--ov-ink);
+  --ov-gray: var(--ov-soft);
+  --ov-seam: color-mix(in srgb,var(--ov-good) 46%,var(--ov-plate));
+  --ov-rim: color-mix(in srgb,var(--ov-soft) 20%,color-mix(in srgb,var(--ov-plate) 80%,#000));
+  --ov-hide: .85em .45em .95em .4em/.45em .9em .42em .85em;
+  --ov-chip: .5em .32em .55em .28em/.32em .52em .28em .5em;
+  --ov-torn: polygon(0 .34em,7% .12em,15% .4em,25% .06em,34% .34em,44% .1em,55% .42em,66% .08em,76% .36em,86% .06em,94% .32em,100% .14em,100% 100%,0 100%);
+}
+
+.ov-style-primitive .ov-plate:before,
+.ov-style-primitive .ov-stack:before {
+  box-shadow: inset 0 0 0 .08em var(--ov-rim),0 .2em .6em #0007;
+}
+
+.ov-style-primitive :is(.ov-title,.ov-lives,.ov-tames,.ov-alerts,.ov-players:not(.ov-pending)) .ov-plate:after,
+.ov-style-primitive .ov-stack:after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: .14em;
+  border: .075em dashed var(--ov-seam);
+  border-radius: var(--ov-hide);
+  opacity: var(--ov-fill);
+}
+
+.ov-style-primitive .ov-title .ov-plate {
+  flex-direction: column;
+  align-items: stretch;
+  padding: .34em;
+  min-width: 13em;
+}
+
+.ov-style-primitive .ov-title figure {
+  background-position: 50% 38%;
+  height: 4.6em;
+  border-radius: var(--ov-hide);
+}
+
+.ov-style-primitive .ov-title figure+.ov-words {
+  margin-top: -1.95em;
+}
+
+.ov-style-primitive .ov-title b {
+  font-size: 1.12em;
+  font-weight: 900;
+  padding: .62em .55em .06em;
+  margin: 0;
+  background: var(--ov-paper);
+  clip-path: var(--ov-torn);
+  color: var(--ov-ink);
+  font-family: "Segoe UI Black","Segoe UI",sans-serif;
+}
+
+.ov-style-primitive .ov-title b:first-child:last-child {
+  padding-bottom: .4em;
+}
+
+.ov-style-primitive .ov-title svg {
+  display: block;
+}
+
+.ov-style-primitive .ov-lives .ov-plate:not(.ov-hearts) {
+  padding: .42em .5em;
+}
+
+.ov-style-primitive .ov-lives p svg {
+  border-radius: .2em;
+  color: var(--ov-bad);
+  background: none;
+  padding: 0;
+  width: 1em;
+  height: 1em;
+  font-size: 1.6em;
+  align-self: center;
+  margin-left: .22em;
+}
+
+.ov-style-primitive .ov-hearts i svg {
+  color: var(--ov-bad);
+}
+
+.ov-style-primitive .ov-tames .ov-plate {
+  min-width: 12em;
+  padding: .55em .85em .7em;
+}
+
+.ov-style-primitive .ov-tames p svg {
+  font-size: 1.15em;
+  color: var(--ov-good);
+}
+
+.ov-style-primitive .ov-bar i {
+  background: color-mix(in srgb,var(--ov-soft) 26%,var(--ov-plate));
+  flex: 0 0 .86em;
+  height: .78em;
+  border-radius: 0;
+  clip-path: polygon(0 0,100% 0,54% 100%);
+}
+
+.ov-style-primitive .ov-bar {
+  height: auto;
+  flex-wrap: wrap;
+  gap: .12em;
+}
+
+.ov-style-primitive .ov-bar i.ov-on {
+  background: var(--ov-good);
+}
+
+.ov-style-primitive .ov-of-lives i.ov-on {
+  background: var(--ov-bad);
+}
+
+.ov-style-primitive .ov-latest strong {
+  color: var(--ov-ink);
+}
+
+.ov-style-primitive .ov-players .ov-list li {
+  padding: .34em 1em .34em .4em;
+}
+
+.ov-style-primitive .ov-players.ov-photo-right .ov-lined li {
+  padding: .34em .4em .34em 1em;
+}
+
+.ov-style-primitive .ov-players .ov-show-all.ov-list li {
+  min-width: 7.8em;
+}
+
+.ov-style-primitive .ov-players .ov-row li {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  text-align: center;
+  padding: .28em;
+  width: 4.4em;
+}
+
+.ov-style-primitive .ov-row .ov-face+.ov-name {
+  position: relative;
+  font-size: .76em;
+  margin: -.95em 0 0;
+  padding: .48em 0 .22em;
+  background: var(--ov-paper);
+  clip-path: var(--ov-torn);
+  border-radius: 0;
+}
+
+.ov-style-primitive .ov-count {
+  font-weight: 900;
+  color: var(--ov-good);
+}
+
+.ov-style-primitive .ov-row .ov-count {
+  position: absolute;
+  margin: 0;
+  min-width: 1.75em;
+  padding: .12em .3em .16em;
+  background: var(--ov-paper);
+  font-size: .76em;
+  right: .22em;
+  top: .22em;
+  border-radius: 0 .8em 0 .5em;
+}
+
+.ov-style-primitive .ov-players .ov-show-photo li,
+.ov-style-primitive .ov-players.ov-photo-right .ov-show-photo.ov-lined li {
+  padding: .28em;
+}
+
+.ov-style-primitive .ov-players .ov-row.ov-show-photo li {
+  width: 3.5em;
+}
+
+.ov-style-primitive .ov-cap {
+  padding: .12em .5em .5em;
+  background: none;
+  clip-path: none;
+  color: var(--ov-ink);
+}
+
+.ov-style-primitive .ov-cap:last-child {
+  padding-bottom: .12em;
+  border-radius: .24em;
+  clip-path: none;
+}
+
+.ov-style-primitive .ov-pending .ov-cap:not(:last-child):after {
+  content: "";
+  position: absolute;
+  inset: auto .4em .12em;
+  border-top: .075em dashed var(--ov-seam);
+}
+
+.ov-style-primitive .ov-players.ov-pending .ov-list li+li {
+  border-top: 0;
+}
+
+.ov-style-primitive .ov-players.ov-pending .ov-list li {
+  border-radius: 0;
+  padding: .16em .5em .16em .24em;
+}
+
+.ov-style-primitive .ov-players.ov-pending.ov-photo-right .ov-lined li {
+  padding: .16em .24em .16em .5em;
+}
+
+.ov-style-primitive .ov-alert {
+  font-size: .88em;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  width: 11.4em;
+  min-width: min-content;
+  padding: .34em;
+  border-radius: var(--ov-hide);
+}
+
+.ov-style-primitive .ov-alert figure svg {
+  font-size: 5.6em;
+  color: color-mix(in srgb,var(--ov-plate) 92%,#000);
+  filter: none;
+  translate: 0 -.1em;
+}
+
+.ov-style-primitive .ov-alert figure strong {
+  position: absolute;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  color: var(--ov-mark);
+  inset: 1.02em 0 auto;
+  font-size: 2.4em;
+}
+
+.ov-style-primitive .ov-alert img {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  filter: drop-shadow(0 .2em .2em #0007);
+  top: 1.3em;
+  height: 6.3em;
+}
+
+.ov-style-primitive .ov-alert .ov-face {
+  position: absolute;
+  z-index: 2;
+  width: 2.7em;
+  height: 2.7em;
+  border: .14em solid var(--ov-paper);
+  border-radius: var(--ov-chip);
+  right: .5em;
+  top: 5.9em;
+}
+
+.ov-style-primitive .ov-alert b {
+  font-size: 1.28em;
+  font-weight: 900;
+  margin: 0;
+  padding: .62em .4em 0;
+  clip-path: var(--ov-torn);
+  background: var(--ov-paper);
+  color: var(--ov-mark);
+  font-family: "Segoe UI Black","Segoe UI",sans-serif;
+  margin-inline: -.05em;
+}
+
+.ov-style-primitive .ov-alert span:not(.ov-face) {
+  font-size: .82em;
+  line-height: 1.25;
+  margin: 0;
+  padding: .15em .5em .5em;
+  position: relative;
+  background: var(--ov-paper);
+}
+
+.ov-style-primitive .ov-alert em {
+  font-weight: 800;
+  color: var(--ov-ink);
+}
+
+.ov-style-primitive .ov-title span {
+  font-weight: 700;
+  padding: .1em .7em .4em;
+  font-size: .82em;
+  position: relative;
+  background: var(--ov-paper);
+  border-radius: 0 0 .5em .5em;
+}
+
+.ov-style-primitive .ov-title .ov-words {
+  position: relative;
+  margin-inline: -.04em;
+}
+
+.ov-style-primitive .ov-alert>div {
+  position: relative;
+  margin-top: -1.55em;
+  margin-inline: -.03em;
+}
+
+.ov-style-primitive :is(.ov-alert,.ov-title) b {
+  padding-bottom: .2em;
+}
+
+.ov-style-primitive .ov-alert span:not(.ov-face),
+.ov-style-primitive .ov-title span {
+  margin-top: -.08em;
+  padding-top: 0;
+}
+
+.ov-style-primitive .ov-alert s {
+  position: absolute;
+  z-index: 1;
+  background: var(--ov-paper);
+  font-size: .95em;
+  font-weight: 900;
+  text-decoration: none;
+  color: var(--ov-good);
+  left: .1em;
+  top: .1em;
+  padding: .4em .7em .26em .85em;
+  border-radius: .9em 0 .75em 0/.48em 0 .75em 0;
+}
+
+.ov-style-primitive .ov-players .ov-portrait {
+  background: radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--ov-good) 46%,var(--ov-plate)),color-mix(in srgb,var(--ov-good) 15%,var(--ov-plate)) 88%);
+}
+
+.ov-style-primitive .ov-alert figure {
+  position: relative;
+  height: 9.6em;
+  border-radius: var(--ov-hide);
+  background: repeating-linear-gradient(97deg,transparent 0 .62em,color-mix(in srgb,var(--ov-plate) 13%,transparent) .66em .72em,transparent .78em 1.18em),radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--ov-mark) 88%,#fff),color-mix(in srgb,var(--ov-mark) 62%,var(--ov-plate)) 96%);
+}
+
+.ov-style-primitive .ov-players.ov-pending ul.ov-gallery {
+  gap: .3em;
+  padding: .3em .1em .1em;
+}
+
+.ov-style-primitive .ov-bar.ov-dense {
+  height: calc(var(--ov-rows)*.62em);
+}
+
+.ov-style-primitive .ov-bar.ov-dense i {
+  height: auto;
+}
+
+.ov-style-primitive .ov-tames .ov-bar.ov-dense {
+  min-width: 16em;
+}
+
+.ov-style-primitive .ov-lives .ov-bar.ov-dense {
+  min-width: 13em;
+  max-width: none;
+}
