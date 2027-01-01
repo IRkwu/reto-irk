@@ -20,6 +20,7 @@ import { useWatchedRoulette } from "../../components/Roulette/useWatchedRoulette
 import WatchedRoulette from "../../components/Roulette/WatchedRoulette.jsx";
 import { createRouletteId } from "../../components/Roulette/watchRoulette.js";
 import { useLatestLoad } from "../../hooks/useLatestLoad";
+import { useLiveReload } from "../../hooks/useLiveReload";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
 import { assignmentService } from "../../services/assignmentService";
@@ -46,7 +47,6 @@ import CancelRunDialog from "./CancelRunDialog.jsx";
 import RenameDialog from "./RenameDialog.jsx";
 
 const EDITABLE_STATUSES = ["draft", "active"];
-const LIVE_LOAD_DELAY_MS = 250;
 
 function withItem(set, item) {
   return new Set(set).add(item);
@@ -76,7 +76,6 @@ export default function ChallengeEditorPage() {
   const [roulette, setRoulette] = useState(null);
   const [opening, setOpening] = useState(null);
   const returnFocusRef = useRef(null);
-  const liveLoadRef = useRef(null);
   const { nextRequestId, isCurrentRequest } = useStaleRequestGuard();
 
   const fetchRecord = useCallback(async () => {
@@ -106,19 +105,14 @@ export default function ChallengeEditorPage() {
   }, []);
 
   const showLoadError = useCallback((err) => setLoadError(err), []);
-  const load = useLatestLoad(fetchRecord, showRecord, showLoadError);
+  const loadRecord = useLatestLoad(fetchRecord, showRecord, showLoadError);
+  const { reload: load, reloadSoon: loadSoon } = useLiveReload(loadRecord);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const loadSoon = useCallback(() => {
-    window.clearTimeout(liveLoadRef.current);
-    liveLoadRef.current = window.setTimeout(load, LIVE_LOAD_DELAY_MS);
-  }, [load]);
   const { watched, dismiss } = useWatchedRoulette(leaving ? null : challengeId, loadSoon);
-
-  useEffect(() => () => window.clearTimeout(liveLoadRef.current), [loadSoon]);
 
   const rouletteId = roulette?.id;
 

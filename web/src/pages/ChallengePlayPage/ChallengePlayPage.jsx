@@ -18,6 +18,7 @@ import { useNotifications } from "../../components/Notifications";
 import { useWatchedRoulette } from "../../components/Roulette/useWatchedRoulette.js";
 import WatchedRoulette from "../../components/Roulette/WatchedRoulette.jsx";
 import { useLatestLoad } from "../../hooks/useLatestLoad";
+import { useLiveReload } from "../../hooks/useLiveReload";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
 import { assignmentService } from "../../services/assignmentService";
@@ -102,16 +103,17 @@ export default function ChallengePlayPage() {
   const showLoadError = useCallback((err) => setLoadError(err), []);
   const loadRecord = useLatestLoad(fetchRecord, showRecord, showLoadError);
 
-  const load = useCallback(() => {
+  const loadAll = useCallback(() => {
     loadActivity();
     return loadRecord();
   }, [loadActivity, loadRecord]);
+  const { reload: load, reloadSoon: loadSoon } = useLiveReload(loadAll);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const { watched, dismiss } = useWatchedRoulette(challengeId, load);
+  const { watched, dismiss } = useWatchedRoulette(challengeId, loadSoon);
 
   const dinosById = useMemo(
     () =>
