@@ -33,12 +33,6 @@ export function statusOf({ status, started_at: startedAt, current_lives: lives }
   return status === "cancelled" && startedAt && lives === 0 ? "lost" : status;
 }
 
-export function isPlayed({ status, started_at: startedAt }) {
-  return (
-    status === "active" || status === "completed" || (status === "cancelled" && Boolean(startedAt))
-  );
-}
-
 export function objectivesOf(record, playerId) {
   const participant = record.players.find((item) => item.player_id === playerId);
   return participant ? assignmentsOf(record.assignments, participant.id) : [];

@@ -29,24 +29,6 @@ export async function mapWithLimit(items, limit, work) {
   return results;
 }
 
-export async function loadMissing(items, limit, loaded, load) {
-  const errors = [];
-  const missing = items.filter((item) => !loaded.has(item.id));
-
-  await mapWithLimit(missing, limit, async (item) => {
-    try {
-      loaded.set(item.id, await load(item));
-    } catch (err) {
-      errors.push(err);
-    }
-  });
-
-  if (errors.length) {
-    throw errors[0];
-  }
-  return items.map((item) => loaded.get(item.id));
-}
-
 export function newestFirst(items) {
   return [...items].sort((a, b) => b.id - a.id);
 }

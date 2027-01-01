@@ -3,6 +3,7 @@ import { dinos, linkDino, maps, unlinkDino } from "./catalog.js";
 import * as challenges from "./challenges.js";
 import { reopenChallenge } from "./endings.js";
 import * as gameplay from "./gameplay.js";
+import { listHistory } from "./history.js";
 import { ApiError, toErrorResponse } from "./http.js";
 import * as layouts from "./layouts.js";
 import { getOverlay } from "./overlay.js";
@@ -63,6 +64,7 @@ const ROUTES = [
 
   route("GET", "/challenges", challenges.listChallenges),
   route("POST", "/challenges", challenges.createChallenge, CREATED),
+  route("GET", "/challenges/history", listHistory),
   route("GET", "/challenges/:id", challenges.getChallenge),
   route("PATCH", "/challenges/:id", challenges.updateChallenge),
   route("DELETE", "/challenges/:id", challenges.removeChallenge),

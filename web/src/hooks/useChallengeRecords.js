@@ -1,25 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { loadChallengeRecords } from "../services/challengeRecords.js";
+import { useCallback, useEffect, useState } from "react";
 import { challengeService } from "../services/challengeService";
 import { mapService } from "../services/mapService";
-import { listAll, newestFirst } from "../utils/listing.js";
-import { isPlayed } from "../utils/records.js";
+import { listAll } from "../utils/listing.js";
 import { useLatestLoad } from "./useLatestLoad.js";
 
 const PENDING = { records: [], maps: [], busy: true, error: null };
+const HISTORY_PAGE_SIZE = 50;
+
+async function fetchRecords() {
+  const [records, maps] = await Promise.all([
+    listAll(challengeService.history, {}, HISTORY_PAGE_SIZE),
+    listAll(mapService.list),
+  ]);
+  return { records, maps };
+}
 
 export function useChallengeRecords() {
   const [state, setState] = useState(PENDING);
-  const loadedRef = useRef(new Map());
 
-  const fetchRecords = useCallback(async () => {
-    const [challenges, maps] = await Promise.all([
-      listAll(challengeService.list),
-      listAll(mapService.list),
-    ]);
-    const played = newestFirst(challenges).filter(isPlayed);
-    return { records: await loadChallengeRecords(played, loadedRef.current), maps };
-  }, []);
   const showRecords = useCallback((data) => setState({ ...data, busy: false, error: null }), []);
   const showError = useCallback((error) => setState({ ...PENDING, busy: false, error }), []);
   const load = useLatestLoad(fetchRecords, showRecords, showError);

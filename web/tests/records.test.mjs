@@ -3,7 +3,6 @@ import { test } from "node:test";
 import {
   isAvailableInGame,
   countShown,
-  isPlayed,
   itemsInGame,
   latestTame,
   playerStats,
@@ -55,20 +54,6 @@ test("un jugador sin objetivos no muestra porcentaje", () => {
 test("el último tameo es el más reciente por fecha", () => {
   assert.equal(latestTame(records[0].assignments).id, 3);
   assert.equal(latestTame([assignment(9, 1, 1)]), null);
-});
-
-test("cuentan los retos que llegaron a empezar", () => {
-  const started_at = "2026-12-20T10:00:00Z";
-  assert.deepEqual(
-    [
-      { status: "draft", started_at: null },
-      { status: "active", started_at },
-      { status: "completed", started_at },
-      { status: "cancelled", started_at },
-      { status: "cancelled", started_at: null },
-    ].map(isPlayed),
-    [false, true, true, true, false]
-  );
 });
 
 test("un reto cancelado suma tameos pero no cuenta como completado ni pendiente", () => {

@@ -226,6 +226,7 @@ Todas van bajo `/api`.
 | Zonas de spawn | `/api/maps/{map_id}/spawn-zones` |
 | Jugadores | `/api/players` |
 | Desafíos | `/api/challenges` |
+| Historial de desafíos jugados | `/api/challenges/history` |
 | Jugadores del desafío | `/api/challenges/{challenge_id}/players` |
 | Asignaciones | `/api/challenges/{challenge_id}/assignments` |
 | Ruletas | `/api/challenges/{challenge_id}/roulette` |

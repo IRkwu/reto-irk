@@ -6,6 +6,11 @@ export const challengeService = {
       query,
     }),
 
+  history: (query) =>
+    apiRequest("/challenges/history", {
+      query,
+    }),
+
   get: (challengeId) => apiRequest(`/challenges/${challengeId}`),
 
   create: (data) =>

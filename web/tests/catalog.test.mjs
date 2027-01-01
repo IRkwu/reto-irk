@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  listAll, loadMissing, mapWithLimit, matchesText, newestFirst, shorten,
+  listAll, mapWithLimit, matchesText, newestFirst, shorten,
 } from "../src/utils/listing.js";
 import { freeZones, hasZoneNamed, ownersOf } from "../src/utils/zones.js";
 
@@ -33,26 +33,6 @@ test("mapWithLimit conserva el orden y respeta el máximo simultáneo", async ()
   });
   assert.deepEqual(results, [30, 10, 20, 40]);
   assert.equal(highest, 2);
-});
-
-test("al reintentar solo se vuelve a pedir lo que falló", async () => {
-  const items = [{ id: 1 }, { id: 2 }, { id: 3 }];
-  const loaded = new Map();
-  let failing = [2];
-  let requested = [];
-  const load = async ({ id }) => {
-    requested.push(id);
-    if (failing.includes(id)) throw new Error(`falló ${id}`);
-    return id * 10;
-  };
-
-  await assert.rejects(loadMissing(items, 2, loaded, load), /falló 2/);
-  assert.deepEqual(requested, [1, 2, 3]);
-
-  failing = [];
-  requested = [];
-  assert.deepEqual(await loadMissing(items, 2, loaded, load), [10, 20, 30]);
-  assert.deepEqual(requested, [2]);
 });
 
 test("los retos van del más nuevo al más antiguo aunque compartan fecha", () => {
