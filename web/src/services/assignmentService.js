@@ -12,12 +12,6 @@ export const assignmentService = {
       body: data,
     }),
 
-  update: (challengeId, assignmentId, data) =>
-    apiRequest(`/challenges/${challengeId}/assignments/${assignmentId}`, {
-      method: "PATCH",
-      body: data,
-    }),
-
   tame: (challengeId, assignmentId, playerId) =>
     apiRequest(`/challenges/${challengeId}/assignments/${assignmentId}/tame`, {
       method: "POST",

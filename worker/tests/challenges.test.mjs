@@ -135,7 +135,11 @@ test("en un reto activo siempre queda un pendiente al quitar dinos", async () =>
 test("no acepta campos protegidos y guarda el motivo al cancelar", async () => {
   const { call, path, participants, assignments } = await startGame();
   assert.equal((await call("PATCH", path, { status: "completed" })).status, 422);
-  assert.equal((await call("PATCH", `${path}/assignments/${assignments[0].id}`, { is_tamed: true })).status, 422);
+  const [{ player_id, dino_id }] = assignments;
+  assert.equal(
+    (await call("POST", `${path}/assignments`, { player_id, dino_id, is_tamed: true })).status,
+    422
+  );
   assert.equal((await call("PATCH", `${path}/players/${participants[0].id}`, { position: 2 })).status, 400);
   assert.equal((await call("POST", `${path}/cancel`, { reason: "x".repeat(121) })).status, 422);
   assert.equal((await call("POST", `${path}/cancel`, { reason: "  Nos fuimos " })).body.status, "cancelled");
@@ -154,11 +158,11 @@ test("cambiar el nombre avisa a las demás pantallas solo si se guardó algo", a
   assert.deepEqual(socket.received, [{ type: "challenge_updated", challenge_id: challenge.id }]);
 });
 
-test("quitar un jugador o el reto borra lo suyo", async () => {
-  const { call, env, path, participants } = await createGame({ players: 2 });
-  assert.equal((await call("DELETE", `${path}/players/${participants[0].id}`)).status, 204);
+test("quitar un dino o el reto borra lo suyo", async () => {
+  const { call, env, path, assignments } = await createGame({ players: 2 });
+  assert.equal((await call("DELETE", `${path}/assignments/${assignments[0].id}`)).status, 204);
   const { body } = await call("GET", path);
-  assert.deepEqual([body.total_dinos_count, body.current_lives], [2, 2]);
+  assert.deepEqual([body.total_dinos_count, body.current_lives], [3, 3]);
   assert.equal((await call("DELETE", path)).status, 204);
   const count = (table) => env.DB.sqlite.prepare(`SELECT COUNT(*) AS total FROM ${table}`).get().total;
   assert.deepEqual([count("challenge_players"), count("challenge_dino_assignments"), count("players")], [0, 0, 2]);

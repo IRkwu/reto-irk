@@ -61,17 +61,4 @@ export const challengePlayerService = {
       method: "PATCH",
       body: data,
     }),
-
-  setActive: (challengeId, challengePlayerId, isActive) =>
-    apiRequest(`/challenges/${challengeId}/players/${challengePlayerId}/active`,
-      {
-        method: "PATCH",
-        body: { is_active: isActive },
-      }
-    ),
-
-  remove: (challengeId, challengePlayerId) =>
-    apiRequest(`/challenges/${challengeId}/players/${challengePlayerId}`, {
-      method: "DELETE",
-    }),
 };

@@ -75,13 +75,10 @@ const ROUTES = [
   route("GET", "/challenges/:id/players", roster.listParticipants),
   route("POST", "/challenges/:id/players", roster.createParticipant, CREATED),
   route("PATCH", "/challenges/:id/players/:id", roster.updateParticipant),
-  route("PATCH", "/challenges/:id/players/:id/active", roster.activateParticipant),
-  route("DELETE", "/challenges/:id/players/:id", roster.removeParticipant),
 
   route("GET", "/challenges/:id/assignments", assignments.listAssignments),
   route("POST", "/challenges/:id/assignments", assignments.createAssignment, CREATED),
   route("POST", "/challenges/:id/assignments/from-roulette", assignments.assignFromRoulette, CREATED),
-  route("PATCH", "/challenges/:id/assignments/:id", assignments.updateAssignment),
   route("DELETE", "/challenges/:id/assignments/:id", assignments.removeAssignment),
   route("POST", "/challenges/:id/assignments/:id/tame", assignments.tameAssignment),
   route("POST", "/challenges/:id/assignments/:id/untame", assignments.untameAssignment),

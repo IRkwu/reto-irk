@@ -2,7 +2,6 @@ import { byId } from "./database.js";
 import { ApiError } from "./http.js";
 import { selectParticipants } from "./roster.js";
 
-const RECENT_TAMES = 5;
 const RECENT_EVENTS = 20;
 
 const CHALLENGE = `
@@ -99,11 +98,10 @@ function findLastTamed(tamed) {
 }
 
 export async function getOverlay({ db, params: [challengeId] }) {
-  const [challengeRows, assignmentRows, playerRows, tameRows, eventRows, livesRows] = await db.batch([
+  const [challengeRows, assignmentRows, playerRows, eventRows, livesRows] = await db.batch([
     db.prepare(CHALLENGE).bind(challengeId),
     db.prepare(ASSIGNMENTS).bind(challengeId),
     selectParticipants(db, challengeId),
-    db.prepare(`${EVENT_COLUMNS} AND e.event_type = 'dino_tamed' ${NEWEST_FIRST}`).bind(challengeId, RECENT_TAMES),
     db.prepare(`${EVENT_COLUMNS} ${NEWEST_FIRST}`).bind(challengeId, RECENT_EVENTS),
     db.prepare(STARTING_LIVES).bind(challengeId),
   ]);
@@ -146,7 +144,6 @@ export async function getOverlay({ db, params: [challengeId] }) {
         ...toDino(assignment),
       })),
     last_tamed_dino: findLastTamed(tamed),
-    recent_tamed_dinos: tameRows.results.map(readEvent),
     recent_events: eventRows.results.map(readEvent).map((event) => ({
       ...event,
       seconds_ago: secondsSince(event.created_at),

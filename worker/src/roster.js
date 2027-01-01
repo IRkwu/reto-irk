@@ -1,5 +1,5 @@
-import { requireChallenge, syncDraftLives } from "./challenges.js";
-import { deleteRow, insertInto, updateRow } from "./database.js";
+import { requireChallenge } from "./challenges.js";
+import { insertInto, updateRow } from "./database.js";
 import { flag, integer, nullable, readBody, readQuery, required, withDefault } from "./fields.js";
 import { ApiError } from "./http.js";
 import { requirePlayer, toBanner } from "./players.js";
@@ -169,24 +169,4 @@ export async function updateParticipant({ db, live, request, params: [challengeI
   );
   live.notifyChallenge(challengeId, "player_updated");
   return participant;
-}
-
-export async function activateParticipant({ db, live, request, params: [challengeId, participantId] }) {
-  const fields = await readBody(request, ACTIVATION);
-  requireDraft(await requireChallenge(db, challengeId));
-  await requireParticipant(db, challengeId, participantId);
-  const participant = await saveParticipant(
-    db,
-    challengeId,
-    updateRow(db, "challenge_players", participantId, fields)
-  );
-  live.notifyChallenge(challengeId, "player_active_changed");
-  return participant;
-}
-
-export async function removeParticipant({ db, live, params: [challengeId, participantId] }) {
-  requireDraft(await requireChallenge(db, challengeId));
-  await requireParticipant(db, challengeId, participantId);
-  await db.batch([deleteRow(db, "challenge_players", participantId), syncDraftLives(db, challengeId)]);
-  live.notifyChallenge(challengeId, "player_deleted");
 }

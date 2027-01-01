@@ -27,7 +27,7 @@ const ASSIGNMENTS = `
 
 const DINO_ON_MAP = `
   SELECT d.game, d.is_active, dm.is_active AS is_on_map,
-    EXISTS (SELECT 1 FROM challenge_dino_assignments a WHERE a.challenge_id = ? AND a.dino_id = d.id AND a.id <> ?)
+    EXISTS (SELECT 1 FROM challenge_dino_assignments a WHERE a.challenge_id = ? AND a.dino_id = d.id)
       AS is_taken
   FROM dinos d
   LEFT JOIN dino_maps dm ON dm.dino_id = d.id AND dm.map_id = ?
@@ -107,8 +107,8 @@ async function requireActiveParticipant(db, challengeId, participantId) {
   }
 }
 
-async function checkDino(db, challenge, dinoId, currentId = 0) {
-  const dino = await db.prepare(DINO_ON_MAP).bind(challenge.id, currentId, challenge.map_id, dinoId).first();
+async function checkDino(db, challenge, dinoId) {
+  const dino = await db.prepare(DINO_ON_MAP).bind(challenge.id, challenge.map_id, dinoId).first();
   if (!dino) {
     throw new ApiError(404, "Dino no encontrado");
   }
@@ -168,27 +168,6 @@ export const createAssignment = (context) => assignDino(context, NOT_EDITABLE);
 
 export async function assignFromRoulette(context) {
   return { assignment: await assignDino(context, ROULETTE_CLOSED) };
-}
-
-export async function updateAssignment({ db, live, request, params: [challengeId, assignmentId] }) {
-  const fields = await readBody(request, ASSIGNMENT, { isPatch: true, isStrict: true });
-  const challenge = await requireChallenge(db, challengeId);
-  requireOpen(challenge, NOT_EDITABLE);
-  const assignment = await requireAssignment(db, challengeId, assignmentId);
-  requirePending(assignment);
-
-  const next = { player_id: assignment.player_id, dino_id: assignment.dino_id, ...fields };
-  await requireActiveParticipant(db, challengeId, next.player_id);
-  await checkDino(db, challenge, next.dino_id, assignmentId);
-  if (next.player_id !== assignment.player_id) {
-    await requireFreePlace(db, next.player_id);
-  }
-
-  const saved = await saveAssignment(db, challengeId, next.dino_id, [
-    updateRow(db, "challenge_dino_assignments", assignmentId, next),
-  ]);
-  live.notifyChallenge(challengeId, "assignment_updated");
-  return saved;
 }
 
 export async function tameAssignment({ db, live, request, params: [challengeId, assignmentId] }) {
