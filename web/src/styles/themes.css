@@ -1,0 +1,222 @@
+:root,
+[data-theme="expedition"] {
+  --n-bg: #10171a;
+  --n-base: #182226;
+  --n-soft: #243238;
+  --n-line: #314147;
+  --n-ink: #f1f5f4;
+  --n-dim: #aebfc1;
+  --n-moss: #b8ed86;
+  --n-rose: #ff8a87;
+  --n-deep: #1a2b0d;
+  --n-scene: #16231f;
+  --d-bg: #eef2ee;
+  --d-base: #ffffff;
+  --d-soft: #e2ebe5;
+  --d-line: #c8d6cf;
+  --d-ink: #192d28;
+  --d-dim: #50645d;
+  --d-moss: #346622;
+  --d-rose: #ab3d47;
+  --d-deep: #ffffff;
+}
+
+[data-theme="obsidian"] {
+  --n-bg: #141618;
+  --n-base: #1e2124;
+  --n-soft: #2c3034;
+  --n-line: #3a3f44;
+  --n-ink: #f2f4f7;
+  --n-dim: #b7bcc1;
+  --n-moss: #b3e2f5;
+  --n-rose: #ff8a86;
+  --n-deep: #002734;
+  --n-scene: #202428;
+  --d-bg: #eff1f3;
+  --d-base: #ffffff;
+  --d-soft: #e6e9ec;
+  --d-line: #ced2d7;
+  --d-ink: #24292e;
+  --d-dim: #5a5f66;
+  --d-moss: #2c5e79;
+  --d-rose: #ad3a46;
+  --d-deep: #ffffff;
+}
+
+[data-theme="swamp"] {
+  --n-bg: #161611;
+  --n-base: #202119;
+  --n-soft: #303125;
+  --n-line: #3f3f32;
+  --n-ink: #f4f4f1;
+  --n-dim: #bbbcaf;
+  --n-moss: #dfdd61;
+  --n-rose: #ff8a86;
+  --n-deep: #252404;
+  --n-scene: #242419;
+  --d-bg: #f1f1ec;
+  --d-base: #ffffff;
+  --d-soft: #e9e9e1;
+  --d-line: #d2d3c7;
+  --d-ink: #292a1b;
+  --d-dim: #5f6050;
+  --d-moss: #5e5b00;
+  --d-rose: #ad3a46;
+  --d-deep: #ffffff;
+}
+
+[data-theme="polar-night"] {
+  --n-bg: #13161d;
+  --n-base: #1c202b;
+  --n-soft: #292f3f;
+  --n-line: #373e50;
+  --n-ink: #f3f4f8;
+  --n-dim: #b4bbcd;
+  --n-moss: #a7bffe;
+  --n-rose: #ff8a86;
+  --n-deep: #18213b;
+  --n-scene: #1d2333;
+  --d-bg: #eef1f8;
+  --d-base: #ffffff;
+  --d-soft: #e3e8f5;
+  --d-line: #cbd2e3;
+  --d-ink: #20283b;
+  --d-dim: #565e74;
+  --d-moss: #3b529a;
+  --d-rose: #ad3a46;
+  --d-deep: #ffffff;
+}
+
+[data-theme="reef"] {
+  --n-bg: #0d181a;
+  --n-base: #142326;
+  --n-soft: #1d3437;
+  --n-line: #294347;
+  --n-ink: #f0f5f6;
+  --n-dim: #a8c0c4;
+  --n-moss: #ffacc2;
+  --n-rose: #fd7562;
+  --n-deep: #361821;
+  --n-scene: #0f282b;
+  --d-bg: #e9f3f5;
+  --d-base: #ffffff;
+  --d-soft: #dcecef;
+  --d-line: #c0d7db;
+  --d-ink: #0e2e32;
+  --d-dim: #46656a;
+  --d-moss: #8f3152;
+  --d-rose: #ae3d2f;
+  --d-deep: #ffffff;
+}
+
+[data-theme="jungle"] {
+  --n-bg: #101814;
+  --n-base: #18231e;
+  --n-soft: #24342c;
+  --n-line: #31433b;
+  --n-ink: #f1f5f3;
+  --n-dim: #afc0b8;
+  --n-moss: #75f0bb;
+  --n-rose: #ff8a86;
+  --n-deep: #052a1c;
+  --n-scene: #172720;
+  --d-bg: #ecf3ef;
+  --d-base: #ffffff;
+  --d-soft: #e0ece6;
+  --d-line: #c6d7ce;
+  --d-ink: #192d25;
+  --d-dim: #4f645b;
+  --d-moss: #026943;
+  --d-rose: #ad3a46;
+  --d-deep: #ffffff;
+}
+
+[data-theme="volcano"] {
+  --n-bg: #1a1417;
+  --n-base: #261d22;
+  --n-soft: #382b32;
+  --n-line: #473941;
+  --n-ink: #f7f3f5;
+  --n-dim: #c5b7be;
+  --n-moss: #fea364;
+  --n-rose: #f9667c;
+  --n-deep: #351b09;
+  --n-scene: #2b1f26;
+  --d-bg: #f5eff2;
+  --d-base: #ffffff;
+  --d-soft: #efe5ea;
+  --d-line: #dbcdd5;
+  --d-ink: #32232b;
+  --d-dim: #6a5962;
+  --d-moss: #903900;
+  --d-rose: #ad394d;
+  --d-deep: #ffffff;
+}
+
+[data-theme="amethyst"] {
+  --n-bg: #17141b;
+  --n-base: #221e28;
+  --n-soft: #322d3b;
+  --n-line: #413b4b;
+  --n-ink: #f5f3f7;
+  --n-dim: #beb8c8;
+  --n-moss: #e1b1ff;
+  --n-rose: #ff8a86;
+  --n-deep: #2b1b34;
+  --n-scene: #26202f;
+  --d-bg: #f2eff6;
+  --d-base: #ffffff;
+  --d-soft: #eae6f1;
+  --d-line: #d4cfdf;
+  --d-ink: #2b2436;
+  --d-dim: #625b6e;
+  --d-moss: #6d3e91;
+  --d-rose: #ad3a46;
+  --d-deep: #ffffff;
+}
+
+[data-theme="desert"] {
+  --n-bg: #191511;
+  --n-base: #251f19;
+  --n-soft: #372d25;
+  --n-line: #473c33;
+  --n-ink: #f7f3f1;
+  --n-dim: #c4b9b0;
+  --n-moss: #f4d096;
+  --n-rose: #ff8a86;
+  --n-deep: #2f2002;
+  --n-scene: #2b2119;
+  --d-bg: #f4f0ec;
+  --d-base: #ffffff;
+  --d-soft: #eee7e1;
+  --d-line: #dbd0c7;
+  --d-ink: #32261c;
+  --d-dim: #695c51;
+  --d-moss: #7b4c00;
+  --d-rose: #ad3a46;
+  --d-deep: #ffffff;
+}
+
+:root {
+  --bg: var(--n-bg);
+  --base: var(--n-base);
+  --soft: var(--n-soft);
+  --line: var(--n-line);
+  --ink: var(--n-ink);
+  --dim: var(--n-dim);
+  --moss: var(--n-moss);
+  --rose: var(--n-rose);
+  --deep: var(--n-deep);
+}
+
+:root[data-mode="light"] {
+  --bg: var(--d-bg);
+  --base: var(--d-base);
+  --soft: var(--d-soft);
+  --line: var(--d-line);
+  --ink: var(--d-ink);
+  --dim: var(--d-dim);
+  --moss: var(--d-moss);
+  --rose: var(--d-rose);
+  --deep: var(--d-deep);
+}

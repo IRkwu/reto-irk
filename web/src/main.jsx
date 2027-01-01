@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { I18nProvider } from "./i18n";
 import { applyStoredSettings } from "./utils/settings";
 import "./styles/app.css";
+import "./styles/themes.css";
 import "./styles/expedition.css";
 import "./styles/overlay.css";
 import "./styles/obsConfig.css";
