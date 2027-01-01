@@ -190,3 +190,23 @@ test("el overlay lleva la zona de inicio de cada jugador", async () => {
     [{ id_spawn_zone: zone.id, name: "Zona norte" }, null]
   );
 });
+
+test("la lista de retos trae el último dino tameado de cada uno", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const { call, map, path, assignments, tame } = await startGame({ players: 2 });
+  await call("POST", "/challenges", { name: "Sin empezar", map_id: map.id, player_count: 1 });
+  const lastDinos = async () =>
+    (await call("GET", "/challenges")).body.map(({ last_tamed_dino: dino }) => dino);
+  const summaryOf = ({ dino: { id, name, image_url: imageUrl } }) => ({ id, name, image_url: imageUrl });
+  const [lowestId, middleId, highestTamedId] = assignments;
+
+  assert.deepEqual(await lastDinos(), [null, null]);
+  await tame(lowestId);
+  t.mock.timers.tick(1000);
+  await tame(highestTamedId);
+  t.mock.timers.tick(1000);
+  await tame(middleId);
+  assert.deepEqual(await lastDinos(), [null, summaryOf(middleId)]);
+  await call("POST", `${path}/assignments/${middleId.id}/untame`);
+  assert.deepEqual(await lastDinos(), [null, summaryOf(highestTamedId)]);
+});

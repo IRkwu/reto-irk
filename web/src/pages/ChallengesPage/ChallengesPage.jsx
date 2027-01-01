@@ -12,7 +12,6 @@ import Toolbar from "../../components/Expedition/Toolbar.jsx";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useStaleRequestGuard } from "../../hooks/useStaleRequestGuard";
 import { useI18n } from "../../i18n";
-import { assignmentService } from "../../services/assignmentService";
 import {
   challengePlayerService,
   challengeService,
@@ -20,9 +19,9 @@ import {
 import { mapService } from "../../services/mapService";
 import { countLabel } from "../../utils/countLabel.js";
 import { indexById } from "../../utils/formatters";
-import { listAll, mapWithLimit, matchesText, newestFirst, shorten } from "../../utils/listing.js";
+import { listAll, matchesText, newestFirst, shorten } from "../../utils/listing.js";
 import { getStoredPageFilters, savePageFilters } from "../../utils/pageFilters";
-import { latestTame, statusOf } from "../../utils/records.js";
+import { statusOf } from "../../utils/records.js";
 import { ExpeditionCard, FeaturedChallenge } from "./ChallengeCards.jsx";
 import ChallengesSkeleton from "./ChallengesSkeleton.jsx";
 import NewChallengeDialog from "./NewChallengeDialog.jsx";
@@ -43,7 +42,6 @@ export default function ChallengesPage() {
   });
   const [records, setRecords] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [lastDinos, setLastDinos] = useState(() => new Map());
   const [roster, setRoster] = useState({ challengeId: null, participants: [] });
   const [searchTerm, setSearchTerm] = useState(rememberedFilters.searchTerm);
   const [statusFilter, setStatusFilter] = useState(rememberedFilters.statusFilter);
@@ -85,16 +83,6 @@ export default function ChallengesPage() {
         return;
       }
       setRecords({ challenges: newestFirst(challengeData), maps: mapData });
-
-      const tamedChallenges = challengeData.filter(
-        (challenge) => challenge.status !== "draft" && challenge.completed_dinos_count > 0
-      );
-      await mapWithLimit(tamedChallenges, 4, async (challenge) => {
-        const tame = latestTame(await assignmentService.list(challenge.id).catch(() => []));
-        if (tame && pageGuard.isCurrentRequest(requestId)) {
-          setLastDinos((current) => new Map(current).set(challenge.id, tame.dino));
-        }
-      });
     } catch (err) {
       if (pageGuard.isCurrentRequest(requestId)) {
         setLoadError(err.message || "");
@@ -266,7 +254,6 @@ export default function ChallengesPage() {
           <FeaturedChallenge
             challenge={featured}
             map={mapsById.get(featured.map_id)}
-            lastDino={lastDinos.get(featured.id)}
             participants={roster.challengeId === featured.id ? roster.participants : []}
           />
         ) : null}
@@ -277,7 +264,6 @@ export default function ChallengesPage() {
                 key={challenge.id}
                 challenge={challenge}
                 map={mapsById.get(challenge.map_id)}
-                lastDino={lastDinos.get(challenge.id)}
               />
             ))}
           </div>

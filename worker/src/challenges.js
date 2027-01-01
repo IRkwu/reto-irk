@@ -41,13 +41,24 @@ const FILTERS = {
   spawn_zone_id: required(integer()),
 };
 
-const CHALLENGES = `
-  SELECT c.id, c.name, c.map_id, c.game, c.spawn_zone_id, c.status, c.player_count, c.current_lives,
+const CHALLENGE_COLUMNS = `
+    c.id, c.name, c.map_id, c.game, c.spawn_zone_id, c.status, c.player_count, c.current_lives,
     (SELECT COUNT(*) FROM challenge_dino_assignments a WHERE a.challenge_id = c.id AND a.is_tamed = 1)
       AS completed_dinos_count,
     (SELECT COUNT(*) FROM challenge_dino_assignments a WHERE a.challenge_id = c.id) AS total_dinos_count,
-    c.started_at, c.completed_at, c.created_at, c.updated_at
-  FROM challenges c`;
+    c.started_at, c.completed_at, c.created_at, c.updated_at`;
+
+const CHALLENGES = `SELECT ${CHALLENGE_COLUMNS} FROM challenges c`;
+
+const CHALLENGES_WITH_LAST_DINO = `
+  SELECT ${CHALLENGE_COLUMNS},
+    d.id AS last_dino_id, d.name AS last_dino_name, d.image_url AS last_dino_image_url
+  FROM challenges c
+  LEFT JOIN dinos d ON d.id = (
+    SELECT a.dino_id FROM challenge_dino_assignments a
+    WHERE a.challenge_id = c.id AND a.is_tamed = 1 AND a.tamed_at IS NOT NULL
+    ORDER BY a.tamed_at DESC, a.id LIMIT 1
+  )`;
 
 const ROSTER = `
   SELECT cp.id, cp.position, cp.is_active, p.is_active AS is_profile_active, z.map_id AS zone_map_id,
@@ -147,14 +158,23 @@ function checkReadyToStart({ players, dinos }, playerCount) {
   }
 }
 
+function withLastDino({
+  last_dino_id: id,
+  last_dino_name: name,
+  last_dino_image_url: imageUrl,
+  ...challenge
+}) {
+  return { ...challenge, last_tamed_dino: id === null ? null : { id, name, image_url: imageUrl } };
+}
+
 export async function listChallenges({ db, query }) {
   const { filters, page } = readQuery(query, FILTERS);
-  const { results } = await selectPage(db, CHALLENGES, {
+  const { results } = await selectPage(db, CHALLENGES_WITH_LAST_DINO, {
     conditions: Object.keys(FILTERS).map((name) => [`c.${name} = ?`, filters[name]]),
     order: "c.created_at DESC, c.id DESC",
     page,
   }).all();
-  return results;
+  return results.map(withLastDino);
 }
 
 export const getChallenge = ({ db, params: [id] }) => requireChallenge(db, id);

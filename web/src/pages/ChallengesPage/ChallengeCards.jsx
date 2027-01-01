@@ -40,14 +40,14 @@ function ChallengeActions({ challenge, children }) {
   );
 }
 
-export function FeaturedChallenge({ challenge, map, lastDino, participants }) {
+export function FeaturedChallenge({ challenge, map, participants }) {
   const { t } = useI18n();
 
   return (
     <article className="hero">
       <div className="heroArt">
         <MapPicture map={map} className="backmap" />
-        <LastTame dino={lastDino} className="beast" />
+        <LastTame dino={challenge.last_tamed_dino} className="beast" />
       </div>
       <div className="heroText">
         <h2>{challenge.name}</h2>
@@ -72,14 +72,14 @@ export function FeaturedChallenge({ challenge, map, lastDino, participants }) {
   );
 }
 
-export function ExpeditionCard({ challenge, map, lastDino }) {
+export function ExpeditionCard({ challenge, map }) {
   const { t } = useI18n();
 
   return (
     <article className={`expeditionCard ${challenge.status}`}>
       <div className="landscape">
         <MapPicture map={map} className="terrain" />
-        <LastTame dino={lastDino} className="targetDino" />
+        <LastTame dino={challenge.last_tamed_dino} className="targetDino" />
         <div>
           <h2>{challenge.name}</h2>
           <div className="location">
