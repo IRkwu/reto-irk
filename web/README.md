@@ -8,7 +8,6 @@ dinos, mapas y zonas de spawn, además de configurar y visualizar el overlay pú
 - React 19
 - Vite
 - React Router
-- Iconify
 - Tailwind CSS y CSS por componente/página
 - pnpm
 

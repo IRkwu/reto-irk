@@ -164,17 +164,6 @@ export function applySettings(settings) {
   root.dataset.style = getWebStyle(nextSettings.styleId).id;
   root.dataset.density = nextSettings.density;
   root.dataset.buttonLabels = nextSettings.buttonLabels;
-  root.dataset.rememberPageFilters = String(nextSettings.rememberPageFilters);
-  root.dataset.confirmDangerousActions = String(nextSettings.confirmDangerousActions);
-  delete root.dataset.reducedMotion;
-  delete root.dataset.showInactivePlayers;
-  delete root.dataset.confirmDelete;
-  delete root.dataset.focusHighlight;
-  delete root.dataset.cardLayout;
-  delete root.dataset.eventDisplay;
-  delete root.dataset.compactStats;
-  delete root.dataset.textSize;
-  delete root.dataset.modalSize;
 
   return nextSettings;
 }
@@ -192,10 +181,6 @@ export function saveSettings(settings) {
     CONFIRM_DANGEROUS_ACTIONS_STORAGE_KEY,
     nextSettings.confirmDangerousActions
   );
-
-  window.dispatchEvent(new CustomEvent("reto-irk-settings-change", {
-    detail: nextSettings,
-  }));
 
   return nextSettings;
 }

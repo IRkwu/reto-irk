@@ -663,41 +663,6 @@
   margin-top: 14px;
 }
 
-[data-expedition] .target {
-  display: flex;
-  width: 100%;
-  justify-content: flex-start;
-  padding: 6px 8px;
-  gap: 14px;
-  font-size: 15px;
-  overflow-wrap: anywhere;
-  text-align: left;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-}
-
-[data-expedition] .target img {
-  width: 64px;
-  height: 55px;
-}
-
-[data-expedition] .target i {
-  display: grid;
-  place-items: center;
-  margin-left: auto;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid var(--dim);
-  flex: none;
-}
-
-[data-expedition] .target[aria-pressed=true] i {
-  background: var(--moss);
-  color: var(--deep);
-  border: none;
-}
-
 [data-expedition] .hint,
 [data-expedition] .empty {
   margin: 20px 0;
@@ -813,10 +778,6 @@
 
 [data-density="compact"] [data-expedition] .heroArt {
   min-height: 0;
-}
-
-[data-density="compact"] [data-expedition] .target img {
-  height: 40px;
 }
 
 [data-density="compact"] [data-expedition] .grid {
@@ -2445,16 +2406,6 @@
   }
 }
 
-[data-expedition] .roster .person .avatar {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-}
-
-[data-expedition] .roster .person h3 {
-  font-size: 23px;
-}
-
 [data-expedition] .bestiary {
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(315px,30%);
@@ -2874,35 +2825,6 @@
   line-height: 44px;
 }
 
-[data-expedition] .options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  max-height: 180px;
-  overflow: auto;
-  gap: 4px;
-  padding: 6px 2px;
-}
-
-[data-expedition] .options button {
-  justify-content: start;
-  text-align: left;
-  font-size: 14px;
-  padding: 6px 8px;
-  overflow-wrap: anywhere;
-}
-
-[data-expedition] .options img {
-  width: 46px;
-  height: 44px;
-  object-fit: contain;
-  flex: none;
-}
-
-[data-expedition] .options small {
-  margin: 0;
-  font-weight: 400;
-}
-
 [data-expedition] .gamePicker {
   padding: 0;
   border: 0;
@@ -2986,12 +2908,6 @@
   }
 }
 
-@media (max-width:1150px) {
-  [data-expedition] .roster .person h3 {
-    font-size: 20px;
-  }
-}
-
 @media (max-width:990px) {
   [data-expedition] .heroText {
     width: 60%;
@@ -3003,10 +2919,6 @@
 
   [data-expedition] .hero .stats {
     font-size: 14px;
-  }
-
-  [data-expedition] .roster {
-    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 }
 
@@ -3051,7 +2963,6 @@
 }
 
 @media (max-width:690px) {
-  [data-expedition] .roster,
   [data-expedition] .gamePicker>div {
     grid-template-columns: 1fr;
   }
@@ -3136,10 +3047,6 @@
 
   [data-expedition] .gamePicker>div {
     gap: 6px;
-  }
-
-  [data-expedition] .options {
-    grid-template-columns: 1fr;
   }
 
   [data-expedition] .editor .actions {

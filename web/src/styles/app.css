@@ -620,30 +620,12 @@ body {
 }
 
 a { @apply text-inherit no-underline; }
-button, input, select { font: inherit; }
-input, select {
+button, input { font: inherit; }
+input {
   @apply w-full rounded-app border border-line bg-surface-deep text-text;
   min-height: 42px;
   padding: 10px 12px;
 }
-select {
-  scrollbar-color: var(--line-hover) var(--surface-deep);
-}
-select::-webkit-scrollbar {
-  width: 10px;
-}
-select::-webkit-scrollbar-track {
-  background: var(--surface-deep);
-}
-select::-webkit-scrollbar-thumb {
-  border: 2px solid var(--surface-deep);
-  border-radius: 999px;
-  background: var(--line-hover);
-}
-select::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-select option { color: #0b0f14; }
 
 .grid {
   @apply grid;
@@ -651,34 +633,12 @@ select option { color: #0b0f14; }
   gap: 12px;
 }
 
-.btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-app font-extrabold text-text;
-  min-height: 40px;
-  min-width: 0;
-  padding: 9px 12px;
-  border: 1px solid var(--green-dark);
-  background: linear-gradient(180deg, var(--green), var(--green-dark));
-  text-align: center;
-}
-.btn svg { flex: 0 0 auto; }
-.btn:hover { filter: brightness(1.08); }
-.btn:disabled { @apply cursor-not-allowed; opacity: .55; }
-.btn.ghost { background: transparent; border-color: var(--line); }
-.btn.ghost:hover { background: var(--control-hover); }
-
-html[data-density="compact"] .btn {
-  min-height: 36px;
-  padding: 7px 10px;
-}
-
 @media (max-width: 960px) {
   .grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 520px) {
-  input,
-  select,
-  .btn {
+  input {
     min-height: 44px;
   }
 }
