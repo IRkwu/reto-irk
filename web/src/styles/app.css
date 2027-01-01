@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "./reset.css";
 
 html, body, #root {
   min-height: 100%;

@@ -13,7 +13,7 @@ en tiempo real.
 
 - **API:** JavaScript en Cloudflare Workers, con D1, Durable Objects, JWT y
   WebSocket.
-- **Web:** React 19, Vite, React Router y Tailwind CSS, con pnpm.
+- **Web:** React 19, Vite y React Router, con pnpm.
 
 ## Estructura
 
