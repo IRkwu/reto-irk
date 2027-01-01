@@ -13,6 +13,7 @@ import { clearOverlaps, fitStage, measureBlocks } from "../../utils/overlayGeome
 import { createLayout } from "../../utils/overlayLayout.js";
 import { playOverlaySound, soundFileFor } from "../../utils/overlaySounds.js";
 import { SOUND_FILES } from "../../utils/soundFiles.js";
+import "../../styles/overlay.css";
 import "./OverlayPage.css";
 
 const IDLE_MS = 2500;
